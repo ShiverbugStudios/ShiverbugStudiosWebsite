@@ -26,7 +26,7 @@
         "Stylised characters and creatures",
         "Game-ready assets for Unity or Unreal"
       ],
-      "people": ["martin-wilkinson", "connor-milburn", "josh-cairns", "evan-atherton-elphick", "garrett-windus"]
+      "people": ["connor-milburn", "josh-cairns", "evan-atherton-elphick", "garrett-windus"]
     },
     {
       "id": "hardsurface",
@@ -39,7 +39,7 @@
         "High to low bakes with predictable topology",
         "PBR materials authored in the Substance tools"
       ],
-      "people": ["connor-milburn", "martin-wilkinson", "garrett-windus"]
+      "people": ["connor-milburn", "garrett-windus"]
     },
     {
       "id": "design",
@@ -53,7 +53,7 @@
         "Narrative design, dialogue and barks",
         "Profiling and performance passes"
       ],
-      "people": ["oliver-neal", "charlie-ashall", "kyle-kerr", "charlie-pelling", "lewis-mennim", "ryan-hughes"]
+      "people": ["oliver-neal", "charlie-ashall", "charlie-pelling", "lewis-mennim", "ryan-hughes"]
     }
   ],
 
@@ -272,22 +272,6 @@
       "title": "Coral Quarters props",
       "alt": "The Coral Quarters prop set laid out on sand: a wooden frame, solar panel, life ring, rope, noticeboards, crates, a kayak and paddles and the dolphin sign.",
       "note": "The modular set that dresses the shack, every piece reusable across the scene."
-    },
-    {
-      "image": "3d-night-house",
-      "discipline": "stylised",
-      "by": "martin-wilkinson",
-      "title": "Witch's hut",
-      "alt": "A witch's hut shaped like a cauldron under a slumping hat roof, wrapped in pale roots, on a lantern-lit jetty in blue forest mist.",
-      "note": "A team environment made to a strict budget: 35,000 triangles, 2K and 1K textures, modular throughout. Martin built everything but the lighting."
-    },
-    {
-      "image": "3d-robot",
-      "discipline": "stylised",
-      "by": "martin-wilkinson",
-      "title": "Relic",
-      "alt": "A friendly orange robot shown from three angles, with a cartoon face on a boxy screen head and thin jointed legs.",
-      "note": "A personal character piece: worn materials, a deliberately lopsided build and a face that does most of the work."
     },
     {
       "image": "3d-hunter",

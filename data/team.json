@@ -151,31 +151,6 @@
       "crop": [0.019, 0.095, 0.945]
     },
     {
-      "id": "martin",
-      "slug": "martin-wilkinson",
-      "name": "Martin Wilkinson",
-      "role": "3D Artist",
-      "pronouns": "he/him",
-      "tagline": "A great world invites players to explore.",
-      "about": [
-        "I've been passionate about games for as long as I can remember, and they've always inspired me to create worlds of my own. I specialise in environment art, with a particular love for stylised games, strong silhouettes, and creating places that players enjoy exploring."
-      ],
-      "favourite": "turtle",
-      "socials": [
-        {
-          "label": "ArtStation",
-          "url": "https://www.artstation.com/martinwilkinson"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://uk.linkedin.com/in/martin-wilkinson-"
-        }
-      ],
-      "metaDescription": "Martin Wilkinson - 3D Artist at Shiverbug Studios. Environment artist drawn to stylised games, strong silhouettes and places worth exploring.",
-      "photo": "martin-wilkinson.webp",
-      "crop": [0, 0.032, 1]
-    },
-    {
       "id": "megan",
       "slug": "megan-nicol",
       "name": "Megan Nicol",
@@ -487,34 +462,6 @@
       "status": "active",
       "photo": "charlie-ashall.webp",
       "crop": [0.254, 0.02, 0.656]
-    },
-    {
-      "id": "kyle",
-      "slug": "kyle-kerr",
-      "name": "Kyle Kerr",
-      "role": "Level Designer",
-      "pronouns": "he/him",
-      "tagline": "Iterate. Innovate. Elevate",
-      "about": [
-        "Creating worlds and experiences has been my passion for over 10 years, from building custom maps in Halo: Reach's Forge World to shipping Fallout 76: Burning Springs as a placement level designer in 2025, before graduating from Teesside University in July 2026.",
-        "I'm a strong believer that video games can be so much more than something to pass the time. Stories, memories and lessons are all purposely intertwined into the games we create.",
-        "Lately I've been playing a lot of Elden Ring Nightreign, which really resonates with what I aim to convey in my own work: teaching the player that failure is life's greatest teacher. It forces you to adapt to enemy movement and attack patterns, and rewards you for delving into the characters' backstories to earn their specific relics.",
-        "Outside of gaming I enjoy building, painting and playing Warhammer on the tabletop, where a group of close friends and I meet up to show off our painting skills, share tips and tricks, and try to best one another at strategy. I also get out into nature when I can: my most recent hike ran over six hours in Germany, where we visited a castle and finished the day with a well-deserved ice cream."
-      ],
-      "favourite": "turtle",
-      "socials": [
-        {
-          "label": "Portfolio",
-          "url": "https://kylekerrdesign.wixsite.com/kylekerrportfolio"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://www.linkedin.com/in/kyle-c-k/"
-        }
-      ],
-      "status": "active",
-      "metaDescription": "Kyle Kerr - Level Designer in the Shiverbug Studios talent pool. Shipped Fallout 76: Burning Springs on placement, and a Teesside University graduate.",
-      "photo": "kyle-kerr.webp"
     },
     {
       "id": "garrett",

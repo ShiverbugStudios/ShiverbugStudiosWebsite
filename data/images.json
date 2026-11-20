@@ -384,17 +384,6 @@
    0.444
   ]
  },
- "team/kyle-kerr": {
-  "w": 844,
-  "h": 1055,
-  "widths": [
-   240,
-   360,
-   480,
-   640
-  ],
-  "alpha": false
- },
  "team/lewis-mennim": {
   "w": 400,
   "h": 499,
@@ -424,22 +413,6 @@
    0.247,
    0.058,
    0.727
-  ]
- },
- "team/martin-wilkinson": {
-  "w": 900,
-  "h": 1125,
-  "widths": [
-   240,
-   360,
-   480,
-   640
-  ],
-  "alpha": false,
-  "crop": [
-   0,
-   0.032,
-   1
   ]
  },
  "team/max-breeze": {
@@ -683,17 +656,6 @@
   ],
   "alpha": false
  },
- "work/3d-night-house": {
-  "w": 1600,
-  "h": 828,
-  "widths": [
-   320,
-   640,
-   960,
-   1600
-  ],
-  "alpha": false
- },
  "work/3d-parrot-blue": {
   "w": 2400,
   "h": 1350,
@@ -730,17 +692,6 @@
  "work/3d-patrol-crab": {
   "w": 2400,
   "h": 1350,
-  "widths": [
-   320,
-   640,
-   960,
-   1600
-  ],
-  "alpha": false
- },
- "work/3d-robot": {
-  "w": 1600,
-  "h": 900,
   "widths": [
    320,
    640,

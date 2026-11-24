@@ -169,6 +169,20 @@ def alumni_tag(p):
     return f'<span class="tag tag--alumni">{moth}Shiverbug alumni</span>'
 
 
+def by_hand(p):
+    """Artists, animators and sound designers. What they make for the studio is
+    made by hand, and their profile says so in the studio's words, apart from
+    their own."""
+    return bool(re.search(r"artist|animator|sound", p.get("role", ""), re.I))
+
+
+def by_hand_note(p):
+    if not by_hand(p):
+        return ""
+    verb = "was" if p.get("status") == "former" else "is"
+    return f'<p class="profile__hand">{e(first(p))}’s work for Shiverbug {verb} made by hand.</p>'
+
+
 def face(p, big=False):
     photo = img(f"team/{p['slug']}", p["name"], sizes="76px" if big else "56px", near=240)
     return f'<a href="{url(p)}">{photo}</a>' if listed(p) else photo
@@ -731,7 +745,7 @@ def profile(p, prev, nxt):
 <blockquote class="said"><p>{e(p["tagline"])}</p></blockquote>
 <div class="prose">{about}</div>
 {tags}
-{links}
+{links}{by_hand_note(p)}
 {work}
 </div>
 </article>

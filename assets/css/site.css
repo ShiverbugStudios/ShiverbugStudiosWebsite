@@ -762,6 +762,8 @@ figcaption, .caption {
 .said p::after { content: "\201D"; }
 .profile .prose { margin-top: clamp(28px, 4vw, 40px); }
 .profile .tag { margin-top: 28px; }
+/* The studio's own line under an artist's words: what they make is hand-made. */
+.profile__hand { margin-top: 24px; color: var(--ink-soft); font-size: 0.9375rem; }
 .links { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .links a {
   display: inline-flex;

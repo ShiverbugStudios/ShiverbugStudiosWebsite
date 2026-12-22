@@ -30,7 +30,10 @@ export function start(foot, { still }) {
     return spot(r.left + r.width / 2, r.top + r.height / 2);
   };
   foot.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') pair.stage?.acts.point(...spot(e.clientX, e.clientY));
+    const acts = pair.stage?.acts;
+    if (!acts || e.pointerType !== 'mouse') return;
+    acts.point(...spot(e.clientX, e.clientY));
+    foot.style.cursor = acts.over && !e.target.closest('a,button,input,label') ? 'pointer' : '';
   }, { passive: true });
   foot.addEventListener('click', (e) => {
     if (!e.target.closest('a,button,input,label')) pair.stage?.acts.press(...spot(e.clientX, e.clientY));

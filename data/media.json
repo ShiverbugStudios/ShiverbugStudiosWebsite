@@ -385,32 +385,32 @@
   "from": "3822b02cdf18"
  },
  "heroes/asleep": {
-  "w": 1387,
-  "h": 1400,
+  "w": 1379,
+  "h": 1367,
   "widths": [
    360,
    560,
    840,
    1200,
-   1387
+   1379
   ],
   "webp": 560,
   "hold": "none",
-  "from": "8856218780d4"
+  "from": "48193481c90a"
  },
  "heroes/cheer": {
-  "w": 1342,
-  "h": 1477,
+  "w": 1339,
+  "h": 1464,
   "widths": [
    360,
    560,
    840,
    1200,
-   1342
+   1339
   ],
   "webp": 560,
   "hold": "none",
-  "from": "6d32c0da1fac"
+  "from": "369b25917291"
  },
  "heroes/kiko": {
   "w": 996,
@@ -423,7 +423,7 @@
   ],
   "webp": 560,
   "hold": "none",
-  "from": "0c56c2a75951"
+  "from": "56da9af610ab"
  },
  "heroes/koopa": {
   "w": 1371,
@@ -437,21 +437,21 @@
   ],
   "webp": 560,
   "hold": "none",
-  "from": "19ba6d8dba34"
+  "from": "5d8fcc9f260c"
  },
  "heroes/pair": {
-  "w": 1403,
-  "h": 1340,
+  "w": 1399,
+  "h": 1336,
   "widths": [
    360,
    560,
    840,
    1200,
-   1403
+   1399
   ],
   "webp": 560,
   "hold": "none",
-  "from": "ef077205a367"
+  "from": "9c003cd6fff3"
  },
  "people/aidan-hendry": {
   "w": 653,

@@ -31,10 +31,10 @@ h1{font:900 82px/.98 Anybody;font-stretch:104%;letter-spacing:-.022em;text-wrap:
 .look{position:absolute;inset:0 0 0 auto;width:660px;clip-path:polygon(0 0,100% 0,100% 100%,134px 100%)}
 .look img{width:100%;height:100%;object-fit:cover}
 .water{position:absolute;inset:384px 0 0;background:#05cdf2}
-.pair{position:absolute;right:84px;width:420px}
+.pair{position:absolute;right:84px;width:376px}
 """
 # How high the pair's picture goes, so that the water in it meets the water on the card.
-PAIR = 384 + parts.HEROES["pair"]["t"] * 420 / parts.HEROES["pair"]["w"]
+PAIR = 384 + parts.HEROES["pair"]["t"] * 376 / parts.HEROES["pair"]["w"]
 
 
 def split(colour, title, line, picture, at="50% 50%", size=82, logo="lockup-ink"):

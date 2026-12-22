@@ -6,7 +6,7 @@ const describe = (canvas) => canvas.setAttribute('aria-label', [...scene.querySe
 const pair = live(scene, {
 still,
 async make(canvas) {
-const [{ openStage }, { Words }] = await Promise.all([import('./stage.js?v=7319566e'), import('./words.js?v=6288e9a3')]);
+const [{ openStage }, { Words }] = await Promise.all([import('./stage.js?v=3d878f8c'), import('./words.js?v=6288e9a3')]);
 const stage = await openStage(canvas, {
 onstate(now) {
 scene.dataset.now = now;
@@ -39,7 +39,14 @@ const r = scene.getBoundingClientRect();
 return [x - r.left, y - r.top];
 };
 addEventListener('pointermove', (e) => {
-if (e.pointerType === 'mouse') pair.stage?.acts.point(...spot(e.clientX, e.clientY), e.target === scene || e.target.localName === 'canvas');
+const acts = pair.stage?.acts;
+if (!acts) return;
+const open = e.target === scene || e.target.localName === 'canvas';
+if (e.pointerType === 'mouse') acts.point(...spot(e.clientX, e.clientY), open);
+scene.style.cursor = open && acts.over ? 'pointer' : '';
+}, { passive: true });
+scene.addEventListener('pointerdown', (e) => {
+if (e.pointerType !== 'mouse') pair.stage?.acts.point(...spot(e.clientX, e.clientY), false);
 }, { passive: true });
 scene.addEventListener('click', (e) => {
 if (!e.target.closest('a') && !String(getSelection())) pair.stage?.acts.press(...spot(e.clientX, e.clientY));

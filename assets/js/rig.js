@@ -151,6 +151,21 @@ const koopa = decode(head.koopa, bytes, buf, base);
 await breathe();
 return { koopa, kiko: decode(head.kiko, bytes, buf, base) };
 }
+function axes(rig, j) {
+const line = [];
+for (let i = j; i >= 0; i = rig.parent[i]) line.unshift(i);
+let m = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+for (const i of line) {
+const [x, y, z, w] = rig.rest[i].slice(3, 7);
+const r = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+m = m.map((_, k) => m[k - (k % 3)] * r[k % 3] + m[k - (k % 3) + 1] * r[(k % 3) + 3] + m[k - (k % 3) + 2] * r[(k % 3) + 6]);
+}
+return [0, 3, 6].map((k) => m.slice(k, k + 3));
+}
+const X = [1, 0, 0];
+const Y = [0, 1, 0];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export class Actor {
 constructor(rig) {
 this.rig = rig;
@@ -177,10 +192,30 @@ this.scale = 1;
 this.face = new Float32Array(rig.shapes.length);
 this.lids = 1; // how much of a take's heavy eyelids to keep: less is wider awake
 this.isLid = rig.shapes.map((s) => /eyelid/i.test(s.name));
-this.neck = rig.names.findIndex((s) => s === 'jnt_neck');
-this.head = rig.names.findIndex((s) => s === 'jnt_head');
+const joints = (test) => rig.names.flatMap((s, i) => (test.test(s) ? [i] : []));
+[this.neck] = joints(/^jnt_neck$/);
+[this.head] = joints(/^jnt_head$/);
+[this.tail] = joints(/tail(_base)?$/);
+this.eyes = joints(/^jnt_eye(_base)?_[LR]$/);
+const { sleep } = rig.takes;
+const f = sleep.frames >> 1;
+this.closed = joints(/eyelid/).map((j) => [j, sleep.rot[j].slice(...(sleep.rot[j].length > 4 ? [f * 4, f * 4 + 4] : [0, 4]))]);
+this.front = axes(rig, this.head);
 this.lookX = 0;
 this.lookY = 0;
+this.tilt = 0; // the head on one side
+this.target = null; // what the eyes are on, in stage units
+this.eyeX = 0;
+this.eyeY = 0;
+this.bank = 0; // the whole of them, leaning over on the page
+this.squash = 1; // above 1 is stretched, below is flattened
+this.squashing = 0;
+this.give = [0, 0]; // how far the neck and the tail have been left behind, across and up
+this.giving = [0, 0];
+this.was = null;
+this.shut = 0; // a blink, and when the next one is due
+this.blink = 1 + Math.random() * 3;
+this.dt = 0;
 }
 play(name, { fade = 0.18, speed = 1, at = 0, then = null, restart = false } = {}) {
 const top = this.layers[this.layers.length - 1];
@@ -200,6 +235,12 @@ const top = this.layers[this.layers.length - 1];
 return top ? top.name : '';
 }
 step(dt) {
+this.dt = dt;
+this.blink -= dt;
+if (this.blink < -0.2) this.blink = Math.random() < 0.2 ? 0.12 : 1.8 + Math.random() * 3.6;
+this.shut = this.blink < 0 ? Math.min(1, -this.blink / 0.06, (0.2 + this.blink) / 0.1) : 0;
+this.squashing += ((1 - this.squash) * 260 - this.squashing * 13) * dt;
+this.squash = clamp(this.squash + this.squashing * dt, 0.8, 1.2);
 for (const l of this.layers) {
 l.t += dt * l.speed;
 l.age += dt;
@@ -215,6 +256,21 @@ else this.play(next);
 } else top.t = top.take.length;
 }
 while (this.layers.length > 1 && this.layers[1].age >= this.layers[1].fade) this.layers.shift();
+}
+knock(k) {
+this.squashing += k;
+}
+follow(dt) {
+if (dt <= 0) return;
+const now = [this.x, this.y];
+const was = this.was ?? { at: now, v: [0, 0] };
+const v = now.map((n, i) => (n - was.at[i]) / dt);
+for (const i of [0, 1]) {
+const push = clamp((v[i] - was.v[i]) / dt, -28, 28);
+this.giving[i] += (-this.give[i] * 130 - this.giving[i] * 11 - push * 1.5) * dt;
+this.give[i] = clamp(this.give[i] + this.giving[i] * dt, -0.34, 0.34);
+}
+this.was = { at: now, v };
 }
 sample(layer, q, p, w) {
 const { take } = layer;
@@ -252,6 +308,13 @@ for (let c = 0; c < 3; c++) p[j * 3 + c] += (p1[j * 3 + c] - p[j * 3 + c]) * k;
 }
 for (let s = 0; s < w.length; s++) w[s] += (w1[s] - w[s]) * k;
 }
+if (this.shut > 0) {
+for (const [j, to] of this.closed) {
+const o = j * 4;
+const s = q[o] * to[0] + q[o + 1] * to[1] + q[o + 2] * to[2] + q[o + 3] * to[3] < 0 ? -1 : 1;
+for (let c = 0; c < 4; c++) q[o + c] += (to[c] * s - q[o + c]) * this.shut;
+}
+}
 const root = this.root();
 for (let j = 0; j < rig.n; j++) {
 const o = j * 4;
@@ -283,9 +346,20 @@ a[11] = p[j * 3 + 2];
 const parent = rig.parent[j];
 if (parent < 0) mul(root, 0, a, 0, world, j * 12);
 else mul(world, parent * 12, a, 0, world, j * 12);
-if (j === this.neck) this.turn(j, this.lookX * 0.45, this.lookY * 0.4);
-if (j === this.head) this.turn(j, this.lookX * 0.55, this.lookY * 0.6);
+const [across, up] = this.give;
+if (j === this.neck) {
+this.turn(j, this.lookX * 0.45, this.lookY * 0.4);
+this.swing(j, X, Y, -across);
+this.swing(j, [root[2], root[6], root[10]], Y, up * 0.7);
+} else if (j === this.head) {
+this.turn(j, this.lookX * 0.55, this.lookY * 0.6);
+this.swing(j, X, Y, across * 0.6 + this.tilt);
+} else if (j === this.tail) {
+this.swing(j, X, Y, across * 0.8);
+this.swing(j, [root[2], root[6], root[10]], Y, -up * 1.1);
 }
+}
+this.glance();
 for (let i = 0; i < rig.pal.length; i++) mul(world, rig.pal[i] * 12, rig.binds, i * 12, this.palette, i * 12);
 this.shape();
 }
@@ -311,7 +385,61 @@ r[8] = (-sy * cz + cy * sx * sz) * s;
 r[9] = (sy * sz + cy * sx * cz) * s;
 r[10] = cy * cx * s;
 r[11] = this.z;
+if (this.squash !== 1) {
+const up = this.squash;
+const out = 1 / Math.sqrt(up);
+for (let i = 0; i < 12; i++) if (i % 4 < 3) r[i] *= i % 4 === 1 ? up : out;
+}
+if (this.bank) {
+const c = Math.cos(this.bank * k);
+const n = Math.sin(this.bank * k);
+for (let i = 0; i < 3; i++) {
+const a = r[i];
+const b = r[4 + i];
+r[i] = a * c - b * n;
+r[4 + i] = a * n + b * c;
+}
+}
 return r;
+}
+swing(j, a, b, by) {
+if (Math.abs(by) < 0.001) return;
+const w = this.world;
+const o = j * 12;
+const s = Math.sin(by);
+const c = Math.cos(by) - 1;
+for (let i = 0; i < 3; i++) {
+const v = [w[o + i], w[o + 4 + i], w[o + 8 + i]];
+const va = dot(v, a);
+const vb = dot(v, b);
+for (let r = 0; r < 3; r++) w[o + r * 4 + i] = v[r] + s * (b[r] * va - a[r] * vb) + c * (a[r] * va + b[r] * vb);
+}
+}
+glance() {
+const o = this.head * 12;
+const w = this.world;
+const [side, up, ahead] = [0, 1, 2].map((i) => {
+const a = this.front[i];
+const v = [0, 4, 8].map((r) => w[o + r] * a[0] + w[o + r + 1] * a[1] + w[o + r + 2] * a[2]);
+const l = Math.hypot(...v) || 1;
+return v.map((n) => n / l);
+});
+let x = 0;
+let y = 0;
+if (this.target) {
+const d = this.target.map((n, i) => n - w[o + i * 4 + 3]);
+const f = dot(d, ahead);
+x = clamp(Math.atan2(dot(d, side), f), -0.42, 0.42);
+y = clamp(Math.atan2(dot(d, up), Math.hypot(f, dot(d, side))), -0.26, 0.26);
+if (Math.abs(x - this.eyeX) > 0.4 && this.blink > 0.5) this.blink = 0; // a long way to look, so they blink on the way
+}
+const k = 1 - Math.exp(-24 * this.dt);
+this.eyeX += (x - this.eyeX) * k;
+this.eyeY += (y - this.eyeY) * k;
+for (const j of this.eyes) {
+this.swing(j, ahead, side, this.eyeX);
+this.swing(j, ahead, up, this.eyeY);
+}
 }
 turn(j, x, y) {
 if (Math.abs(x) + Math.abs(y) < 0.001) return;
@@ -335,7 +463,7 @@ w[o + 8 + c] = -a * sx + d1 * cx;
 shape() {
 const { rig, w, lastW, shaped, face } = this;
 let same = true;
-for (let s = 0; s < w.length; s++) w[s] = Math.max(this.isLid[s] ? w[s] * this.lids : w[s], face[s]);
+for (let s = 0; s < w.length; s++) w[s] = Math.max(this.isLid[s] ? Math.max(w[s] * this.lids, this.shut) : w[s], face[s]);
 for (let s = 0; s < w.length; s++)
 if (Math.abs(w[s] - lastW[s]) > 0.004) same = false;
 if (same) return;

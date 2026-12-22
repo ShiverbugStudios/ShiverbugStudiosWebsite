@@ -8,7 +8,7 @@ picture.before(box);
 const pair = live(box, {
 still,
 async make(canvas) {
-const { openStage } = await import('./stage.js?v=7319566e');
+const { openStage } = await import('./stage.js?v=3d878f8c');
 return openStage(canvas, {
 foot: true,
 at: () => picture.getBoundingClientRect().left - box.getBoundingClientRect().left,
@@ -26,7 +26,10 @@ const r = el.getBoundingClientRect();
 return spot(r.left + r.width / 2, r.top + r.height / 2);
 };
 foot.addEventListener('pointermove', (e) => {
-if (e.pointerType === 'mouse') pair.stage?.acts.point(...spot(e.clientX, e.clientY));
+const acts = pair.stage?.acts;
+if (!acts || e.pointerType !== 'mouse') return;
+acts.point(...spot(e.clientX, e.clientY));
+foot.style.cursor = acts.over && !e.target.closest('a,button,input,label') ? 'pointer' : '';
 }, { passive: true });
 foot.addEventListener('click', (e) => {
 if (!e.target.closest('a,button,input,label')) pair.stage?.acts.press(...spot(e.clientX, e.clientY));

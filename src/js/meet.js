@@ -45,7 +45,15 @@ export function start(scene, { still, thrifty }) {
     return [x - r.left, y - r.top];
   };
   addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') pair.stage?.acts.point(...spot(e.clientX, e.clientY), e.target === scene || e.target.localName === 'canvas');
+    const acts = pair.stage?.acts;
+    if (!acts) return;
+    const open = e.target === scene || e.target.localName === 'canvas';
+    if (e.pointerType === 'mouse') acts.point(...spot(e.clientX, e.clientY), open);
+    scene.style.cursor = open && acts.over ? 'pointer' : '';
+  }, { passive: true });
+  /* A finger is seen as soon as it lands. What it asks for waits until it lifts, in case it was a scroll. */
+  scene.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') pair.stage?.acts.point(...spot(e.clientX, e.clientY), false);
   }, { passive: true });
   /* Press the sea or the sky and one of them comes. Dragging a finger down the page still scrolls it. */
   scene.addEventListener('click', (e) => {

@@ -5,7 +5,9 @@
 
 const REST = [4.5, 7.5]; // seconds between one act and the next
 const NAP = 55; // seconds without a sign of the visitor before they nod off
-const LINGER = 0.5; // how long the pointer rests somewhere before one of them goes to see
+const LINGER = 0.25; // how long the pointer rests somewhere before one of them goes to see
+const BREAK = 0.7; // and how long before they leave what they were doing for it
+const STILL = 1.3; // how long the visitor is still before they think of something to do
 const BORED = 2.6; // and how long after it last moved they lose interest
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -28,11 +30,15 @@ const ACTS = {
   /* Out of the water together, and down on her wings. */
   *leap(s) {
     const { koopa, W, far, line } = s;
-    const way = koopa.x > W - far * 1.6 ? -1 : 1;
-    koopa.want = { x: koopa.x + way * far, y: line, hold: 1 };
-    yield 0.42;
+    const way = koopa.x > W / 2 + 1 ? -1 : 1;
+    const run = Math.min(far * 1.5, (way < 0 ? koopa.x : W - koopa.x) * 0.36);
+    koopa.want = { x: koopa.x + way * run, y: line, pace: 1.15, hold: 1 };
+    s.headroom(koopa.x + way * (run + far * 2.5));
+    s.brace = true;
+    yield 0.5;
     s.leap();
     yield () => koopa.state === 'swim';
+    yield 0.5;
   },
 
   /* He rolls away behind the words and jumps out at the far side. She flies over to meet him. */
@@ -139,6 +145,9 @@ export class Acts {
     this.at = null; // where the pointer is, when there is nothing there to press
     this.after = null; // which of them has gone to it
     this.glad = 0;
+    this.last = null; // the act before
+    this.over = null; // which of them the pointer is on
+    this.greeted = false; // whether she has said something to the pointer
   }
 
   get busy() {
@@ -164,7 +173,7 @@ export class Acts {
     if (this.now) this.go(dt);
     else if (!this.after && s.home && !s.sleeping) {
       this.rest -= dt;
-      if (this.rest > 0) return;
+      if (this.rest > 0 || this.alone < STILL) return;
       if (this.alone > NAP) s.sleep();
       else this.start(this.next());
     }
@@ -219,14 +228,36 @@ export class Acts {
     const { s } = this;
     const was = s.look;
     this.here();
-    s.look = { x, y, age: 0 };
-    /* It leaves a wave where it goes through the surface. */
-    const top = s.surface(x);
-    if (s.mode === 'live' && was && (was.y - top) * (y - top) < 0) s.push(x, clamp(((y - was.y) / s.U) * 4, -1.2, 1.2), 3);
+    s.look = { x, y, age: 0, at: s.clock };
+    if (s.mode === 'live' && was?.at) this.ripple(was, x, y);
     this.at = open ? { x, y, t: 0 } : null;
+    const over = open && s.mode === 'live' ? this.under(x, y) : null;
+    if (over && over !== this.over) over.a.knock(1.1);
+    this.over = over;
     if (!this.after) return;
     if (open) this.lead();
     else this.stop();
+  }
+
+  /* It is a hand in the water: a wave where it goes through the surface, a wake along it, and bubbles below. */
+  ripple(was, x, y) {
+    const { s } = this;
+    const { U } = s;
+    const top = s.surface(x);
+    const fast = Math.min(12, Math.hypot(x - was.x, y - was.y) / U / Math.max(0.008, s.clock - was.at));
+    if ((was.y - top) * (y - top) < 0) {
+      s.push(x, clamp(((y - was.y) / U) * 4, -1.4, 1.4), 3);
+      if (fast > 3) s.splash(x, clamp(fast * 0.45, 2.1, 4));
+    } else if (Math.abs(y - top) < U * 0.16 && fast > 1) s.push(x, fast * 0.05, 2.5);
+    if (y > top + U * 0.15 && Math.random() < fast * 0.03) s.dot(x, y, (x - was.x) * 2, -U * (0.4 + Math.random() * 0.4), 0.006 + Math.random() * 0.014, 'bubble');
+  }
+
+  /* Which of them is there. */
+  under(x, y) {
+    const { koopa, kiko, U } = this.s;
+    const tall = kiko.state === 'float' ? 0.25 : 0.55;
+    if (Math.hypot(x - kiko.x, y - (kiko.y - U * tall)) < U * 0.5) return kiko;
+    return Math.hypot((x - koopa.x) * 0.75, y - koopa.y) < U * 0.45 ? koopa : null;
   }
 
   /* Once it rests, she goes to it in the sky and he does in the sea. */
@@ -234,13 +265,19 @@ export class Acts {
     const { s, at } = this;
     at.t += dt;
     if (this.after) {
+      if (this.after === s.kiko && !this.greeted && at.t > 0.5 && Math.hypot(s.kiko.vx, s.kiko.vy) < s.U * 0.4) {
+        this.greeted = true;
+        s.squawk();
+      }
       if (at.t < BORED) return;
       this.at = null;
       this.stop();
-    } else if (at.t > LINGER && !this.now && s.home) {
+    } else if (at.t > (this.now ? BREAK : LINGER) && (this.now || s.home) && s.riding && s.koopa.state === 'swim') {
       const { x, y } = s.kiko;
-      if (Math.hypot(at.x - x, at.y - (y - s.U * 0.5)) > s.far * 1.25) this.lead();
-      else this.at = null;
+      if (Math.hypot(at.x - x, at.y - (y - s.U * 0.5)) > s.far * 1.1) {
+        this.now = null;
+        this.lead();
+      } else this.at = null;
     }
   }
 
@@ -253,7 +290,9 @@ export class Acts {
       s.free();
       this.after = who;
       this.way = at.x < who.x ? -1 : 1;
+      this.greeted = false;
       if (who === kiko) s.hopOff();
+      else if (at.y > s.line + far * 0.4 && Math.abs(at.x - who.x) > far * 1.6) s.boost();
     }
     if (Math.abs(at.x - who.x) > far * 0.9) this.way = at.x < who.x ? -1 : 1;
     if (who === kiko) kiko.want = { x: at.x - this.way * far * 0.62, y: at.y + far * 0.85, hold: 99 };
@@ -277,8 +316,9 @@ export class Acts {
     if (s.mode !== 'live') return;
     this.stop();
     const top = s.surface(x);
-    if (Math.hypot(x - kiko.x, y - (kiko.y - U * 0.65)) < U * 0.6) s.cheer();
-    else if (Math.hypot(x - koopa.x, y - koopa.y) < U * 0.6) s.leap();
+    const over = this.under(x, y);
+    if (over === kiko) s.cheer();
+    else if (over) s.leap();
     else if (y < top - U * 0.05) {
       s.hopOff();
       kiko.want = { x, y: y + far * 0.6, hold: 1.6, pace: 1.35 };
@@ -306,7 +346,9 @@ export class Acts {
     this.here();
     this.at = null;
     if (this.after) this.stop();
-    if (Math.abs(by) > 1) s.look = { x: s.W / 2, y: by > 0 ? s.H * 1.5 : -s.H * 0.3, age: 4 };
+    if (Math.abs(by) < 2) return;
+    s.look = { x: s.W / 2, y: by > 0 ? s.H * 1.5 : -s.H * 0.3, age: 4 };
+    if (s.mode === 'live') s.slop(by);
   }
 
   /* The visitor went away and has come back. */
@@ -347,8 +389,14 @@ export class Dozing extends Acts {
   }
 
   point(x, y) {
+    const { s } = this;
+    const was = s.look;
     this.here();
-    this.s.look = { x, y, age: 0 };
+    s.look = { x, y, age: 0, at: s.clock };
+    if (was?.at) this.ripple(was, x, y);
+    const over = this.under(x, y);
+    if (over && over !== this.over) over.a.knock(1.1);
+    this.over = over;
   }
 
   press(x, y) {

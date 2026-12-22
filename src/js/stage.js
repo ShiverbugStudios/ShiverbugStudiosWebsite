@@ -16,10 +16,15 @@ import { Painter } from './paint.js';
 import { Water } from './water.js';
 
 const BESIDE = 0.74; // where she lands, next to him, before she hops on
-const LIFT = 0.15; // how far out of the water his shell sits
+const ALONE = 0.2; // how deep he floats by himself, from the water down to his feet, in metres
+const DUO = 0.15; // and with her on his back: about where the game has it
+const ASLEEP = 0.1; // and asleep, when his chin is down
+const PIVOT = 0.17; // his feet are this far under the middle of him, which is where he is on the page
+const DIP = 0.17; // how long he crouches in the water before he jumps, in seconds
+const HANGING = 0.76; // how far his feet hang below him while she carries him
 const PERCH = 0.36; // how much higher her hop ends than she sits, in metres
 const HANG = 0.224; // how much lower she rides while they glide: the game's own setting
-const AWAKE = 0.3; // how much he keeps of the heavy eyelids in his takes: he is pleased to see her
+const AWAKE = 0.3; // how much they keep of the heavy eyelids in their takes: they are pleased to see each other
 const SWIM = 2.05; // when he reaches her, in seconds after they set off
 /* Takes that are left to finish, whatever else is going on. */
 const WHOLE = new Set(['squawk', 'dash', 'flip', 'dabble', 'boost', 'skimOut', 'leapOut', 'airSpin']);
@@ -56,7 +61,9 @@ export class Stage {
     this.rigs = rigs;
     this.water = new Water();
     this.dots = [];
-    this.koopa = { a: new Actor(rigs.koopa), x: 0, y: 0, vx: 0, vy: 0, yaw: 128, pitch: 0, state: 'swim', want: null, face: 1 };
+    this.rings = [];
+    this.later = []; // things that happen a moment from now
+    this.koopa = { a: new Actor(rigs.koopa), x: 0, y: 0, vx: 0, vy: 0, yaw: 128, pitch: 0, state: 'swim', want: null, face: 1, sit: ALONE, bank: 0, wet: 0.3, drip: 0, mind: 0, stroke: 0, drift: 1.6 };
     this.kiko = {
       a: new Actor(rigs.kiko),
       x: 0,
@@ -74,7 +81,10 @@ export class Stage {
       face: -1,
       t: 0,
       cool: 0,
-      hang: 0
+      hang: 0,
+      wet: 0,
+      drip: 0,
+      mind: 0.8
     };
     for (const [who, list] of [
         ['koopa', [
@@ -83,15 +93,17 @@ export class Stage {
           ['eyebrow_raise_R', 0.6]
         ]],
         ['kiko', [
-          ['Smile', 1],
-          ['Eyebrow_Raise_L', 0.55],
-          ['Eyebrow_Raise_R', 0.55]
+          ['Smile', 1]
         ]]
       ])
       for (const [s, k] of list) this[who].a.express(s, k);
     this.koopa.a.lids = AWAKE;
+    this.kiko.a.lids = AWAKE;
     this.mode = 'apart';
     this.zoom = 0;
+    this.easing = { zoom: 0, rise: 0 }; // how fast those two are changing
+    this.rise = 0; // the view stands further back still, while they are up on her wings
+    this.brace = false; // and just before
     this.clock = 0;
     this.quiet = 0;
     this.look = null;
@@ -110,7 +122,9 @@ export class Stage {
     if (!foot) return;
     this.together();
     this.sleep(0);
+    this.koopa.sit = ASLEEP;
     this.koopa.a.lids = 1;
+    this.kiko.a.lids = 1;
   }
 
   /* The page decides where the water lies and how big a metre is; the stage only asks. */
@@ -130,13 +144,17 @@ export class Stage {
     this.line = (line && parseFloat(getComputedStyle(line).top)) || read('--water', 0.56) * this.H;
     this.near = read('--metre', 0) || this.H * 0.3;
     this.small = this.near * read('--apart', 1);
+    this.water.swell = this.near / 230;
     /* When they are up to something the view eases back, so there is room for it under the lid. */
     this.lid = read('--lid', 0);
     this.far = Math.min(this.near * read('--back', 0.72), (this.line - this.lid) / 1.96);
+    /* Words in the sky, on the screens that have their headline there. */
+    this.words = [...(canvas.parentElement?.querySelectorAll('h1 span span') ?? [])].map((w) => w.getBoundingClientRect()).map((r) => ({ left: r.left - box.left, right: r.right - box.left, under: r.bottom - box.top })).filter((r) => r.under < this.line);
     /* Where the header has words in it she flies under them. */
     const head = document.querySelector('.top nav')?.getBoundingClientRect();
     this.header = head?.width ? { to: head.right - box.left + this.far * 0.6, under: head.bottom - box.top + 8 } : { to: 0, under: 0 };
     this.U = this.mode === 'apart' ? this.small : this.near;
+    this.high = this.far;
     this.deep = this.line + this.far * read('--deep', 1); // as far down as he goes
     this.tip = read('--tip', 78); // how far over the line leans before they meet
     this.clear = read('--clear', 0) * this.W; // where the sky has no more words in it, going right
@@ -207,15 +225,23 @@ export class Stage {
     this.sleeping = false;
     this.dancing = 0;
     this.quiet = 9; // nothing has been going on, so the view is close already
-    Object.assign(koopa, { x: this.meetX, y: this.rest(this.meetX), vx: 0, vy: 0, yaw: 134, state: 'swim', want: null });
+    Object.assign(koopa, { x: this.meetX, sit: DUO, vx: 0, vy: 0, yaw: 134, state: 'swim', want: null });
+    koopa.y = this.rest(this.meetX);
     Object.assign(kiko, { state: 'ride', landed: false, vx: 0, vy: 0, z: 0, roll: 0, want: null, path: null, stay: false });
     koopa.a.play('float', { fade: 0 });
     kiko.a.play('duoIdle', { fade: 0 });
     this.onstate('together');
   }
 
+  /* Where he floats. */
   rest(x) {
-    return this.surface(x) - this.U * LIFT;
+    return this.surface(x) - this.U * (PIVOT - this.koopa.sit);
+  }
+
+  /* How the water leans there, in degrees. */
+  slope(x) {
+    const d = this.U * 0.45;
+    return Math.atan2(this.surface(x - d) - this.surface(x + d), d * 2) * 57.3;
   }
 
   /* As far left as she can be in the air, and as high as she can be there. */
@@ -224,7 +250,8 @@ export class Stage {
   }
 
   ceiling(x) {
-    return Math.max(this.lid, x < this.header.to ? this.header.under : 0) + this.far * 0.95;
+    const { lid, far, header } = this;
+    return mix(Math.max(lid, header.under), lid, smooth(x, header.to, header.to + far)) + far * 0.95;
   }
 
   get riding() {
@@ -238,20 +265,57 @@ export class Stage {
 
   /* ---------- what acts.js can ask of them ---------- */
 
-  /* Out of the water. With her on his back she opens her wings on the way down; by himself he turns right round in the air. */
-  leap(force = this.riding ? 3.8 : 4.6) {
+  /* Out of the water. He dips first, as anyone does before a jump. With her on his back she opens her wings at the top and
+     carries him; by himself he turns right round in the air. `now` is for when he is already on his way out. */
+  leap(now = 0) {
     const { koopa, kiko, U } = this;
     if (koopa.state !== 'swim' || koopa.y > this.surface(koopa.x) + U * 0.45) return;
     koopa.state = 'leap';
+    this.brace = false;
     koopa.want = null;
-    koopa.vy = -U * force;
     koopa.t = 0;
     koopa.glide = false;
-    this.splash(koopa.x, 7);
+    koopa.dip = now ? 0 : DIP;
+    if (now) {
+      this.launch(now);
+      return;
+    }
+    koopa.vy = U * 1.15;
+    koopa.a.knock(-1.6);
+    if (!this.riding) return;
+    kiko.a.knock(-1.5);
+    /* As far as there is room for on her wings, and the view stands back enough for them to be up there. */
+    const room = (koopa.face > 0 ? this.W - koopa.x : koopa.x) - this.far * 1.15;
+    koopa.drift = clamp(room / this.far / 1.7, 0.1, 1.6);
+    this.headroom(koopa.x + koopa.face * koopa.drift * this.far * 1.9);
+  }
+
+  launch(force) {
+    const { koopa, kiko, U } = this;
+    koopa.t = 0;
+    koopa.vy = -U * force;
+    koopa.drip = 1;
+    koopa.wet = 1;
+    koopa.a.knock(2.1);
+    this.splash(koopa.x, 8);
     if (this.riding) {
-      koopa.a.play('duoLeap', { fade: 0.1 });
-      kiko.a.play('duoLeap', { fade: 0.1 });
+      kiko.a.knock(1.4);
+      koopa.a.play('duoLeap', { fade: 0.12 });
+      kiko.a.play('duoLeap', { fade: 0.12 });
     } else koopa.a.play('airSpin', { fade: 0.08, then: 'leap', restart: true });
+  }
+
+  /* How far back the view has to stand for the two of them to be up in the air between here and there, clear of any words. Where
+     that would make them tiny they only jump. */
+  headroom(to) {
+    const { koopa, far, line, lid, header, words } = this;
+    const from = mix(koopa.x, to, 0.25);
+    const left = Math.min(from, to) - far * 0.45;
+    const right = Math.max(from, to) + far * 0.45;
+    const roof = Math.max(4, lid, left < header.to ? header.under : 0, ...words.filter((w) => w.left < right && w.right > left).map((w) => w.under));
+    const high = (line - roof) / 2.3;
+    koopa.low = high < far * 0.55;
+    this.high = koopa.low ? far : clamp(high, far * 0.72, far);
   }
 
   /* On his back, spinning, like a stone thrown along the water. */
@@ -264,6 +328,8 @@ export class Stage {
     koopa.vx = dir * U * speed;
     koopa.vy = -U * 2.9;
     this.splash(koopa.x, 6);
+    koopa.drip = 1;
+    koopa.a.knock(1.5);
     koopa.a.play('skimIn', { fade: 0.1, then: 'skim', restart: true });
   }
 
@@ -291,7 +357,18 @@ export class Stage {
     this.squawk();
     if (koopa.state !== 'swim' || Math.abs(koopa.vy) > U * 0.4) return;
     koopa.vy = -U * 1.7;
+    koopa.a.knock(1);
     this.push(koopa.x, -1.6, 5);
+    this.ring(koopa.x, 0.7);
+  }
+
+  /* The page is scrolled, and the sea slops about in it. */
+  slop(by) {
+    const { koopa, U } = this;
+    const k = clamp(by / 90, -1, 1);
+    this.water.push(0.3 + Math.random() * 0.1, k * 0.55 * this.water.swell, 16);
+    this.water.push(0.62 + Math.random() * 0.1, k * -0.55 * this.water.swell, 16);
+    if (koopa.state === 'swim' && Math.abs(koopa.vy) < U * 0.7) koopa.vy -= k * U * 0.35;
   }
 
   hopOff() {
@@ -303,7 +380,11 @@ export class Stage {
     kiko.vx = this.koopa.vx;
     kiko.flap = 1.1;
     kiko.a.play('flap', { fade: 0.1, restart: true, speed: 1.25, then: 'glide' });
+    kiko.a.knock(1.6);
+    this.koopa.a.knock(-1);
+    this.koopa.vy += U * 0.5;
     this.push(this.koopa.x, 1.2, 6);
+    this.ring(this.koopa.x, 0.8);
     this.onstate('apart');
   }
 
@@ -327,7 +408,7 @@ export class Stage {
 
   sleep(fade = 0.6) {
     this.sleeping = true;
-    for (const who of [this.koopa, this.kiko]) who.a.play('sleep', { fade, at: 0.6 });
+    for (const who of [this.koopa, this.kiko]) who.a.play('sleep', { fade, at: 2.85 });
     this.onstate('asleep');
   }
 
@@ -342,6 +423,7 @@ export class Stage {
   /* Nobody asks anything more of them. */
   free() {
     const { koopa, kiko } = this;
+    this.brace = false;
     koopa.want = null;
     kiko.want = null;
     kiko.path = null;
@@ -355,19 +437,37 @@ export class Stage {
     this.water.push(this.along(x), (force * this.U) / 240, width);
   }
 
-  splash(x, force, y = this.surface(x)) {
+  /* Water thrown up to both sides. `body` is half as wide as whoever is lying in it. When nobody is, and it was a big one, a
+     spout comes up where the hole closes. */
+  splash(x, force, body = 0) {
+    const { U } = this;
     this.push(x, -force * 0.55, 4);
-    const n = Math.round(clamp(force * 1.4, 4, 14));
+    if (force > 2) this.ring(x, clamp(force / 8, 0.4, 1.1));
+    const y = this.surface(x);
+    const big = clamp(force / 8, 0.45, 1.25);
+    const n = Math.round(clamp(force * 2, 5, 20));
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI * (0.18 + 0.64 * Math.random());
-      const s = this.U * (0.9 + Math.random() * 2) * clamp(force / 8, 0.5, 1.2);
-      this.dot(x + (Math.random() - 0.5) * this.U * 0.5, y - 2, Math.cos(a) * s, Math.sin(a) * s, 0.008 + Math.random() * 0.024, 'drop');
+      const side = i % 2 ? 1 : -1;
+      const up = 0.35 + Math.random() * 1.05;
+      const s = U * (1.2 + Math.random() * 2.1) * big;
+      this.dot(x + side * U * (body + (0.1 + Math.random() * 0.24) * big), y - 2, side * Math.cos(up) * s, -Math.sin(up) * s, 0.007 + Math.random() ** 2 * 0.026, 'drop');
     }
+    if (force < 6) return;
+    if (!body) this.later.push([0.15, () => {
+      for (let i = 0; i < 6; i++) this.dot(x + (Math.random() - 0.5) * U * 0.12, this.surface(x) - 2, (Math.random() - 0.5) * U * 0.7, -U * (1.7 + i * 0.32) * big, 0.024 - i * 0.0026, 'drop');
+    }]);
+    for (let i = 0; i < 9; i++) this.dot(x + (Math.random() - 0.5) * U * (0.6 + body), y + U * (0.25 + Math.random() * 0.4), 0, -U * (0.45 + Math.random() * 0.4), 0.007 + Math.random() * 0.02, 'bubble');
+  }
+
+  /* A ring that spreads on the water. */
+  ring(x, strong) {
+    if (this.rings.length > 5) this.rings.shift();
+    this.rings.push({ x, age: 0, size: 0.6 + strong * 0.5, from: strong, wide: 0, strong: 0, thick: 0 });
   }
 
   /* A drop or a bubble. `size` is in metres, so on a phone they are as small beside the two of them as on a big screen. */
-  dot(x, y, vx, vy, size, kind) {
-    if (this.dots.length < 150) this.dots.push({ x, y, vx, vy, r: Math.max(1.2, size * this.U), kind, age: 0 });
+  dot(x, y, vx, vy, size, kind, back = Math.random() < 0.5) {
+    if (this.dots.length < 150) this.dots.push({ x, y, vx, vy, r: Math.max(1, size * this.U), kind, age: 0, left: kind === 'drop' ? 1.6 : 9, back });
   }
 
   /* ---------- a frame ---------- */
@@ -379,6 +479,7 @@ export class Stage {
       if (this.look.age > 5) this.look = null;
     }
     this.water.step(dt);
+    this.later = this.later.filter((l) => (l[0] -= dt) > 0 || l[1]());
     this.acts.step(dt);
     if (this.mode === 'apart') this.hover();
     else if (this.mode === 'meet') this.meeting(dt);
@@ -416,14 +517,14 @@ export class Stage {
       koopa.x = mix(from.kx, this.meetX, smooth(t, 0.55, SWIM));
       const over = (this.mid - koopa.x) * Math.tan(tilt);
       const deep = from.ky + (this.tip ? U * 0.14 * smooth(t, 0.2, 0.75) : 0);
-      const y = this.surface(koopa.x) - over + (mix(-LIFT, 0.42, smooth(over / U, 0, 0.6)) * U) / Math.cos(tilt);
+      const y = this.surface(koopa.x) - over + (mix(koopa.sit - PIVOT, 0.42, smooth(over / U, 0, 0.6)) * U) / Math.cos(tilt);
       const soft = U * 0.07;
       koopa.y = deep + Math.log1p(Math.exp((y - deep) / soft)) * soft;
       koopa.vx = (koopa.x - x0) / Math.max(dt, 0.001);
       koopa.vy = (koopa.y - y0) / Math.max(dt, 0.001);
       if (!this.up && over < U * 0.2) {
         this.up = true;
-        this.splash(koopa.x + U * 0.4, 6, this.surface(koopa.x) - over);
+        this.splash(koopa.x + U * 0.4, 5);
       }
       if (this.up) this.push(koopa.x + U * 0.55, -0.02 * (koopa.vx / U) * dt * 240, 4);
     } else {
@@ -432,7 +533,7 @@ export class Stage {
         koopa.x = this.meetX;
         koopa.vx = 0;
       }
-      koopa.vy += (-(koopa.y - this.rest(koopa.x)) * 60 - koopa.vy * 9) * dt;
+      koopa.vy += (-(koopa.y - this.rest(koopa.x)) * 60 - koopa.vy * 7.5) * dt;
       koopa.y += koopa.vy * dt;
     }
     const lean = t < SWIM ? clamp(Math.atan2(koopa.vy, Math.abs(koopa.vx) + U * 0.5) * 57.3 * 0.8, -18, 14) : 0;
@@ -488,8 +589,11 @@ export class Stage {
     kiko.sink = PERCH * smooth(kiko.t, 0.56, 0.78) * (1 - smooth(kiko.t, 0.78, 1.02));
     if (k >= 1 && !kiko.landed) {
       kiko.landed = true;
-      koopa.y += U * 0.05;
+      koopa.vy += U * 1.05;
+      koopa.a.knock(-1.3);
+      kiko.a.knock(-1.7);
       this.push(koopa.x, -2.4, 7);
+      this.ring(koopa.x, 0.9);
       kiko.a.play('duoIdle', { fade: 0.24 });
     }
     if (kiko.t >= 1.02) {
@@ -501,13 +605,27 @@ export class Stage {
     }
   }
 
+  /* The view moves as a camera does: it starts gently, and it stops gently. */
+  ease(what, on, quick, dt) {
+    const { easing } = this;
+    easing[what] += (((on ? 1 : 0) - this[what]) * quick * quick - easing[what] * 2 * quick) * dt;
+    this[what] += easing[what] * dt;
+  }
+
   live(dt) {
     /* The view stands back while anything is going on, and comes in again once it has been quiet for a moment. */
     this.quiet = this.home && !this.acts.busy ? this.quiet + dt : 0;
     const back = this.quiet < 0.6;
-    this.zoom += ((back ? 1 : 0) - this.zoom) * settle(back ? 5 : 1.4, dt);
-    this.U = mix(this.near, this.far, this.zoom);
-    const { koopa, kiko, U } = this;
+    const now = this.koopa.state === 'leap' && this.rise < 0.7 ? 11 : 5.5; // pressed, he jumps at once, and the view has to be there
+    this.ease('zoom', back, back ? now : 2.6, dt);
+    const { koopa, kiko } = this;
+    const up = (koopa.state === 'leap' || this.brace) && this.riding;
+    this.ease('rise', up, up ? now : 3.2, dt);
+    const was = this.U;
+    this.U = mix(mix(this.near, this.far, this.zoom), this.high, this.rise);
+    const { U } = this;
+    /* They stay as far above the water as they were while the view moves. */
+    for (const who of [koopa, kiko]) who.y = this.line + (who.y - this.line) * (U / was);
     this.angle = 0;
     if (koopa.state === 'leap') this.leaping(dt);
     else if (koopa.state === 'skim') this.skimming(dt);
@@ -517,7 +635,7 @@ export class Stage {
     else if (kiko.path) this.soaring(dt);
     else if (kiko.state === 'fly' || kiko.state === 'float') this.fly(dt);
     if (kiko.state === 'hop') this.hopping(dt, this.seat());
-    if (this.riding && koopa.state === 'swim' && koopa.y > this.surface(koopa.x) + U * 0.12) this.hopOff();
+    if (this.riding && koopa.state === 'swim' && koopa.y > this.surface(koopa.x) + U * 0.22) this.hopOff();
     if (this.dancing > 0) {
       this.dancing -= dt;
       if (this.dancing <= 0 || koopa.want) {
@@ -534,7 +652,7 @@ export class Stage {
   swim(dt) {
     const { koopa, U } = this;
     const top = this.surface(koopa.x);
-    const rest = top - U * LIFT;
+    const rest = this.rest(koopa.x);
     const { want } = koopa;
     const pace = want?.pace || 1;
     const edge = U * 0.75;
@@ -555,19 +673,23 @@ export class Stage {
       ay = (dy / (d || 1)) * s * pace;
     }
     if (want?.breach && koopa.y < top + U * 0.3 && koopa.vy < -U) {
-      this.leap(5);
+      this.leap(5.2);
       return;
     }
     const deep = koopa.y - rest;
     koopa.vx += (ax * U * 2.7 - koopa.vx) * settle(4.5, dt);
     const under = deep > U * 0.1 || ay > 0.05;
     if (under) koopa.vy += ((ay * 2.1 - (want ? 0 : 1)) * U - koopa.vy) * settle(4, dt);
-    else koopa.vy += (-deep * 60 - koopa.vy * 9) * dt;
+    else koopa.vy += (-deep * 60 - koopa.vy * 7.5) * dt;
     koopa.x += koopa.vx * dt;
     koopa.y += koopa.vy * dt;
-    if (koopa.y < rest && under) {
+    if (koopa.y < rest && under && koopa.vy < 0) {
       koopa.y = rest;
-      if (koopa.vy < -U * 0.8) this.push(koopa.x, (koopa.vy / U) * 0.9, 6);
+      if (koopa.vy < -U * 0.8) {
+        this.push(koopa.x, (koopa.vy / U) * 0.9, 6);
+        this.splash(koopa.x, 3, 0.4);
+        koopa.a.knock(0.8);
+      }
       koopa.vy *= 0.2;
     }
     koopa.y = Math.min(koopa.y, bed);
@@ -580,14 +702,24 @@ export class Stage {
       koopa.vx = Math.min(0, koopa.vx);
     }
     const fast = Math.hypot(koopa.vx, koopa.vy) / U;
-    if (!under && fast > 0.4) this.push(koopa.x + Math.sign(koopa.vx) * U * 0.55, -0.016 * fast * dt * 240, 4);
+    if (!under && fast > 0.4) {
+      const bow = koopa.x + Math.sign(koopa.vx) * U * 0.55;
+      this.push(bow, -0.016 * fast * dt * 240, 4);
+      if (Math.random() < dt * 9 * (fast - 0.9)) this.dot(bow, this.surface(bow) - 2, koopa.vx * (0.7 + Math.random() * 0.5), -U * (0.7 + Math.random() * 0.8), 0.006 + Math.random() * 0.012, 'drop');
+    }
+    /* Each stroke sends a ring out from him. */
+    koopa.stroke += dt * (0.55 + Math.min(fast, 2));
+    if (koopa.stroke > 1 && !this.sleeping) {
+      koopa.stroke = 0;
+      if (!under) this.ring(koopa.x, 0.34 + Math.min(fast, 1.4) * 0.2);
+    }
     if (under && fast > 0.5 && Math.random() < dt * 5 * fast) this.dot(koopa.x + Math.sign(koopa.vx) * U * (Math.random() - 0.5), koopa.y - U * 0.1, 0, -U * (0.5 + Math.random() * 0.4), 0.008 + Math.random() * 0.019, 'bubble');
     if (Math.abs(koopa.vx) > U * 0.25) koopa.face = Math.sign(koopa.vx);
     const go = clamp(fast / 1.4, 0, 1);
     const yaw = koopa.face > 0 ? mix(134, 104, go) : mix(226, 256, go);
     koopa.yaw += wrap(yaw - koopa.yaw) * settle(6, dt);
     const steer = want ? 1 : 0.25;
-    const lean = under ? clamp(Math.atan2(koopa.vy, Math.abs(koopa.vx) + U * 0.35) * 57.3, -40, 50) * steer * clamp(deep / (U * 0.5), 0, 1) : 0;
+    const lean = under ? clamp(Math.atan2(koopa.vy, Math.abs(koopa.vx) + U * 0.35) * 57.3, -40, 50) * steer * clamp(deep / (U * 0.5), 0, 1)  : clamp(fast * -4, -9, 0); // his chin comes up as he gets going
     koopa.pitch += (lean - koopa.pitch) * settle(6, dt);
     if (this.sleeping || this.dancing > 0 || WHOLE.has(koopa.a.playing)) return;
     if (fast > 0.35) koopa.a.play(want && under && koopa.vy < -U ? 'up' : under && koopa.vy > U ? 'down' : 'swim', {
@@ -601,31 +733,63 @@ export class Stage {
     const { koopa, kiko, U } = this;
     const top = this.surface(koopa.x);
     koopa.t += dt;
-    koopa.vy += U * 13.5 * dt;
-    if (this.riding && koopa.vy > 0 && !koopa.glide) {
-      koopa.glide = true;
-      koopa.a.play('glide', { fade: 0.2 });
-      kiko.a.play('duoGlide', { fade: 0.2 });
+    if (koopa.dip > 0) {
+      koopa.dip -= dt;
+      koopa.x += koopa.vx * dt;
+      koopa.y += koopa.vy * dt;
+      koopa.vy *= 1 - settle(6, dt);
+      koopa.pitch += (-12 - koopa.pitch) * settle(9, dt);
+      if (koopa.dip <= 0) this.launch(!this.riding ? 4.8 : koopa.low ? 3.8 : 5.75);
+      return;
     }
-    if (koopa.glide) koopa.vy = Math.min(koopa.vy, U * 0.85);
-    const fly = Math.sign(koopa.vx) * Math.min(1, Math.abs(koopa.vx) / (U * 2.7)) * U * (koopa.glide ? 2.1 : 2.4);
+    const high = (top - koopa.y) / U; // how far up he is
+    koopa.vy += U * 13.5 * dt;
+    if (this.riding && !koopa.low && !koopa.glide && !koopa.dropped && koopa.vy > -U * 0.9) {
+      /* The top of it: her wings open, and catch the air. */
+      koopa.glide = true;
+      koopa.vy = -U * 0.75;
+      kiko.a.knock(1.3);
+      koopa.a.play('glide', { fade: 0.24 });
+      kiko.a.play('duoGlide', { fade: 0.16 });
+    }
+    if (koopa.glide) {
+      koopa.vy = Math.min(koopa.vy, U * 0.15 + U * 0.55 * smooth(koopa.t, 0.5, 1.3));
+      koopa.bank += (Math.sin(this.clock * 2.6) * 5 - koopa.bank) * settle(3, dt);
+      if (high < HANGING - PIVOT + 0.16 && Math.random() < dt * 14) {
+        /* His feet trail in the water. */
+        this.push(koopa.x, -0.5, 2.5);
+        this.dot(koopa.x, top - 2, -koopa.vx * 0.3, -U * (0.5 + Math.random() * 0.7), 0.007 + Math.random() * 0.01, 'drop');
+      }
+      if (high < HANGING - PIVOT) {
+        koopa.glide = false;
+        koopa.dropped = true;
+        koopa.vy = U * 0.2;
+        koopa.a.play('float', { fade: 0.26 });
+        kiko.a.play('duoIdle', { fade: 0.3 });
+      }
+    }
+    const fly = koopa.face * Math.min(1, Math.abs(koopa.vx) / (U * 1.2)) * U * (this.riding ? koopa.drift : 2.4);
     koopa.vx += (fly - koopa.vx) * settle(2.5, dt);
     koopa.x = clamp(koopa.x + koopa.vx * dt, U * 0.75, this.W - U * 0.75);
     koopa.y += koopa.vy * dt;
     if (Math.abs(koopa.vx) > U * 0.25) koopa.face = Math.sign(koopa.vx);
     koopa.yaw += wrap((koopa.face > 0 ? 118 : 242) - koopa.yaw) * settle(5, dt);
-    const lean = koopa.glide ? 0 : clamp((koopa.vy / U) * 5.5, -26, 30);
+    const lean = koopa.glide || koopa.dropped ? 0 : clamp((koopa.vy / U) * 5, -28, 30);
     koopa.pitch += (lean - koopa.pitch) * settle(7, dt);
-    if (koopa.t < 0.15 || koopa.y < top + U * (koopa.glide ? -0.4 : 0.02)) return;
+    if (koopa.t < 0.15 || koopa.y < this.rest(koopa.x)) return;
     koopa.state = 'swim';
-    this.splash(koopa.x, clamp(koopa.vy / U * 1.5, 3, 9));
-    koopa.vy = Math.min(koopa.vy, U * 1.6);
+    this.splash(koopa.x, clamp(koopa.vy / U * 2.4, 4, 9), 0.45);
+    koopa.vy = Math.min(koopa.vy, U * 1.35);
+    koopa.a.knock(-2);
     if (this.riding) {
-      const fade = koopa.glide ? 0.3 : 0.14;
-      koopa.a.play('float', { fade });
-      kiko.a.play('duoIdle', { fade });
+      kiko.a.knock(-1.8);
+      if (!koopa.dropped) {
+        koopa.a.play('float', { fade: 0.14 });
+        kiko.a.play('duoIdle', { fade: 0.14 });
+      }
     } else koopa.a.play('leapOut', { fade: 0.1, then: 'float' });
     koopa.glide = false;
+    koopa.dropped = false;
   }
 
   skimming(dt) {
@@ -641,11 +805,11 @@ export class Stage {
       koopa.vx = 0;
       koopa.skips = Math.min(koopa.skips, 1);
     }
-    const lie = this.surface(koopa.x) - U * 0.12;
+    const lie = this.surface(koopa.x) - U * 0.08;
     if (koopa.vy < 0 || koopa.y < lie) return;
     koopa.y = lie;
     koopa.skips -= 1;
-    this.splash(koopa.x, 3 + koopa.skips);
+    this.splash(koopa.x, 3 + koopa.skips, 0.25);
     if (koopa.skips > 0) {
       koopa.vy = -U * (koopa.skips === 1 ? 2.8 : 1 + koopa.skips * 0.36);
       koopa.vx *= 0.9;
@@ -705,6 +869,7 @@ export class Stage {
     kiko.state = 'float';
     kiko.vy = Math.min(kiko.vy, U * 3.4);
     this.splash(kiko.x, 10);
+    kiko.a.knock(-1.6);
     kiko.a.play('float', { fade: 0.3 });
   }
 
@@ -714,7 +879,7 @@ export class Stage {
     let ax = 0;
     let ay = 0;
     let { want } = kiko;
-    const near = koopa.state === 'swim' && koopa.y < this.surface(koopa.x) + U * 0.08 && Math.abs(koopa.vy) < U * 0.35 && Math.abs(koopa.pitch) < 14 && !WHOLE.has(koopa.a.playing);
+    const near = koopa.state === 'swim' && koopa.y < this.rest(koopa.x) + U * 0.14 && Math.abs(koopa.vy) < U * 0.6 && Math.abs(koopa.pitch) < 14 && !WHOLE.has(koopa.a.playing);
     const side = kiko.x < koopa.x ? -1 : 1;
     /* With nothing else to do she comes back to him, or waits above where he went under. */
     if (!want && kiko.cool <= 0 && !kiko.stay) want = near ? {
@@ -750,6 +915,9 @@ export class Stage {
     }
     if (wet && kiko.y < floor - U * 0.25 && ay < -0.35) {
       kiko.state = 'fly';
+      kiko.drip = 0.8;
+      kiko.a.knock(1.4);
+      this.splash(kiko.x, 4);
       kiko.a.play('flap', { fade: 0.1, restart: true, then: 'glide' });
     }
     if (Math.abs(kiko.vx) > U * 0.3) kiko.face = Math.sign(kiko.vx);
@@ -770,15 +938,36 @@ export class Stage {
     const { U } = this;
     this.dots = this.dots.filter((d) => {
       d.age += dt;
+      d.left -= dt;
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       if (d.kind === 'drop') {
         d.vy += U * 9 * dt;
-        return !(d.vy > 0 && d.y > this.surface(d.x));
+        if (d.vy < 0 || d.y < this.surface(d.x)) return d.left > 0;
+        if (d.r > U * 0.015) this.push(d.x, -0.22, 1.6);
+        return false;
       }
       d.x += Math.sin(d.age * 7 + d.r) * 0.35;
       return d.y > this.surface(d.x) + 2;
     });
+    this.rings = this.rings.filter((r) => {
+      r.age += dt;
+      const k = r.age / (0.9 + r.size * 0.7);
+      r.wide = U * r.size * (0.42 + 1.15 * (1 - (1 - k) ** 2));
+      r.strong = 0.75 * r.from * (1 - k) ** 1.4 * smooth(r.age, 0, 0.12);
+      r.thick = (U / 230) * mix(1.5, 0.4, k);
+      return k < 1;
+    });
+    /* Out of the water they drip, and they dry off slowly. */
+    for (const who of [this.koopa, this.kiko]) {
+      const { state } = who;
+      const in_ = state === 'swim' || state === 'float';
+      const deep = in_ && who.y > this.surface(who.x) + U * 0.3;
+      who.wet += ((deep ? 1 : who === this.koopa ? 0.3 : in_ ? 0.4 : 0) - who.wet) * settle(deep ? 8 : 0.45, dt);
+      if (deep || (state === 'float' && who.a.playing === 'dabble')) who.drip = 0.9;
+      else who.drip = Math.max(0, who.drip - dt);
+      if (who.drip > 0 && !in_ && state !== 'ride' && who.y < this.surface(who.x) - U * 0.1 && Math.random() < dt * 34 * who.drip) this.dot(who.x + (Math.random() - 0.5) * U * 0.8, who.y + U * (Math.random() * 0.2 - 0.05), who.vx * 0.5, who.vy * 0.4 + U * 0.2, 0.006 + Math.random() * 0.01, 'drop', true);
+    }
     if (this.sleeping && Math.random() < dt * 0.7) this.dot(this.koopa.x + U * 0.62 * this.koopa.face, this.surface(this.koopa.x) + U * 0.22, 0, -U * 0.22, 0.016 + Math.random() * 0.011, 'bubble');
   }
 
@@ -787,12 +976,18 @@ export class Stage {
     const { koopa, kiko, U, W, H } = this;
     const k = koopa.a;
     k.x = (koopa.x - W / 2) / U;
-    k.y = (H / 2 - koopa.y) / U - 0.17;
+    k.y = (H / 2 - koopa.y) / U - PIVOT;
     k.z = 0;
     k.yaw = koopa.yaw;
     k.pitch = koopa.pitch;
+    /* He rides the waves. She keeps her balance on him. */
+    const afloat = koopa.state === 'swim' && koopa.y < this.surface(koopa.x) + U * 0.2;
+    koopa.sit += ((this.sleeping ? ASLEEP : this.riding || kiko.landed ? DUO : ALONE) - koopa.sit) * settle(3, dt);
+    if (!koopa.glide) koopa.bank += ((afloat ? clamp(this.slope(koopa.x) * this.level * 1.15, -14, 14) : 0) - koopa.bank) * settle(7, dt);
+    k.bank = koopa.bank;
+    k.follow(dt);
     this.gaze(koopa, 0.2, dt);
-    k.lids += ((this.sleeping || this.dancing > 0 ? 1 : AWAKE) - k.lids) * settle(4, dt);
+    for (const { a } of [koopa, kiko]) a.lids += ((this.sleeping || this.dancing > 0 ? 1 : AWAKE) - a.lids) * settle(4, dt);
     k.pose();
     const g = kiko.a;
     if (this.riding) {
@@ -804,7 +999,8 @@ export class Stage {
       g.yaw = koopa.yaw;
       g.pitch = koopa.pitch;
       g.roll = 0;
-      Object.assign(kiko, { x: W / 2 + x * U, y: H / 2 - y * U, z, yaw: koopa.yaw, pitch: koopa.pitch, roll: 0 });
+      g.bank = koopa.bank * (koopa.glide ? 1 : 0.45);
+      Object.assign(kiko, { x: W / 2 + x * U, y: H / 2 - g.y * U, z, yaw: koopa.yaw, pitch: koopa.pitch, roll: 0 });
     } else {
       g.x = (kiko.x - W / 2) / U;
       g.y = (H / 2 - kiko.y) / U - (kiko.state === 'hop' ? kiko.sink : 0);
@@ -812,36 +1008,62 @@ export class Stage {
       g.yaw = kiko.yaw;
       g.pitch = kiko.pitch;
       g.roll = kiko.roll;
+      g.bank += ((kiko.state === 'float' ? clamp(this.slope(kiko.x), -14, 14) : 0) - g.bank) * settle(7, dt);
     }
-    this.gaze(kiko, 1.35, dt);
+    g.follow(dt);
+    this.gaze(kiko, this.riding || kiko.state !== 'float' ? 1.35 : 0.5, dt);
     g.pose();
   }
 
-  /* Heads turn to the pointer, or to each other. Bodies are the animators' alone. */
+  /* What one of them has their mind on: what the visitor is doing, the other one, or for a moment something else. */
+  attend(who, dt) {
+    const { U, koopa, kiko, acts } = this;
+    const other = who === kiko ? { x: koopa.x, y: koopa.y } : { x: kiko.x, y: kiko.y - U * (kiko.state === 'float' ? 0.5 : 0.9) };
+    if (this.mode !== 'live') return other;
+    if (this.look && !(acts.now && !this.riding && this.look.age > 0.8)) return this.look;
+    if (acts.now && !this.riding) return other;
+    who.mind -= dt;
+    if (who.mind < 0) {
+      who.mind = 1.1 + Math.random() * 2.8;
+      who.tilt = Math.random() < 0.35 ? (Math.random() - 0.5) * 0.3 : 0;
+      const k = Math.random();
+      who.at = k < 0.45 ? 'you' : k < 0.7 ? 'other' : { x: who.x + (Math.random() - 0.5) * U * 9, y: this.line - U * (Math.random() * 1.6 - 0.2) };
+    }
+    return who.at === 'other' ? other : who.at === 'you' ? null : who.at;
+  }
+
+  /* The eyes go there first, then the head. Bodies are the animators' alone. */
   gaze(who, height, dt) {
     const { a } = who;
     const { U } = this;
     let gx = 0;
     let gy = 0;
-    const still = !this.sleeping && !(this.dancing > 0) && !['hop', 'leap', 'skim', 'plunge'].includes(who.state) && !WHOLE.has(a.playing);
-    const other = this.riding || this.mode === 'meet' ? null : (who === this.kiko ? {
-      x: this.koopa.x,
-      y: this.koopa.y
-    } : { x: this.kiko.x, y: this.kiko.y - U * 1.2 });
-    const at = (this.acts.now && other) || this.look || other;
-    if (still && at) {
-      const dx = (at.x - who.x) / U;
-      const dy = ((who.y - height * U) - at.y) / U;
-      gx = clamp(wrap(Math.atan2(dx, -1.9) * 57.3 - who.yaw), -52, 52) / 57.3;
-      gy = clamp(Math.atan2(dy, 2.4), -0.35, 0.42);
-    } else if (still) {
-      gx = clamp(wrap(172 - who.yaw), -30, 30) / 57.3;
-      gy = 0.1;
+    let tilt = 0;
+    a.target = null;
+    if (!this.sleeping && !(this.dancing > 0) && !['skim', 'plunge'].includes(who.state) && !WHOLE.has(a.playing)) {
+      const at = this.attend(who, dt);
+      const head = who.y - height * U;
+      const calm = who.state === 'hop' || who.state === 'leap' ? 0.35 : 1;
+      if (at) {
+        const dx = (at.x - who.x) / U;
+        const dy = (head - at.y) / U;
+        gx = (clamp(wrap(Math.atan2(dx, -1.9) * 57.3 - who.yaw), -52, 52) / 57.3) * calm;
+        gy = clamp(Math.atan2(dy, 2.4), who === this.kiko ? -0.2 : -0.35, 0.42) * calm; // her brow is stern enough without her chin down
+        if (at === this.look && Math.hypot(dx, dy) < 1.3) tilt = clamp(dx, -1, 1) * -0.2;
+        a.target = [(at.x - this.W / 2) / U, (this.H / 2 - at.y) / U, at === this.look ? -1.7 : 0];
+      } else {
+        gx = (clamp(wrap(172 - who.yaw), -30, 30) / 57.3) * calm;
+        gy = 0.1;
+        a.target = [(who.x - this.W / 2) / U, (this.H / 2 - head) / U, -7];
+      }
+      if (at !== this.look) tilt = who.tilt ?? 0;
+      /* Floating, he keeps his chin up, so the water doesn't cover his smile. */
+      if (who === this.koopa && who.state === 'swim' && who.y < this.surface(who.x) + U * 0.2) gy = Math.max(gy, 0.2);
     }
-    /* Floating, he keeps his chin up, so the water doesn't cover his smile. */
-    if (who === this.koopa && still && who.y < this.surface(who.x) - U * (LIFT - 0.14)) gy = Math.max(gy, 0.17);
-    a.lookX += (gx - a.lookX) * settle(5, dt);
-    a.lookY += (gy - a.lookY) * settle(5, dt);
+    const quick = this.look?.age < 0.4 ? 8 : 4.5;
+    a.lookX += (gx - a.lookX) * settle(quick, dt);
+    a.lookY += (gy - a.lookY) * settle(quick, dt);
+    a.tilt += (tilt - a.tilt) * settle(4, dt);
   }
 
   frame(dt) {

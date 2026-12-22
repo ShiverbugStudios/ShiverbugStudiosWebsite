@@ -6,6 +6,7 @@ export class Water {
     this.h = new Float32Array(COLS);
     this.v = new Float32Array(COLS);
     this.t = 0;
+    this.swell = 1; // how big the waves are that are always there
     this.out = new Float32Array(COLS);
   }
 
@@ -27,7 +28,7 @@ export class Water {
       h[0] = h[1];
       h[COLS - 1] = h[COLS - 2];
     }
-    for (let i = 0; i < COLS; i++) this.out[i] = h[i] + Math.sin(i * 0.11 + this.t * 1.15) * 1.7 + Math.sin(i * 0.047 - this.t * 0.8) * 2.1;
+    for (let i = 0; i < COLS; i++) this.out[i] = h[i] + (Math.sin(i * 0.11 + this.t * 1.15) * 2 + Math.sin(i * 0.047 - this.t * 0.8) * 3) * this.swell;
   }
 
   /* How fast it is rising there. */

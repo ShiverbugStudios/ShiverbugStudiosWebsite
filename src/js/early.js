@@ -8,8 +8,6 @@
   const plain = () => { if (root.dataset.ready === undefined) root.classList.remove('js'); };
   addEventListener('error', (e) => { if (e.target.localName === 'script') plain(); }, true);
   addEventListener('load', plain);
-  // A press on the first screen's button before the script is there isn't lost. 0 means it came from a keyboard.
-  addEventListener('click', (e) => { if (e.target.className === 'meet-do') root.dataset.asked = e.detail; });
   // Movement off means the sweep between pages too.
   addEventListener('pagereveal', (e) => { if (e.viewTransition && root.classList.contains('still')) e.viewTransition.skipTransition(); });
 })(document.documentElement);

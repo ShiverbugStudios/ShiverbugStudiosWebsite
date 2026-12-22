@@ -30,6 +30,11 @@ export class Water {
     for (let i = 0; i < COLS; i++) this.out[i] = h[i] + Math.sin(i * 0.11 + this.t * 1.15) * 1.7 + Math.sin(i * 0.047 - this.t * 0.8) * 2.1;
   }
 
+  /* How fast it is rising there. */
+  speed(u) {
+    return this.v[Math.min(COLS - 1, Math.max(0, (u * COLS) | 0))];
+  }
+
   at(u) {
     const f = Math.min(1, Math.max(0, u)) * (COLS - 1);
     const i = f | 0;

@@ -222,11 +222,16 @@ if (pieces.length && 'HTMLDialogElement' in window) {
 const forms = all('[data-write]');
 if (forms.length) import('./forms.js').then((m) => m.start(forms)).catch(() => {});
 const scene = one('.meet');
-if (scene) {
-  import('./meet.js').then((m) => m.start(scene, { still, thrifty })).catch(() => {
-    scene.classList.add('met');
-    one('.meet-do').hidden = true;
-  });
+if (scene) import('./meet.js').then((m) => m.start(scene, { still, thrifty })).catch(() => scene.classList.add('met'));
+/* The pair at the foot of the page come to life when someone is about to reach them. */
+const foot = one('.foot');
+if (!thrifty) {
+  const soon = new IntersectionObserver((list) => {
+    if (!list.some((l) => l.isIntersecting)) return;
+    soon.disconnect();
+    loaded.then(() => import('./foot.js')).then((m) => m.start(foot, { still })).catch(() => {});
+  }, { rootMargin: '0px 0px 60% 0px' });
+  soon.observe(foot);
 }
 
 /* ---------- a visit is counted, with no cookie and nothing about the visitor kept ---------- */

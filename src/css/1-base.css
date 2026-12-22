@@ -89,7 +89,7 @@ main:focus-visible{outline:none;box-shadow:none}
 
 @media (min-width:56.25em){body{font-size:1.125rem}}
 /* Windows high contrast takes the colours away, so a button needs its outline back. */
-@media (forced-colors:active){.go,.top-menu,.menu-shut,.meet-do,.tag,.bars li,.sizes>div{border:2px solid}.go::before{display:none}}
+@media (forced-colors:active){.go,.top-menu,.menu-shut,.tag,.bars li,.sizes>div{border:2px solid}.go::before{display:none}}
 /* Movement off, by the device or by the button at the top, is off for everything. */
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .still,.still *,.still ::before,.still ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

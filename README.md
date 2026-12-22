@@ -5,7 +5,7 @@ The site at [shiverbugstudios.com](https://shiverbugstudios.com). It's plain HTM
 ```bash
 python tools/build.py --serve    # builds every page and shows the site at http://localhost:5173
 python tools/check.py            # links, headings, words for pictures, team words, weight
-python tools/visit.py            # uses the site in a hidden browser: the first screen, films, work, forms, every page at five sizes
+python tools/visit.py            # uses the site in a hidden browser: the first screen, the foot of a page, films, work, forms, every page at five sizes
 ```
 
 ## Putting it live
@@ -28,6 +28,7 @@ Whatever is on `main` is live a minute or two after it's pushed. GitHub runs the
 | What a picture shows, in words | `data/pictures.json` | `build.py` |
 | Colours, type, layout | `src/css/` | `build.py` |
 | What moves | `src/js/` | `build.py` |
+| What Koopa and Kiko do by themselves, and how they answer a visitor | `src/js/acts.js`, which explains itself at the top | `build.py` |
 | A picture | put it in `source/`, in the right folder (`source/spare/` is for pictures the site isn't using) | `media.py`, `build.py` |
 | How Koopa and Kiko look when still | `tools/heroes.py`, which draws them out of the live scene | `heroes.py`, `media.py`, `press.py`, `cards.py`, `build.py` |
 | A game clip | `tools/film.py` says which take and which seconds. The full takes aren't in this repository: ask Oliver for them, then set `WEB_FILM` to their folder. The minute of play is cut in `film.py` and in `press.py` | `film.py`, `media.py`, `build.py` |
@@ -57,7 +58,9 @@ The top of each file in `data/` and `tools/` says what every field does and what
 
 The studio makes games that bring people together, so the site is a split screen that closes. Koopa's sea and Kiko's sky are two flat colours with one line between them, leaning 78 degrees, and on the first page they meet and the line becomes the water. That line is the only decoration: it divides panels, opens pages and fills buttons. Corners are square, colours are flat, and coral belongs to the crabs. Headlines are in Anybody and everything else is in Atkinson Hyperlegible Next, both free to use under the SIL Open Font License.
 
-Everything that moves is silent, stops with one button at the top of the page, and never starts for people whose device asks for less movement. The heroes on the first page are the game's own models, played by `src/js/stage.js`, read by `rig.js` and drawn by `paint.js` on the sea in `water.js`, with no library. Their models and moves are in `assets/heroes/heroes.bin`; the script that packs that file from the game isn't in this repository, so ask Oliver for it if either changes.
+Everything that moves is silent, stops with one button at the top of the page, and never starts for people whose device asks for less movement.
+
+Koopa and Kiko act by themselves, and there is nothing to press to make them. On the first page they meet, then leap, dive behind the headline, fly, skim and dance in turn. They look where the visitor points, she flies to a pointer in the sky and he swims to one in the sea, and the words of the headline give way as they pass. At the foot of every page they are asleep until someone gets there. They are the game's own models and moves: `src/js/acts.js` decides what they do, `stage.js` moves them, `rig.js` poses them, `paint.js` draws them on the sea in `water.js`, `words.js` moves the headline and `live.js` runs it all only while it can be seen, with no library. Their models and moves are in `assets/heroes/heroes.bin`; the script that packs that file from the game isn't in this repository, so ask Oliver for it if either changes.
 
 ## Addresses
 

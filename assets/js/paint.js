@@ -1,4 +1,4 @@
-import { COLS } from './water.js?v=cdcd3120';
+import { COLS } from './water.js?v=c3f1342b';
 const SKY = [1, 0.816, 0.184];
 const SEA = [0.02, 0.804, 0.949];
 const DEPTH = 9; // metres from the eye to the stage: long, so nothing bends at the edges

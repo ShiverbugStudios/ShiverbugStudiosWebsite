@@ -1,7 +1,7 @@
 """Visits the built site in a hidden browser and uses it the way people do. Run it after changing src/js or src/css.
 
     python tools/visit.py                 everything, in about a minute
-    python tools/visit.py first forms     only these: pages, first, films, work, forms
+    python tools/visit.py first forms     only these: pages, first, foot, films, work, forms
 
 It says "ok" or "WRONG" for each thing it tries, and ends in an error if anything was wrong. Nothing is really sent:
 what the forms post is answered here. Needs Playwright, and uses the Edge that comes with Windows.
@@ -82,22 +82,21 @@ def pages(browser, at):
 
 
 def first(browser, at):
-    """The first screen of Home: by keyboard, by touch, and when it can't run."""
-    label = "document.querySelector('.meet-do').textContent"
+    """The first screen of Home: left alone, with a mouse, by touch, and when it can't run."""
+    now = "document.querySelector('.meet').dataset.now"
     who = Visitor(browser, at)
     page = who.go("")
     tell("the live pair arrives", who.until("document.querySelector('.meet.live')"))
-    page.focus(".meet-do")
-    page.keyboard.press("Enter")
-    tell("Enter brings them together", who.until(f"{label} === 'Make them leap'"), page.evaluate(label))
-    tell("and the keys are explained", who.sees(".meet-keys"))
-    page.keyboard.press("ArrowDown")
-    page.wait_for_timeout(300)
-    tell("arrow keys fly Kiko, and the page stays put", page.evaluate("scrollY") == 0)
-    page.keyboard.press("Escape")
-    page.keyboard.press("ArrowDown")
-    page.wait_for_timeout(500)
-    tell("Escape gives the arrow keys back", not who.sees(".meet-keys") and page.evaluate("scrollY") > 0)
+    tell("they meet by themselves", who.until(f"{now} === 'together'"), page.evaluate(now))
+    tell("and then find something to do", who.until(f"{now} === 'leap'"), page.evaluate(now))
+    page.mouse.move(400, 240)
+    page.mouse.move(420, 250)
+    tell("Kiko flies to a pointer in the sky", who.until(f"{now} === 'apart'"), page.evaluate(now))
+    tell("and goes back when it stays still", who.until(f"{now} === 'together'"), page.evaluate(now))
+    page.mouse.click(700, 620)
+    page.wait_for_timeout(350)
+    tell("a press on the sea sends Koopa under", who.until(f"{now} === 'apart'"), page.evaluate(now))
+    tell("the headline gives way as he passes, and settles again", who.until("document.querySelector('h1 [style*=translate]')") and who.until("!document.querySelector('h1 [style*=translate]')"))
     page.evaluate("document.querySelector('.meet canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
     tell("if the graphics card gives up, the still pair stands in", who.until("!document.querySelector('.meet.live')") and who.sees(".meet-pair"))
     who.done("first screen, desktop")
@@ -105,8 +104,9 @@ def first(browser, at):
     who = Visitor(browser, at, **PHONE)
     page = who.go("")
     who.until("document.querySelector('.meet.live')")
-    page.tap(".meet-do")
-    tell("a tap brings them together", who.until(f"{label} === 'Make them leap'"), page.evaluate(label))
+    tell("they meet on a phone too", who.until(f"{now} === 'together'"), page.evaluate(now))
+    page.touchscreen.tap(60, 330)
+    tell("a tap on the sky sends Kiko", who.until(f"{now} === 'apart'"), page.evaluate(now))
     live = "document.querySelector('.meet.live')"
     page.set_viewport_size({"width": 844, "height": 340})
     turned = who.until(f"!{live}") and who.until(live)
@@ -121,13 +121,34 @@ def first(browser, at):
 
     who = Visitor(browser, at, **DESK, java_script_enabled=False)
     who.go("")
-    tell("without scripts they are already together", who.sees(".meet-pair") and not who.sees(".meet-do"))
+    tell("without scripts they are already together", who.sees(".meet-pair"))
     who.done("no scripts")
     who = Visitor(browser, at, **DESK, reduced_motion="reduce")
     who.go("", 1500)
     moving = [u for u in who.fetched if re.search(r"\.(mp4|bin)\b|/(stage|rig|paint)\.js", u)]
     tell("less movement asked for: nothing that moves is fetched", who.sees(".meet-pair") and not moving, str(moving))
     who.done("less movement")
+
+
+def foot(browser, at):
+    """The pair at the end of every page."""
+    now = "document.querySelector('.foot').dataset.now"
+    for kind, path in ((DESK, "careers"), (PHONE, "contact")):
+        who = Visitor(browser, at, **kind)
+        page = who.go(path)
+        tell(f"/{path}: nothing is fetched for them until someone is near", not any(".bin" in url for url in who.fetched))
+        page.evaluate("document.querySelector('.foot-pair').scrollIntoView({ block: 'center', behavior: 'instant' })")
+        tell("they come to life", who.until("document.querySelector('.foot.live')"))
+        tell("and wake up", who.until(f"{now} === 'awake'"), page.evaluate(now))
+        box = page.evaluate("(({ x, y }) => [x, y])(document.querySelector('.foot-pair').getBoundingClientRect())")
+        page.mouse.click(box[0], box[1] - 20)
+        tell("pressed, they leap", who.until(f"{now} === 'leap'"), page.evaluate(now))
+        if path == "careers":
+            page.focus("#hear-email")
+            page.keyboard.type("someone@example.com")
+            page.evaluate("document.querySelector('.ask-in').dispatchEvent(new Event('submit', { bubbles: true }))")
+            tell("and they dance when an email address is sent", who.until(f"{now} === 'dance'"), page.evaluate(now))
+        who.done(f"the foot of /{path}")
 
 
 def films(browser, at):
@@ -217,7 +238,7 @@ def forms(browser, at):
 
 
 def main():
-    parts = {"pages": pages, "first": first, "films": films, "work": work, "forms": forms}
+    parts = {"pages": pages, "first": first, "foot": foot, "films": films, "work": work, "forms": forms}
     chosen = sys.argv[1:] or list(parts)
     if set(chosen) - set(parts):
         sys.exit(f"The parts are {', '.join(parts)}.")

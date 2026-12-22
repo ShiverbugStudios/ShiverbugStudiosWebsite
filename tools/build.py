@@ -118,7 +118,7 @@ def wrap(meta, body, css):
     # What only this page needs, fetched beside site.js instead of after it.
     more = "".join(f'<link rel="modulepreload" href="{parts.asset(f"js/{name}.js")}">\n' for name, mark in (("viewer", "data-view="), ("forms", "data-write")) if mark in body)
     return f"""<!doctype html>
-<html lang="en-GB" class="{meta.get('class', '')}">
+<html lang="en-GB" class="{meta.get('class', '')}" data-rigs="{parts.asset('heroes/heroes.bin')}" data-sheet="{parts.asset('heroes/heroes.webp')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -4,19 +4,17 @@ description: An independent game studio in Middlesbrough, England. We make games
 card: studio
 class: home
 
-<section class="meet" aria-labelledby="hello" data-rigs="{{ asset('heroes/heroes.bin') }}" data-sheet="{{ asset('heroes/heroes.webp') }}">
-  <div class="meet-sea"></div>
+<section class="meet" aria-labelledby="hello">
+  <div class="meet-sea" data-line></div>
   {{ hero_stills() }}
   <canvas aria-hidden="true"></canvas>
-  <div class="meet-play"><button class="meet-do" type="button">Bring them together</button><p class="meet-keys" hidden>Arrow keys fly Kiko. W, A, S and D swim Koopa. Esc to stop.</p></div>
   <div class="meet-words wide">
-    <h1 id="hello">We make games that bring you together</h1>
+    {{ floating("We make games that bring you together", 'id="hello"') }}
     <div class="meet-more">
       <p class="lead">We're an independent game studio in Middlesbrough, England, making Out of Water, a co-op adventure for two.</p>
       <p class="does">{{ go("/out-of-water", "See Out of Water") }} {{ go("/co-development", "Work with us", "open") }}</p>
     </div>
   </div>
-  <p class="say" aria-live="polite" data-heard></p>
 </section>
 
 <section aria-labelledby="both">

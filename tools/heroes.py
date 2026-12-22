@@ -38,7 +38,8 @@ body{{margin:0}}canvas{{display:block;width:{wide}px;height:{high}px;--metre:{me
 # Poses one of them, then draws it on black or on white. The two together give true see-through edges.
 DRAW = """async ([kind, paper]) => {
   const { openStage } = await import('/src/js/stage.js');
-  const st = window.st ??= await openStage(document.querySelector('canvas'), '/assets/heroes/heroes.bin', '/assets/heroes/heroes.webp');
+  Object.assign(document.documentElement.dataset, { rigs: '/assets/heroes/heroes.bin', sheet: '/assets/heroes/heroes.webp' });
+  const st = window.st ??= await openStage(document.querySelector('canvas'));
   const { koopa, kiko, paint } = st, { gl } = paint;
   if (!window.sea) { window.sea = gl.drawArrays.bind(gl); gl.drawArrays = (mode, from, n) => { if (n === 3) { gl.clearColor(...window.paper, 1); gl.clear(gl.COLOR_BUFFER_BIT); } else window.sea(mode, from, n); }; }
   window.paper = paper;

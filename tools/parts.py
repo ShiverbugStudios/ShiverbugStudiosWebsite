@@ -241,6 +241,12 @@ def hero_stills():
     return "\n  ".join(out)
 
 
+def floating(text, more=""):
+    """A headline whose words can each move by themselves (src/js/words.js). It is read out whole."""
+    words = " ".join(f"<span>{word}</span>" for word in text.split())
+    return f'<h1 {more} aria-label="{text}"><span aria-hidden="true">{words}</span></h1>'
+
+
 # ---------------------------------------------------------------------------------------------------- small pieces
 
 ICONS = {

@@ -195,11 +195,15 @@ import('./viewer.js?v=10ea918d').then((m) => m.start(pieces, { still })).catch((
 const forms = all('[data-write]');
 if (forms.length) import('./forms.js?v=57d458d8').then((m) => m.start(forms)).catch(() => {});
 const scene = one('.meet');
-if (scene) {
-import('./meet.js?v=ff0b8b42').then((m) => m.start(scene, { still, thrifty })).catch(() => {
-scene.classList.add('met');
-one('.meet-do').hidden = true;
-});
+if (scene) import('./meet.js?v=7525558b').then((m) => m.start(scene, { still, thrifty })).catch(() => scene.classList.add('met'));
+const foot = one('.foot');
+if (!thrifty) {
+const soon = new IntersectionObserver((list) => {
+if (!list.some((l) => l.isIntersecting)) return;
+soon.disconnect();
+loaded.then(() => import('./foot.js?v=2f7db165')).then((m) => m.start(foot, { still })).catch(() => {});
+}, { rootMargin: '0px 0px 60% 0px' });
+soon.observe(foot);
 }
 if (location.hostname === 'shiverbugstudios.com' && !navigator.webdriver) {
 const visit = new URLSearchParams({

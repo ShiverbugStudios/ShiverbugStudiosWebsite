@@ -81,6 +81,30 @@ def pages(browser, at):
     tell("the first button is on the first screen on every phone", not low, "; ".join(low))
 
 
+# Ten minutes of a visitor who can't sit still, stepped without drawing. Every third minute and a half they leave the pair alone.
+RESTLESS = """async () => {
+  const { openStage } = await import('/src/js/stage.js');
+  const st = await openStage(document.querySelector('.meet canvas'), {});
+  let seed = 7, next = 0, apart = 0, longest = 0, lost = '';
+  const some = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let t = 0; t < 600 && !lost; t += 1 / 60) {
+    const alone = t % 180 > 90, kind = some(), x = some() * st.W, y = some() * st.H;
+    if (!alone && t > next) {
+      next = t + some() * 3;
+      if (kind < .5) st.acts.point(x, y, some() < .8);
+      else if (kind < .75) st.acts.press(x, y);
+      else if (kind < .9) st.acts.notice(x, y, some() < .5);
+      else st.acts.scroll(some() * 200 - 100);
+    }
+    st.step(1 / 60);
+    apart = alone && st.mode === 'live' && !st.riding ? apart + 1 / 60 : 0;
+    longest = Math.max(longest, apart);
+    for (const who of [st.koopa, st.kiko]) if (!(who.x > -st.U && who.x < st.W + st.U && who.y > -st.U * 1.5 && who.y < st.H + st.U)) lost = `${who.state} at ${who.x}, ${who.y}`;
+  }
+  return lost || (longest > 20 ? `apart for ${longest.toFixed()} seconds` : '');
+}"""
+
+
 def first(browser, at):
     """The first screen of Home: left alone, with a mouse, by touch, and when it can't run."""
     now = "document.querySelector('.meet').dataset.now"
@@ -122,6 +146,13 @@ def first(browser, at):
     page.wait_for_url("**/studio")
     tell("and its links go where they say", page.url.endswith("/studio"))
     who.done("first screen, phone")
+
+    for name, kind in (("desktop", DESK), ("phone", PHONE)):
+        who = Visitor(browser, at, **kind)
+        who.room.route("**/meet.js*", lambda route: route.abort())  # the scene is stepped by hand here
+        wrong_ = who.go("").evaluate(RESTLESS)
+        tell(f"however they are pestered they always come back together, {name}", not wrong_, wrong_)
+        who.room.close()
 
     who = Visitor(browser, at, **DESK, java_script_enabled=False)
     who.go("")

@@ -8,7 +8,7 @@ picture.before(box);
 const pair = live(box, {
 still,
 async make(canvas) {
-const { openStage } = await import('./stage.js?v=ce756981');
+const { openStage } = await import('./stage.js?v=7319566e');
 return openStage(canvas, {
 foot: true,
 at: () => picture.getBoundingClientRect().left - box.getBoundingClientRect().left,

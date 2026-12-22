@@ -6,7 +6,7 @@ const describe = (canvas) => canvas.setAttribute('aria-label', [...scene.querySe
 const pair = live(scene, {
 still,
 async make(canvas) {
-const [{ openStage }, { Words }] = await Promise.all([import('./stage.js?v=ce756981'), import('./words.js?v=6288e9a3')]);
+const [{ openStage }, { Words }] = await Promise.all([import('./stage.js?v=7319566e'), import('./words.js?v=6288e9a3')]);
 const stage = await openStage(canvas, {
 onstate(now) {
 scene.dataset.now = now;

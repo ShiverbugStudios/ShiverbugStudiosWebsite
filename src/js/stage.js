@@ -537,11 +537,14 @@ export class Stage {
     const rest = top - U * LIFT;
     const { want } = koopa;
     const pace = want?.pace || 1;
+    const edge = U * 0.75;
+    const bed = this.H - U * 0.28;
     let ax = 0;
     let ay = 0;
     if (want) {
-      const dx = want.x - koopa.x;
-      const dy = (want.breach ? want.y : Math.max(want.y, rest)) - koopa.y;
+      /* As near as he can get. If he were sent past the edge he would wait there for ever. */
+      const dx = clamp(want.x, edge, this.W - edge) - koopa.x;
+      const dy = (want.breach ? want.y : clamp(want.y, rest, bed)) - koopa.y;
       const d = Math.hypot(dx, dy);
       if (d < U * 0.12) {
         want.hold -= dt;
@@ -567,8 +570,7 @@ export class Stage {
       if (koopa.vy < -U * 0.8) this.push(koopa.x, (koopa.vy / U) * 0.9, 6);
       koopa.vy *= 0.2;
     }
-    koopa.y = Math.min(koopa.y, this.H - U * 0.28);
-    const edge = U * 0.75;
+    koopa.y = Math.min(koopa.y, bed);
     if (koopa.x < edge) {
       koopa.x = edge;
       koopa.vx = Math.max(0, koopa.vx);
@@ -720,9 +722,13 @@ export class Stage {
       y: top - U * 0.07,
       home: true
     } : { x: koopa.x + (koopa.x > this.W / 2 ? -0.7 : 0.7) * U, y: this.surface(koopa.x) - U * 1.05, home: true };
+    const floor = top + U * (kiko.a.playing === 'dabble' ? 0.08 : 0.3); // tail up, she shows more of herself
+    const wet = kiko.state === 'float';
+    const [left, right] = [Math.min(kiko.x, this.shore), this.W - U * 0.6];
     if (want) {
-      const dx = want.x - kiko.x;
-      const dy = want.y - kiko.y;
+      const x = clamp(want.x, this.shore, right);
+      const dx = x - kiko.x;
+      const dy = clamp(want.y, this.ceiling(x), top + U * 0.3) - kiko.y;
       const d = Math.hypot(dx, dy);
       if (!want.home && d < U * 0.15) {
         want.hold -= dt;
@@ -732,12 +738,10 @@ export class Stage {
       ax = (dx / (d || 1)) * s;
       ay = (dy / (d || 1)) * s;
     }
-    const floor = top + U * (kiko.a.playing === 'dabble' ? 0.08 : 0.3); // tail up, she shows more of herself
-    const wet = kiko.state === 'float';
     kiko.vx += (ax * U * (wet ? 1.8 : 3.3) - kiko.vx) * settle(3.6, dt);
     if (wet && ay > -0.35) kiko.vy += ((floor - kiko.y) * 60 - kiko.vy * 8) * dt; // she bobs
     else kiko.vy += (ay * U * 2.7 - kiko.vy) * settle(3.6, dt);
-    kiko.x = clamp(kiko.x + kiko.vx * dt, Math.min(kiko.x, this.shore), this.W - U * 0.6);
+    kiko.x = clamp(kiko.x + kiko.vx * dt, left, right);
     kiko.y = Math.max(kiko.y + kiko.vy * dt, this.ceiling(kiko.x));
     kiko.z += (0 - kiko.z) * settle(4, dt);
     if (!wet && kiko.y > floor) {

@@ -160,7 +160,7 @@ function project(box, video) {
 }
 
 /* The line between two views: drag it, press it, or use the arrow keys. */
-const LEAN = 0.2126; // how far the line drifts sideways for each pixel down, as --slope in the styles
+const LEAN = parseFloat(getComputedStyle(root).getPropertyValue('--slope')); // how far the line drifts sideways for each pixel down
 for (const box of all('.twin')) {
   const grip = one('.twin-grip', box);
   const { a, b } = box.dataset;

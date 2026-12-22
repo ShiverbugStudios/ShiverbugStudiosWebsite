@@ -7,7 +7,7 @@
 @font-face{font-family:"Atkinson wait";src:local("Arial"),local("Roboto");size-adjust:97.5%;ascent-override:95%;descent-override:26%;line-gap-override:0%}
 
 :root{
-  --sea:#05cdf2;--sun:#ffd02f;--ink:#072230;--white:#fff;
+  --sea:#05cdf2;--sky:#ffd02f;--sun:var(--sky);--ink:#072230;--white:#fff;
   --big:Anybody,"Anybody wait","Anybody wait too",sans-serif;
   --read:Atkinson,"Atkinson wait",system-ui,sans-serif;
   --edge:max(clamp(min(1.25rem,5.2vw),4.4vw,5rem),(100vw - 125rem)/2);

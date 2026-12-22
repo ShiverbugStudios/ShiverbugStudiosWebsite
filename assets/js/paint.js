@@ -1,6 +1,4 @@
 import { COLS } from './water.js?v=c3f1342b';
-const SKY = [1, 0.816, 0.184];
-const SEA = [0.02, 0.804, 0.949];
 const DEPTH = 9; // metres from the eye to the stage: long, so nothing bends at the edges
 const WATER = `
 uniform vec2 uPivot; uniform vec4 uLine; uniform sampler2D uWave;
@@ -131,7 +129,8 @@ m[15] = 1;
 return m;
 }
 export class Painter {
-constructor(canvas, rigs, sheet, wave) {
+constructor(canvas, rigs, sheet, wave, colours) {
+this.colours = colours;
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
 if (!gl) throw new Error('no webgl2');
 this.gl = gl;
@@ -217,8 +216,8 @@ gl.uniform2f(p.at.uPivot, stage.mid, stage.line);
 gl.uniform4f(p.at.uLine, Math.cos(a), Math.sin(a), stage.span, stage.level);
 gl.uniform1i(p.at.uWave, 1);
 gl.uniform3f(p.at.uRes, W, H, dpr);
-gl.uniform3fv(p.at.uSky, SKY);
-gl.uniform3fv(p.at.uSea, SEA);
+gl.uniform3fv(p.at.uSky, this.colours[0]);
+gl.uniform3fv(p.at.uSea, this.colours[1]);
 };
 gl.activeTexture(gl.TEXTURE1);
 gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, COLS, 1, gl.RED, gl.FLOAT, stage.water.out);

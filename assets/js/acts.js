@@ -3,14 +3,14 @@ const NAP = 55; // seconds without a sign of the visitor before they nod off
 const LINGER = 0.5; // how long the pointer rests somewhere before one of them goes to see
 const BORED = 2.6; // and how long after it last moved they lose interest
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-function room({ koopa, W, far }) {
-const left = far * 0.95;
-const right = W - left;
+function room({ koopa, W, far, shore }) {
+const left = Math.max(far * 0.95, shore);
+const right = W - far * 0.95;
 const way = koopa.x - left > right - koopa.x ? -1 : 1;
 return { left, right, way, to: way < 0 ? left : right, from: way < 0 ? right : left };
 }
 const aloft = (s) => (x, up, z) => {
-const at = clamp(x, s.far * 0.7, s.W - s.far * 0.7);
+const at = clamp(x, s.shore, s.W - s.far * 0.7);
 return [at, Math.max(s.line - s.far * up, s.ceiling(at)), z];
 };
 const ACTS = {
@@ -38,10 +38,18 @@ koopa.want = { x: koopa.x + way * far * 0.6, y: deep, hold: 1 };
 yield () => koopa.y > line + far * 0.35;
 }
 s.boost();
-koopa.want = { x: to, y: deep, pace: 1.8, hold: 1 };
 const spring = Math.max(far * 1.5, Math.min(far * 2, Math.abs(to - from) * 0.5));
+if (s.clear) {
+koopa.want = { x: far * 1.1, y: deep, pace: 1.8, hold: 1 };
+yield () => koopa.x < far * 1.7;
+koopa.want = { x: s.meetX, y: deep, pace: 1.8, hold: 1 };
+yield () => koopa.x > s.meetX - far * 2;
+s.boost();
+} else {
+koopa.want = { x: to, y: deep, pace: 1.8, hold: 1 };
 yield () => Math.abs(to - koopa.x) < spring;
-koopa.want = { x: koopa.x + way * far * 0.9, y: line - far * 0.8, pace: 1.7, breach: true };
+}
+koopa.want = { x: koopa.x + Math.sign(koopa.vx) * far * 0.9, y: line - far * 0.8, pace: 1.7, breach: true };
 yield () => koopa.state === 'leap';
 yield () => koopa.state === 'swim';
 kiko.stay = false;
@@ -209,11 +217,11 @@ if (who === kiko) s.hopOff();
 }
 if (Math.abs(at.x - who.x) > far * 0.9) this.way = at.x < who.x ? -1 : 1;
 if (who === kiko) kiko.want = { x: at.x - this.way * far * 0.62, y: at.y + far * 0.85, hold: 99 };
-else koopa.want = { x: at.x - this.way * far * 0.8, y: this.depth(at.y), hold: 99 };
+else koopa.want = { x: at.x - this.way * far * 0.8, y: this.depth(at.x, at.y), hold: 99 };
 }
-depth(y) {
-const { line, far, deep } = this.s;
-return y < line + far * 0.4 ? line : clamp(y, Math.min(deep, line + far * 0.55), deep);
+depth(x, y) {
+const { line, far, deep, clear } = this.s;
+return y < line + far * 0.4 && x > clear ? line : clamp(y, Math.min(deep, line + far * 0.55), deep);
 }
 press(x, y) {
 const { s } = this;
@@ -231,7 +239,7 @@ s.hopOff();
 kiko.want = { x, y: y + far * 0.6, hold: 1.6, pace: 1.35 };
 } else {
 s.splash(x, 4);
-koopa.want = { x, y: this.depth(y), hold: 1, pace: 1.35 };
+koopa.want = { x, y: this.depth(x, y), hold: 1, pace: 1.35 };
 }
 }
 notice(x, y, glad) {

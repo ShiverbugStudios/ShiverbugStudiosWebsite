@@ -16,6 +16,7 @@ import http.server
 import io
 import json
 import os
+import re
 import threading
 from pathlib import Path
 
@@ -26,13 +27,15 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 SHEET = Path(os.environ.get("WEB_SHEET", "C:/Users/olive/oow-saved/WebsiteRebuild/toy/heroes-large.webp"))
 SHARP = 2  # the most dots the scene will draw for each pixel of the page
+STYLES = (ROOT / "src/css/1-base.css").read_text(encoding="utf-8")
+SKY, SEA = (re.search(rf"--{name}:(#\w{{6}})", STYLES)[1] for name in ("sky", "sea"))
 # How big a metre is, the size of the page it is drawn on, how far down that the water lies, and who is drawn.
 FOR_PAGES = dict(metre=560, wide=1800, high=1500, line=0.62, kinds=("koopa", "kiko", "pair", "asleep", "cheer"))
 FOR_PRESS = dict(metre=1200, wide=1650, high=1720, line=0.92, kinds=("koopa", "kiko", "cheer"))
 
 PAGE = """<!doctype html><style>
 @property --metre{{syntax:"<length>";inherits:true;initial-value:0px}}
-body{{margin:0}}canvas{{display:block;width:{wide}px;height:{high}px;--metre:{metre}px;--water:{line};--meet:.5;--kx:.5;--ky:.3;--sx:.5;--sy:0}}
+body{{margin:0}}canvas{{display:block;width:{wide}px;height:{high}px;--metre:{metre}px;--water:{line};--sky:{sky};--sea:{sea};--meet:.5;--kx:.5;--ky:.3;--sx:.5;--sy:0}}
 </style><canvas></canvas>"""
 
 # Poses one of them, then draws it on black or on white. The two together give true see-through edges.
@@ -90,7 +93,7 @@ def draw(browser, address, metre, wide, high, line, kinds, sheet=None):
         page.route("**/heroes.webp", lambda route: route.fulfill(path=sheet))
     page.on("pageerror", lambda problem: print("problem:", problem))
     page.goto(f"{address}/README.md")
-    page.set_content(PAGE.format(metre=metre, wide=wide, high=high, line=line))
+    page.set_content(PAGE.format(metre=metre, wide=wide, high=high, line=line, sky=SKY, sea=SEA))
     for kind in kinds:
         yield kind, *cut_out(page, kind)
     page.close()

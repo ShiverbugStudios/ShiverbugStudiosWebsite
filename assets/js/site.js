@@ -139,7 +139,7 @@ if (!video.requestVideoFrameCallback) video.addEventListener('play', next);
 new ResizeObserver(() => { fit(); draw(); }).observe(box);
 fit(); next();
 }
-const LEAN = 0.2126; // how far the line drifts sideways for each pixel down, as --slope in the styles
+const LEAN = parseFloat(getComputedStyle(root).getPropertyValue('--slope')); // how far the line drifts sideways for each pixel down
 for (const box of all('.twin')) {
 const grip = one('.twin-grip', box);
 const { a, b } = box.dataset;
@@ -195,13 +195,13 @@ import('./viewer.js?v=10ea918d').then((m) => m.start(pieces, { still })).catch((
 const forms = all('[data-write]');
 if (forms.length) import('./forms.js?v=57d458d8').then((m) => m.start(forms)).catch(() => {});
 const scene = one('.meet');
-if (scene) import('./meet.js?v=7525558b').then((m) => m.start(scene, { still, thrifty })).catch(() => scene.classList.add('met'));
+if (scene) import('./meet.js?v=77e7ee41').then((m) => m.start(scene, { still, thrifty })).catch(() => scene.classList.add('met'));
 const foot = one('.foot');
 if (!thrifty) {
 const soon = new IntersectionObserver((list) => {
 if (!list.some((l) => l.isIntersecting)) return;
 soon.disconnect();
-loaded.then(() => import('./foot.js?v=2f7db165')).then((m) => m.start(foot, { still })).catch(() => {});
+loaded.then(() => import('./foot.js?v=7f052270')).then((m) => m.start(foot, { still })).catch(() => {});
 }, { rootMargin: '0px 0px 60% 0px' });
 soon.observe(foot);
 }

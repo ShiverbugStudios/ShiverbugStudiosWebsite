@@ -8,7 +8,7 @@
   --type:min(6.3vw,var(--tall)*.112);--under:clamp(2.6rem,var(--tall)*.07,4.25rem);--then:clamp(.875rem,var(--tall)*.026,1.75rem);--floor:clamp(1.375rem,var(--tall)*.05,3.25rem);
   --line:calc(var(--tall) - var(--under) - var(--type)*2.14 - var(--then) - 4rem - var(--floor));
   --roof:6.5rem;--lid:var(--roof);--metre:min((var(--line) - var(--roof))/1.13,26vw);
-  --mid:.44;--meet:.72;--kx:.21;--ky:.62;--sx:.71;--sy:.16;--deep:.8;--back:.62;--apart:1;--turn:0deg;
+  --tip:78;--mid:.44;--meet:.72;--kx:.21;--ky:.62;--sx:.71;--sy:.16;--deep:.8;--back:.62;--apart:1;--turn:0deg;
   position:relative;height:var(--tall);background:var(--sun);--fill:var(--white);overflow:hidden;isolation:isolate;overflow-anchor:none}
 /* overflow-anchor: Safari steadies the page on whatever is in view, and the sheet of sea reaches a long way down. When it
    turned, anyone who had scrolled on was thrown down the page with it. */
@@ -24,7 +24,7 @@
 .meet-pair{--m:var(--metre);left:calc(var(--meet)*100%);top:var(--line)}
 .meet-koopa,.meet-kiko{display:none}
 /* With scripts they start apart, and meet once the page has been seen. */
-.js:not(.still) .meet:not(.met){--turn:78deg}
+.js:not(.still) .meet:not(.met){--turn:calc(var(--tip)*1deg)}
 .js:not(.still) .meet:not(.met) :is(.meet-koopa,.meet-kiko){display:block}
 .js:not(.still) .meet:not(.met) .meet-pair{display:none}
 .meet.live :is(.meet-koopa,.meet-kiko,.meet-pair,.meet-sea){visibility:hidden}

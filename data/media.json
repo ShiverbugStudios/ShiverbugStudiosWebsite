@@ -454,28 +454,29 @@
   "from": "98682b7a47b9"
  },
  "people/aidan-hendry": {
-  "w": 653,
-  "h": 816,
+  "w": 783,
+  "h": 979,
   "widths": [
    240,
    480,
-   653
+   783
   ],
-  "webp": 653,
+  "webp": 783,
   "hold": "#999494",
-  "from": "eca0d7c1ea6f"
+  "from": "c84e5d3dbe51"
  },
  "people/aidan-hendry-page": {
-  "w": 900,
-  "h": 1186,
+  "w": 1080,
+  "h": 864,
   "widths": [
    240,
    480,
-   900
+   800,
+   1080
   ],
-  "webp": 900,
-  "hold": "#8c8784",
-  "from": "0c5115a635f4"
+  "webp": 1080,
+  "hold": "#a09b9b",
+  "from": "2d868eb7634e"
  },
  "people/alana": {
   "w": 899,
@@ -488,6 +489,19 @@
   "webp": 899,
   "hold": "#6c6156",
   "from": "a93ab09aa6f2"
+ },
+ "people/alana-page": {
+  "w": 1285,
+  "h": 1028,
+  "widths": [
+   240,
+   480,
+   800,
+   1285
+  ],
+  "webp": 1285,
+  "hold": "#756b5f",
+  "from": "606456dca1c4"
  },
  "people/avery": {
   "w": 1300,
@@ -502,64 +516,97 @@
   "hold": "#69605c",
   "from": "45795317d1c4"
  },
- "people/charlie-ashall": {
-  "w": 400,
-  "h": 500,
+ "people/avery-page": {
+  "w": 1500,
+  "h": 1578,
   "widths": [
    240,
-   400
+   480,
+   800,
+   1500
   ],
-  "webp": 400,
+  "webp": 1500,
+  "hold": "#706864",
+  "from": "3404c581b6b8"
+ },
+ "people/charlie-ashall": {
+  "w": 536,
+  "h": 671,
+  "widths": [
+   240,
+   536
+  ],
+  "webp": 536,
   "hold": "#5e554d",
-  "from": "16801cc7a5c9"
+  "from": "e1746b1a04ba"
  },
  "people/charlie-ashall-page": {
-  "w": 605,
-  "h": 571,
+  "w": 818,
+  "h": 654,
   "widths": [
    240,
    480,
-   605
+   818
   ],
-  "webp": 605,
-  "hold": "#635b50",
-  "from": "499f5dfbc511"
+  "webp": 818,
+  "hold": "#645b4f",
+  "from": "492b04a270ce"
  },
  "people/charlie-pelling": {
-  "w": 900,
-  "h": 1125,
+  "w": 1650,
+  "h": 2063,
   "widths": [
    240,
    480,
-   900
+   800,
+   1200,
+   1650
   ],
-  "webp": 900,
-  "hold": "#887554",
-  "from": "9e1a86c4834f"
+  "webp": 1200,
+  "hold": "#887654",
+  "from": "9a6ab2e386d7"
+ },
+ "people/charlie-pelling-page": {
+  "w": 2160,
+  "h": 1728,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1800
+  ],
+  "webp": 1200,
+  "hold": "#a4916a",
+  "from": "24c9f6d689b6"
  },
  "people/connor-milburn": {
-  "w": 639,
-  "h": 799,
+  "w": 1532,
+  "h": 1914,
   "widths": [
    240,
    480,
-   639
+   800,
+   1200,
+   1532
   ],
-  "webp": 639,
+  "webp": 1200,
   "hold": "#585752",
-  "from": "b1d69f0cf6b8"
+  "from": "e8eb31073740"
  },
  "people/connor-milburn-page": {
-  "w": 676,
-  "h": 989,
+  "w": 1621,
+  "h": 1305,
   "widths": [
    240,
    480,
-   676
+   800,
+   1200,
+   1621
   ],
-  "webp": 676,
-  "hold": "#54534e",
-  "from": "27144cc4b036"
+  "webp": 1200,
+  "hold": "#5b5a54",
+  "from": "44c206e80cca"
  },
  "people/elliot": {
   "w": 1500,
@@ -574,40 +621,72 @@
   "hold": "#a58781",
   "from": "27a13385f6ce"
  },
- "people/evan-atherton-elphick": {
-  "w": 930,
-  "h": 1162,
+ "people/elliot-page": {
+  "w": 1500,
+  "h": 1578,
   "widths": [
    240,
    480,
-   930
+   800,
+   1500
   ],
-  "webp": 930,
-  "hold": "#68717e",
-  "from": "1d81aeb18efb"
+  "webp": 1500,
+  "hold": "#a9857f",
+  "from": "05ed11e268bd"
+ },
+ "people/evan-atherton-elphick": {
+  "w": 1675,
+  "h": 2094,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1675
+  ],
+  "webp": 1200,
+  "hold": "#67717e",
+  "from": "91b15ce18388"
+ },
+ "people/evan-atherton-elphick-page": {
+  "w": 1675,
+  "h": 1763,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1675
+  ],
+  "webp": 1200,
+  "hold": "#6f7988",
+  "from": "a6772f750613"
  },
  "people/garrett-windus": {
-  "w": 400,
-  "h": 499,
-  "widths": [
-   240,
-   400
-  ],
-  "webp": 400,
-  "hold": "#7a818f",
-  "from": "f04240a40df4"
- },
- "people/garrett-windus-page": {
-  "w": 746,
-  "h": 703,
+  "w": 960,
+  "h": 1199,
   "widths": [
    240,
    480,
-   746
+   960
   ],
-  "webp": 746,
-  "hold": "#808a95",
-  "from": "bd6092ea4bd9"
+  "webp": 960,
+  "hold": "#7a818f",
+  "from": "19f047d41d97"
+ },
+ "people/garrett-windus-page": {
+  "w": 2160,
+  "h": 1728,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1800
+  ],
+  "webp": 1200,
+  "hold": "#848c96",
+  "from": "3728730d32ab"
  },
  "people/harry": {
   "w": 1073,
@@ -622,97 +701,125 @@
   "hold": "#525252",
   "from": "b1e098ccca30"
  },
- "people/josh-cairns": {
-  "w": 400,
-  "h": 499,
+ "people/harry-page": {
+  "w": 1341,
+  "h": 1149,
   "widths": [
    240,
-   400
+   480,
+   800,
+   1341
   ],
-  "webp": 400,
-  "hold": "#8f9cad",
-  "from": "f1396536b115"
+  "webp": 1341,
+  "hold": "#464646",
+  "from": "605f81d702b1"
+ },
+ "people/josh-cairns": {
+  "w": 959,
+  "h": 1199,
+  "widths": [
+   240,
+   480,
+   959
+  ],
+  "webp": 959,
+  "hold": "#8f9cae",
+  "from": "966a34090f96"
  },
  "people/josh-cairns-page": {
-  "w": 594,
-  "h": 560,
+  "w": 1544,
+  "h": 1235,
   "widths": [
    240,
-   594
+   480,
+   800,
+   1200,
+   1544
   ],
-  "webp": 594,
-  "hold": "#8f9aa7",
-  "from": "459ce8554d66"
+  "webp": 1200,
+  "hold": "#919ba7",
+  "from": "974d668293ae"
  },
  "people/lewis-mennim": {
-  "w": 400,
-  "h": 499,
+  "w": 959,
+  "h": 1199,
   "widths": [
    240,
-   400
+   480,
+   959
   ],
-  "webp": 400,
+  "webp": 959,
   "hold": "#768495",
-  "from": "05acd168a288"
+  "from": "20e3b7d9120f"
  },
  "people/lewis-mennim-page": {
-  "w": 628,
-  "h": 593,
+  "w": 1892,
+  "h": 1515,
   "widths": [
    240,
    480,
-   628
+   800,
+   1200,
+   1800
   ],
-  "webp": 628,
-  "hold": "#7d8a98",
-  "from": "e0f9b32f07ea"
+  "webp": 1200,
+  "hold": "#7d8b98",
+  "from": "d16e80849995"
  },
  "people/madi-freck": {
-  "w": 667,
-  "h": 833,
+  "w": 1570,
+  "h": 1963,
   "widths": [
    240,
    480,
-   667
+   800,
+   1200,
+   1570
   ],
-  "webp": 667,
+  "webp": 1200,
   "hold": "#726e73",
-  "from": "bd02cfd35df3"
+  "from": "45beadd879f4"
  },
  "people/madi-freck-page": {
-  "w": 917,
-  "h": 1200,
+  "w": 2160,
+  "h": 1727,
   "widths": [
    240,
    480,
-   917
+   800,
+   1200,
+   1800
   ],
-  "webp": 917,
-  "hold": "#65656b",
-  "from": "fee71d77c036"
+  "webp": 1200,
+  "hold": "#7e7c80",
+  "from": "bb504f1c318c"
  },
  "people/max-breeze": {
-  "w": 430,
-  "h": 538,
-  "widths": [
-   240,
-   430
-  ],
-  "webp": 430,
-  "hold": "#a17f77",
-  "from": "89735ef9a5c4"
- },
- "people/max-breeze-page": {
-  "w": 630,
-  "h": 594,
+  "w": 1032,
+  "h": 1291,
   "widths": [
    240,
    480,
-   630
+   800,
+   1032
   ],
-  "webp": 630,
-  "hold": "#a1857c",
-  "from": "d1b570ccfc12"
+  "webp": 1032,
+  "hold": "#a17f77",
+  "from": "34dc066e7fac"
+ },
+ "people/max-breeze-page": {
+  "w": 2160,
+  "h": 1728,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1800
+  ],
+  "webp": 1200,
+  "hold": "#a1887f",
+  "from": "4db7458db86b"
  },
  "people/megan-nicol": {
   "w": 900,
@@ -726,52 +833,71 @@
   "hold": "#75594b",
   "from": "a984d5061f89"
  },
- "people/nathan-hopwood": {
-  "w": 664,
-  "h": 831,
-  "widths": [
-   240,
-   480,
-   664
-  ],
-  "webp": 664,
-  "hold": "#766c65",
-  "from": "0454ff48d26f"
- },
- "people/nathan-hopwood-page": {
+ "people/megan-nicol-page": {
   "w": 900,
-  "h": 1072,
+  "h": 906,
   "widths": [
    240,
    480,
    900
   ],
   "webp": 900,
-  "hold": "#675f59",
-  "from": "5bb622258efa"
+  "hold": "#6a4e40",
+  "from": "96751c2cf635"
  },
- "people/oliver-neal": {
-  "w": 400,
-  "h": 500,
-  "widths": [
-   240,
-   400
-  ],
-  "webp": 400,
-  "hold": "#7e8595",
-  "from": "bb72445bd3c2"
- },
- "people/oliver-neal-page": {
-  "w": 744,
-  "h": 702,
+ "people/nathan-hopwood": {
+  "w": 1594,
+  "h": 1993,
   "widths": [
    240,
    480,
-   744
+   800,
+   1200,
+   1594
   ],
-  "webp": 744,
-  "hold": "#828c99",
-  "from": "4251dcd0d359"
+  "webp": 1200,
+  "hold": "#766c65",
+  "from": "51e4ab8e96c0"
+ },
+ "people/nathan-hopwood-page": {
+  "w": 2160,
+  "h": 1728,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1800
+  ],
+  "webp": 1200,
+  "hold": "#80756e",
+  "from": "e7a6eb3a56f4"
+ },
+ "people/oliver-neal": {
+  "w": 960,
+  "h": 1199,
+  "widths": [
+   240,
+   480,
+   960
+  ],
+  "webp": 960,
+  "hold": "#7e8595",
+  "from": "6f433dc7d296"
+ },
+ "people/oliver-neal-page": {
+  "w": 2160,
+  "h": 1728,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1800
+  ],
+  "webp": 1200,
+  "hold": "#868f9a",
+  "from": "f250d6f849ad"
  },
  "people/patrick-agwuh": {
   "w": 864,
@@ -785,39 +911,72 @@
   "hold": "#b6a5a3",
   "from": "b0e49ccbccee"
  },
- "people/ryan-hughes": {
-  "w": 400,
-  "h": 500,
-  "widths": [
-   240,
-   400
-  ],
-  "webp": 400,
-  "hold": "#7c8a9f",
-  "from": "1e5e03659d15"
- },
- "people/ryan-hughes-page": {
-  "w": 594,
-  "h": 561,
-  "widths": [
-   240,
-   594
-  ],
-  "webp": 594,
-  "hold": "#8895a5",
-  "from": "666ddfd6d48c"
- },
- "people/sarah-childs": {
-  "w": 920,
-  "h": 1150,
+ "people/patrick-agwuh-page": {
+  "w": 1080,
+  "h": 864,
   "widths": [
    240,
    480,
-   920
+   800,
+   1080
   ],
-  "webp": 920,
-  "hold": "#707082",
-  "from": "782fe5895042"
+  "webp": 1080,
+  "hold": "#c9bfbd",
+  "from": "156a01c58ba4"
+ },
+ "people/ryan-hughes": {
+  "w": 959,
+  "h": 1199,
+  "widths": [
+   240,
+   480,
+   959
+  ],
+  "webp": 959,
+  "hold": "#7c8a9f",
+  "from": "e8f8e9f912a8"
+ },
+ "people/ryan-hughes-page": {
+  "w": 1789,
+  "h": 1432,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1789
+  ],
+  "webp": 1200,
+  "hold": "#8996a4",
+  "from": "85bbdc350f83"
+ },
+ "people/sarah-childs": {
+  "w": 1539,
+  "h": 1924,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1539
+  ],
+  "webp": 1200,
+  "hold": "#707182",
+  "from": "c327ceee5c34"
+ },
+ "people/sarah-childs-page": {
+  "w": 1539,
+  "h": 1310,
+  "widths": [
+   240,
+   480,
+   800,
+   1200,
+   1539
+  ],
+  "webp": 1200,
+  "hold": "#667089",
+  "from": "77fdf7035a05"
  },
  "photos/brighton-founders-2026": {
   "w": 1440,
@@ -834,19 +993,19 @@
   "from": "fcc97c6c5d30"
  },
  "photos/brighton-team-2026": {
-  "w": 1920,
-  "h": 1440,
+  "w": 2880,
+  "h": 2160,
   "widths": [
    320,
    480,
    800,
    1200,
    1600,
-   1920
+   2400
   ],
   "webp": 1200,
   "hold": "#848b9a",
-  "from": "d6cda8e13d97"
+  "from": "bfb6eda6ef4f"
  },
  "photos/gamayo-directors-2026": {
   "w": 1536,

@@ -1,6 +1,8 @@
 /* How every inner page opens: words on a flat colour, a picture across the line from them. */
 .opener{--bar:5.5rem;--h:clamp(33.75rem,calc(100vh - 6rem),55rem);position:relative;overflow:hidden;min-height:var(--h);padding-top:var(--bar)}
 @supports (height:1svh){.opener{--h:clamp(33.75rem,calc(100svh - 6rem),55rem)}}
+/* People are taller than films are, so on a big monitor their pictures get more of the height. */
+@media (min-height:61em){.opener.who{--h:min(100vh - 6rem,64rem)}}
 .opener-words{position:relative;z-index:1;display:grid;align-content:end;justify-items:start;gap:clamp(1rem,1.7vw,1.625rem);min-height:calc(var(--h) - var(--bar));padding-block:2rem clamp(2.5rem,4.6vw,4.75rem);pointer-events:none}
 .opener-words>*{max-width:min(37rem,41vw);pointer-events:auto}
 .opener h1{max-width:min(40rem,41vw - 1rem);font-size:clamp(2.6rem,1.1rem + 3.4vw,5rem)}
@@ -41,6 +43,21 @@
   .tall .opener-words>h1{grid-column:1/9}
   .tall .opener-look{position:relative;inset:auto;width:100%;height:clamp(26.25rem,54vw,58.75rem)}
   .tall .opener-look>*{clip-path:polygon(0 7vw,100% 0,100% 100%,0 100%)}
+}
+
+/* On a computer a strip that long would cut the tops and the bottoms off people, so the photograph stands beside the words. On a
+   phone all of it is shown, and its label keeps off the face at the bottom left. */
+.beside .opener-tag{left:auto;right:var(--edge)}
+@media (max-width:33.99em),(max-width:56.1875em) and (min-height:30em){.beside .opener-look{height:min(76vw,44rem)}}
+@media (min-width:75em) and (min-aspect-ratio:3/2){
+  .beside .opener-tag{left:var(--edge);right:auto}
+  .beside:not(.newest) .opener-look img{object-position:50% 100%}
+  .opener.beside{--h:clamp(33.75rem,min(100vh - 6rem,43.5vw + 5.5rem),64rem);min-height:var(--h)}
+  .beside .opener-words{display:grid;grid-template-columns:none;align-content:end;align-items:start;min-height:calc(var(--h) - var(--bar));padding-block:2rem clamp(2.5rem,4.6vw,4.75rem)}
+  .beside .opener-words>*,.beside .opener-words>h1{grid-column:auto;max-width:min(37rem,39vw)}
+  .beside:not(.newest) .opener-words>h1{max-width:10em;font-size:min(4.3vw,7rem)}
+  .beside .opener-look{position:absolute;inset:var(--bar) 0 0 auto;width:min(58%,(var(--h) - var(--bar))*1.6);height:auto}
+  .beside .opener-look>*{clip-path:polygon(0 0,100% 0,100% 100%,calc(100cqh*var(--slope)) 100%)}
 }
 
 /* A phone on its side keeps the words on the left and the picture on the right, in smaller type. */

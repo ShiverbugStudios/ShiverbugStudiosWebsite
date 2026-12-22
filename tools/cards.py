@@ -55,7 +55,7 @@ def cards():
         if not m or not p.get("photo"):
             continue  # until there's a photo, their page is shared with the team's picture
         longest = max(map(len, p["name"].replace("-", " ").split()))
-        yield f"team/{slug}", split(parts.SIDES[p["side"]][0], parts.e(p["name"]), parts.e(p["job"]), f"{look}-{max(m['widths'])}.avif", "50% 24%", 92 if longest < 8 else 78)
+        yield f"team/{slug}", split(parts.SIDES[p["side"]][0], parts.e(p["name"]), parts.e(p["job"]), f"{look}-{max(m['widths'])}.avif", f"{parts.across(p)} 24%", 92 if longest < 8 else 78)
 
 
 def main():

@@ -182,6 +182,11 @@ def roomy(slug):
     return f"people/{slug}-page" if f"people/{slug}-page" in MEDIA else f"people/{slug}"
 
 
+def across(p):
+    """Which side of their picture to keep where there isn't room for all of it: the side their face is on."""
+    return f"{50 + round(p.get('lean', 0) * 200)}%"
+
+
 def face(slug, sizes, cls, alt="", big=False, **more):
     """Someone's photo. Until there is one, a crab for Team Crab and their initial for everybody else."""
     p = PEOPLE[slug]
@@ -517,7 +522,7 @@ def news_latest(n=3, but=()):
         if p["id"] in but or not (p.get("image") or alone):
             continue
         d = post_date(p)
-        look = pic(p["image"], sizes, alt="", cls="late-pic") if p.get("image") else face(alone, sizes, "late-pic", at="50% 44%")
+        look = pic(p["image"], sizes, alt="", cls="late-pic") if p.get("image") else face(alone, sizes, "late-pic", big=True, at="50% 36%")
         credit = f'<span class="small">{e(p["credit"])}</span>' if p.get("credit") else ""
         out_.append(f'<li><a href="/news#p{p["id"]}">{look}<time datetime="{d:%Y-%m-%d}">{day(d)}</time><h3>{post_title(p)}</h3>{credit}</a></li>')
         if len(out_) == n:
@@ -544,7 +549,7 @@ def post_head(p):
 
 def post_photo(p, first=False):
     credit = f'<p class="tag post-credit">{e(p["credit"])}</p>' if p.get("credit") else ""
-    return pic(p["image"], "(max-width:44.9375em) 100vw, (max-width:56.1875em) 130vw, 75vw", alt=p["alt"], first=first, at=p.get("at", "")) + credit
+    return pic(p["image"], "(max-width:44.9375em) 130vw, (max-width:74.9375em) 100vw, 60vw", alt=p["alt"], first=first, at=p.get("at", "")) + credit
 
 
 def news_all():
@@ -552,7 +557,7 @@ def news_all():
     out_, lines, colours, posts = [], [], iter("sea sun".split() * len(POSTS)), POSTS
     if posts[0].get("image"):
         p, posts = posts[0], posts[1:]
-        out_.append(f'<section class="opener sun tall newest"><div class="opener-words wide"><h1>News</h1>'
+        out_.append(f'<section class="opener sun tall beside newest"><div class="opener-words wide"><h1>News</h1>'
                     f'<article class="post-first" id="p{p["id"]}">{post_head(p)}{post_words(p)}</article></div>'
                     f'<div class="opener-look">{post_photo(p, first=True)}</div></section>')
     else:
@@ -670,12 +675,15 @@ def person_meta(p):
 
 
 def person_look(p):
-    """The photo at the top of someone's own page, never drawn much bigger than it was taken."""
-    sizes, alt = "(max-width:56.1875em) 100vw, 40vw", f'{p["name"]}.'
+    """The photo at the top of someone's own page. It stands as wide as its shape asks for. On a phone, someone who was close to
+    the camera is shown in their portrait instead."""
+    sizes, alt = "(max-width:56.1875em) 100vw, 46vw", f'{p["name"]}.'
     m = MEDIA.get(roomy(p["slug"])) if p.get("photo") else None
     if not m:
         return f'<div class="opener-look">{face(p["slug"], sizes, "", alt=alt)}</div>'
-    return f'<div class="opener-look" style="--most:{round(m["w"] * 1.3)}px">{face(p["slug"], sizes, "", alt=alt, big=True, first=True, at="50% 22%")}</div>'
+    near = p.get("crop", [0, 0, 1])[2] > 0.6
+    look = face(p["slug"], sizes, "", alt=alt, big=True, first=True, at=f"{across(p)} 22%", phone=f"people/{p['slug']}" if near else "")
+    return f'<div class="opener-look" style="--shape:{round(m["w"] / m["h"], 3)}">{look}</div>'
 
 
 def person_about(p):

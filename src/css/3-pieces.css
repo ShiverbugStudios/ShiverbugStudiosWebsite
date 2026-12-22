@@ -47,7 +47,7 @@ html:not(.js) .twin-grip{display:none}
 @media (max-width:45em){.halves .film{aspect-ratio:1}.halves .tag{top:.875rem;bottom:auto}}
 
 /* People, in the colour of the hero each of them backs. The build says how many share a row: --wide on a big screen, --small on a small one. */
-.crew{--h:clamp(18.75rem,28vw,31.25rem);height:auto;flex-wrap:wrap;gap:6px 0}
+.crew{--h:clamp(18.75rem,28vw,45rem);height:auto;flex-wrap:wrap;gap:6px 0}
 .crew>*{--n:var(--wide);height:var(--h);flex:1 0 calc((100% + (var(--n) - 1)*(var(--s) - var(--slit)))/var(--n) - .5px);margin-left:calc(var(--slit) - var(--s));clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,var(--s) 100%)}
 .one a,.one>div{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;color:var(--ink);text-decoration:none;overflow:hidden}
 .crew .one-face{display:block;height:auto;min-height:0;overflow:hidden}

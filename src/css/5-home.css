@@ -19,7 +19,7 @@
 .us-head .does{flex:none}
 .crew-also{padding-block:1.125rem 1.375rem;font-weight:700}
 /* The longest name takes three lines here, so every band is as tall as that one. */
-@media (min-width:68.75em){.crew-faces .one-who{min-height:7.125rem}}
+@media (min-width:68.75em){.crew-faces{--h:clamp(18.75rem,28vw,38rem)}.crew-faces .one-who{min-height:7.125rem}}
 
 /* Words one side of the line, a picture the other. */
 .won{position:relative;overflow:hidden}

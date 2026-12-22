@@ -47,7 +47,7 @@ def sources():
 
 def widths_for(name, w):
     if name.startswith("people/"):
-        return [x for x in (240, 480, 800) if x < w * 0.8] + [min(w, 1000)]
+        return [x for x in (240, 480, 800) if x < w * 0.8] + ([1200] if w > 1500 else []) + [min(w, 1800)]
     if name.startswith("stickers/"):
         return [x for x in (240, 480, 800) if x < w] + ([w] if w <= 800 else [])
     if name.startswith("heroes/"):

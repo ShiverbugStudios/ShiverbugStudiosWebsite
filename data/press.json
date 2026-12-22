@@ -20,17 +20,17 @@
   "h": 737
  },
  "characters/kiko.png": {
-  "bytes": 725071,
+  "bytes": 647865,
   "w": 2118,
   "h": 1729
  },
  "characters/koopa-and-kiko.png": {
-  "bytes": 1761415,
-  "w": 2850,
+  "bytes": 1519542,
+  "w": 2782,
   "h": 2940
  },
  "characters/koopa.png": {
-  "bytes": 1114680,
+  "bytes": 1021940,
   "w": 2920,
   "h": 1005
  },
@@ -116,6 +116,6 @@
   "bytes": 729676
  },
  "shiverbug-press-kit.zip": {
-  "bytes": 18980571
+  "bytes": 18568752
  }
 }

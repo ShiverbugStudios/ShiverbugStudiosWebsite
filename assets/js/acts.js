@@ -197,7 +197,7 @@ s.look = { x, y, age: 0, at: s.clock };
 if (s.mode === 'live' && was?.at) this.ripple(was, x, y);
 this.at = open ? { x, y, t: 0 } : null;
 const over = open && s.mode === 'live' ? this.under(x, y) : null;
-if (over && over !== this.over) over.a.knock(1.1);
+if (over && over !== this.over && over.state !== 'fly') s.ring(over.x, 0.5);
 this.over = over;
 if (!this.after) return;
 if (open) this.lead();
@@ -269,7 +269,7 @@ if (s.mode !== 'live') return;
 this.stop();
 const top = s.surface(x);
 const over = this.under(x, y);
-if (over === kiko) s.cheer();
+if (over === kiko) s.squawk();
 else if (over) s.leap();
 else if (y < top - U * 0.05) {
 s.hopOff();
@@ -301,7 +301,7 @@ if (s.mode === 'live') s.slop(by);
 back() {
 this.here();
 if (this.now || this.s.mode !== 'live') return;
-this.s.cheer();
+this.s.squawk();
 this.list.unshift('leap');
 this.rest = 1.1;
 }
@@ -327,7 +327,7 @@ this.alone = 0;
 this.stir = 0;
 if (!this.s.sleeping) return;
 this.s.wake();
-this.s.cheer();
+this.s.squawk();
 }
 point(x, y) {
 const { s } = this;
@@ -336,7 +336,7 @@ this.here();
 s.look = { x, y, age: 0, at: s.clock };
 if (was?.at) this.ripple(was, x, y);
 const over = this.under(x, y);
-if (over && over !== this.over) over.a.knock(1.1);
+if (over && over !== this.over && over.state !== 'fly') s.ring(over.x, 0.5);
 this.over = over;
 }
 press(x, y) {

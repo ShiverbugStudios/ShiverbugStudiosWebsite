@@ -385,32 +385,32 @@
   "from": "3822b02cdf18"
  },
  "heroes/asleep": {
-  "w": 1379,
+  "w": 1368,
   "h": 1367,
   "widths": [
    360,
    560,
    840,
    1200,
-   1379
+   1368
   ],
   "webp": 560,
   "hold": "none",
-  "from": "48193481c90a"
+  "from": "57e744530d37"
  },
  "heroes/cheer": {
-  "w": 1339,
-  "h": 1464,
+  "w": 1307,
+  "h": 1503,
   "widths": [
    360,
    560,
    840,
    1200,
-   1339
+   1307
   ],
   "webp": 560,
   "hold": "none",
-  "from": "369b25917291"
+  "from": "ff6a730a33f8"
  },
  "heroes/kiko": {
   "w": 996,
@@ -423,7 +423,7 @@
   ],
   "webp": 560,
   "hold": "none",
-  "from": "56da9af610ab"
+  "from": "74424a3d6e3f"
  },
  "heroes/koopa": {
   "w": 1371,
@@ -437,33 +437,45 @@
   ],
   "webp": 560,
   "hold": "none",
-  "from": "5d8fcc9f260c"
+  "from": "fb6491c0d930"
  },
  "heroes/pair": {
-  "w": 1399,
-  "h": 1336,
+  "w": 1342,
+  "h": 1389,
   "widths": [
    360,
    560,
    840,
    1200,
-   1399
+   1342
   ],
   "webp": 560,
   "hold": "none",
-  "from": "9c003cd6fff3"
+  "from": "98682b7a47b9"
  },
  "people/aidan-hendry": {
   "w": 653,
-  "h": 815,
+  "h": 816,
   "widths": [
    240,
    480,
    653
   ],
   "webp": 653,
-  "hold": "#969190",
-  "from": "022d6339d3a3"
+  "hold": "#999494",
+  "from": "eca0d7c1ea6f"
+ },
+ "people/aidan-hendry-page": {
+  "w": 900,
+  "h": 1186,
+  "widths": [
+   240,
+   480,
+   900
+  ],
+  "webp": 900,
+  "hold": "#8c8784",
+  "from": "0c5115a635f4"
  },
  "people/alana": {
   "w": 899,
@@ -487,8 +499,8 @@
    1000
   ],
   "webp": 1000,
-  "hold": "#645a54",
-  "from": "d667cf42e9f2"
+  "hold": "#69605c",
+  "from": "45795317d1c4"
  },
  "people/charlie-ashall": {
   "w": 400,
@@ -500,6 +512,18 @@
   "webp": 400,
   "hold": "#5e554d",
   "from": "16801cc7a5c9"
+ },
+ "people/charlie-ashall-page": {
+  "w": 605,
+  "h": 571,
+  "widths": [
+   240,
+   480,
+   605
+  ],
+  "webp": 605,
+  "hold": "#635b50",
+  "from": "499f5dfbc511"
  },
  "people/charlie-pelling": {
   "w": 900,
@@ -525,6 +549,18 @@
   "hold": "#585752",
   "from": "b1d69f0cf6b8"
  },
+ "people/connor-milburn-page": {
+  "w": 676,
+  "h": 989,
+  "widths": [
+   240,
+   480,
+   676
+  ],
+  "webp": 676,
+  "hold": "#54534e",
+  "from": "27144cc4b036"
+ },
  "people/elliot": {
   "w": 1500,
   "h": 1875,
@@ -540,15 +576,15 @@
  },
  "people/evan-atherton-elphick": {
   "w": 930,
-  "h": 1163,
+  "h": 1162,
   "widths": [
    240,
    480,
    930
   ],
   "webp": 930,
-  "hold": "#666f7b",
-  "from": "47bb6cf1b34d"
+  "hold": "#68717e",
+  "from": "1d81aeb18efb"
  },
  "people/garrett-windus": {
   "w": 400,
@@ -558,8 +594,20 @@
    400
   ],
   "webp": 400,
-  "hold": "#727885",
-  "from": "df0d0fea47f4"
+  "hold": "#7a818f",
+  "from": "f04240a40df4"
+ },
+ "people/garrett-windus-page": {
+  "w": 746,
+  "h": 703,
+  "widths": [
+   240,
+   480,
+   746
+  ],
+  "webp": 746,
+  "hold": "#808a95",
+  "from": "bd6092ea4bd9"
  },
  "people/harry": {
   "w": 1073,
@@ -585,6 +633,17 @@
   "hold": "#8f9cad",
   "from": "f1396536b115"
  },
+ "people/josh-cairns-page": {
+  "w": 594,
+  "h": 560,
+  "widths": [
+   240,
+   594
+  ],
+  "webp": 594,
+  "hold": "#8f9aa7",
+  "from": "459ce8554d66"
+ },
  "people/lewis-mennim": {
   "w": 400,
   "h": 499,
@@ -595,6 +654,18 @@
   "webp": 400,
   "hold": "#768495",
   "from": "05acd168a288"
+ },
+ "people/lewis-mennim-page": {
+  "w": 628,
+  "h": 593,
+  "widths": [
+   240,
+   480,
+   628
+  ],
+  "webp": 628,
+  "hold": "#7d8a98",
+  "from": "e0f9b32f07ea"
  },
  "people/madi-freck": {
   "w": 667,
@@ -608,6 +679,18 @@
   "hold": "#726e73",
   "from": "bd02cfd35df3"
  },
+ "people/madi-freck-page": {
+  "w": 917,
+  "h": 1200,
+  "widths": [
+   240,
+   480,
+   917
+  ],
+  "webp": 917,
+  "hold": "#65656b",
+  "from": "fee71d77c036"
+ },
  "people/max-breeze": {
   "w": 430,
   "h": 538,
@@ -618,6 +701,18 @@
   "webp": 430,
   "hold": "#a17f77",
   "from": "89735ef9a5c4"
+ },
+ "people/max-breeze-page": {
+  "w": 630,
+  "h": 594,
+  "widths": [
+   240,
+   480,
+   630
+  ],
+  "webp": 630,
+  "hold": "#a1857c",
+  "from": "d1b570ccfc12"
  },
  "people/megan-nicol": {
   "w": 900,
@@ -643,6 +738,18 @@
   "hold": "#766c65",
   "from": "0454ff48d26f"
  },
+ "people/nathan-hopwood-page": {
+  "w": 900,
+  "h": 1072,
+  "widths": [
+   240,
+   480,
+   900
+  ],
+  "webp": 900,
+  "hold": "#675f59",
+  "from": "5bb622258efa"
+ },
  "people/oliver-neal": {
   "w": 400,
   "h": 500,
@@ -651,8 +758,20 @@
    400
   ],
   "webp": 400,
-  "hold": "#747a89",
-  "from": "b41c910646c3"
+  "hold": "#7e8595",
+  "from": "bb72445bd3c2"
+ },
+ "people/oliver-neal-page": {
+  "w": 744,
+  "h": 702,
+  "widths": [
+   240,
+   480,
+   744
+  ],
+  "webp": 744,
+  "hold": "#828c99",
+  "from": "4251dcd0d359"
  },
  "people/patrick-agwuh": {
   "w": 864,
@@ -676,6 +795,17 @@
   "webp": 400,
   "hold": "#7c8a9f",
   "from": "1e5e03659d15"
+ },
+ "people/ryan-hughes-page": {
+  "w": 594,
+  "h": 561,
+  "widths": [
+   240,
+   594
+  ],
+  "webp": 594,
+  "hold": "#8895a5",
+  "from": "666ddfd6d48c"
  },
  "people/sarah-childs": {
   "w": 920,

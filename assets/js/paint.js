@@ -58,7 +58,7 @@ gl_Position = vec4(q.x * uView.x, q.y * uView.y, q.z / 5. * w, w);
 }`;
 const HERO_FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-uniform sampler2D uMap; uniform sampler2DShadow uShade; uniform vec3 uRes; uniform vec3 uSky; uniform vec3 uSea; uniform vec3 uSun; uniform bool uCast; uniform vec4 uWet; ${WATER}
+uniform sampler2D uMap; uniform sampler2DShadow uShade; uniform vec3 uRes; uniform vec3 uSky; uniform vec3 uSea; uniform vec3 uSun; uniform bool uCast; uniform vec2 uFoam; ${WATER}
 in vec3 vN; in vec2 vT; in vec4 vL; in float vNear; out vec4 o;
 float shade(vec3 n) {
 vec3 p = vL.xyz * .5 + .5; p.z -= .006 + .012 * (1. - max(dot(n, uSun), 0.));
@@ -81,20 +81,17 @@ if (uCast) { o = vec4(1.); return; }
 vec3 n = normalize(vN);
 vec3 base = texture(uMap, vT).rgb;
 float d = dot(n, uSun);
-float key = smoothstep(-.12, .92, d) * mix(1., shade(n), step(-.2, d));
+float key = smoothstep(-.35, 1., d) * mix(1., shade(n), step(-.2, d));
 float up = n.y * .5 + .5;
-vec3 fill = mix(mix(vec3(.3, .62, .7), uSea * .9 + .1, .35), mix(vec3(1.), uSky * uSky + .12, .35), up) * .56;
-vec3 c = base * (fill + key * vec3(.92, .87, .8));
-float rim = pow(1. - max(-n.z, 0.), 3.2);
-c += base * rim * mix(uSea * .5, vec3(1., .92, .7), up) * .34;
-c += vec3(1., .98, .92) * pow(max(dot(n, normalize(uSun + vec3(0., 0., -1.))), 0.), 42.) * uWet.x * step(-.2, d);
+vec3 c = base * (mix(vec3(.38, .37, .41), vec3(.58, .54, .55), up) + key * vec3(.76, .62, .46));
+c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.03);
 c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
 vec2 p = vec2(gl_FragCoord.x, uRes.y * uRes.z - gl_FragCoord.y) / uRes.z;
-float slope; float b = below(p, slope) - vNear * uWet.z * ${ABOVE} * uLine.w;
+float slope; float b = below(p, slope) - vNear * uFoam.y * ${ABOVE} * uLine.w;
 float wet = smoothstep(0., .8, b) * uLine.w;
-if (wet > 0.) c += net(vec2(p.x, b * 1.6) / uWet.z * 4.2, uWet.y * .9) * wet * (n.y * .5 + .5) * .3;
-c = mix(c, uSea, wet * mix(.36, .74, smoothstep(0., uWet.z * 1.3, b)));
-float line = uWet.z * .0075 + .5;
+if (wet > 0.) c += net(vec2(p.x, b * 1.6) / uFoam.y * 4.2, uFoam.x * .9) * wet * (n.y * .5 + .5) * .3;
+c = mix(c, uSea, wet * mix(.36, .74, smoothstep(0., uFoam.y * 1.3, b)));
+float line = uFoam.y * .0075 + .5;
 c = mix(c, vec3(1.), (1. - smoothstep(line - .5, line + .6, abs(b - line))) * uLine.w * .92);
 o = vec4(c, 1.);
 }`;
@@ -254,7 +251,7 @@ gl.uniform3fv(p.at.uSea, this.colours[1]);
 };
 gl.activeTexture(gl.TEXTURE1);
 gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, COLS, 1, gl.RED, gl.FLOAT, stage.water.out);
-const cast = stage.riding || stage.kiko.state === 'hop' ? [
+const cast = stage.riding || stage.pushing || stage.kiko.state === 'hop' ? [
 ['koopa', 'kiko']
 ] : [
 ['koopa'],
@@ -338,7 +335,7 @@ hero(stage, who) {
 const { gl } = this;
 const m = this.mesh[who];
 gl.uniform4fv(this.pHero.at.uPal, stage[who].a.palette);
-gl.uniform4f(this.pHero.at.uWet, stage[who].wet, stage.clock, stage.U, 0);
+gl.uniform2f(this.pHero.at.uFoam, stage.clock, stage.U);
 gl.uniform1f(this.pHero.at.uSheet, who === 'kiko' ? 1 : 0);
 gl.bindVertexArray(m.vao);
 gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);

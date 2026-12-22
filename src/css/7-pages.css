@@ -120,7 +120,7 @@
 .next-one b{font:900 clamp(1.3rem,.8rem + 1.6vw,2.5rem)/1.06 var(--big);letter-spacing:-.02em}
 .next-one:is(:hover,:focus-visible) b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.12em}
 .next .next-face{position:absolute;inset:0 0 0 auto;width:36%;clip-path:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
-.next .next-face img{object-position:50% 24%}
+.next .next-face img{object-position:50% 20%}
 .next-one:focus-visible{outline-offset:-8px;box-shadow:none}
 @media (max-width:56.1875em){
   .who-text,.who-side{grid-column:1/-1}

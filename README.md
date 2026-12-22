@@ -48,7 +48,7 @@ The top of each file in `data/` and `tools/` says what every field does and what
 ## Rules
 
 - `tagline` and `about` in `data/team.json` are people's own words, and so are the extracts in `data/news.json`. Never change them, not even a typo, without asking. The checker compares every profile with the data.
-- Photos of people stay as they were taken, backgrounds included. Crop them, nothing more.
+- Photos of people stay as they were taken, backgrounds included. Crop them, nothing more. Leave room above every head and hat: `crop` and `page` in `data/team.json` frame each portrait.
 - Work on the site has a title and the name of whoever made it, and no description. The same goes for captions elsewhere: if a visitor wouldn't miss it, leave it out.
 - Client work never goes on the site.
 - Everything outside the folders listed in `_config.yml` is public the moment it's pushed to `main`, and this repository is public too.
@@ -60,7 +60,7 @@ The studio makes games that bring people together, so the site is a split screen
 
 Everything that moves is silent, stops with one button at the top of the page, and never starts for people whose device asks for less movement.
 
-Koopa and Kiko act by themselves, and there is nothing to press to make them. On the first page they meet, then leap, dive behind the headline, fly, skim and dance in turn. They look where the visitor points, she flies to a pointer in the sky and he swims to one in the sea, and the words of the headline give way as they pass. He floats about as deep as he does in the game, and she carries him the way she does there. At the foot of every page they are asleep until someone gets there. They are the game's own models and moves: `src/js/acts.js` decides what they do, `stage.js` moves them, `rig.js` poses them, `paint.js` draws them on the sea in `water.js`, `words.js` moves the headline and `live.js` runs it all only while it can be seen, with no library. Their models and moves are in `assets/heroes/heroes.bin`; the script that packs that file from the game isn't in this repository, so ask Oliver for it if either changes.
+Koopa and Kiko act by themselves, and there is nothing to press to make them. On the first page they meet, then leap, dive behind the headline, fly, skim and dance in turn. They look where the visitor points, she flies to a pointer in the sky and he swims to one in the sea, and the words of the headline give way as they pass. He floats about as deep as he does in the game, and she carries him the way she does there. At the foot of every page they are asleep until someone gets there. They are the game's own models, and every move they make is a clip its animators made by hand: the page only carries them about, turns their heads and aims their eyes. Nothing on them shines, as in the game. In the code, `src/js/acts.js` decides what they do, `stage.js` moves them, `rig.js` poses them, `paint.js` draws them on the sea in `water.js`, `words.js` moves the headline and `live.js` runs it all only while it can be seen, with no library. Their models and moves are in `assets/heroes/heroes.bin`; the script that packs that file from the game isn't in this repository, so ask Oliver for it if either changes.
 
 ## Addresses
 

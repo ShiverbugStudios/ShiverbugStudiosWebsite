@@ -177,16 +177,34 @@ function axes(rig, j) {
   return [0, 3, 6].map((k) => m.slice(k, k + 3));
 }
 
-const X = [1, 0, 0];
-const Y = [0, 1, 0];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (k) => k * k * (3 - 2 * k);
 
-/* One hero on stage: which takes are playing, the pose they add up to, and the matrices that move the mesh. On top of the takes
-   come the things that answer the moment: where the head and the eyes turn, blinks, and the give in a neck and a tail. */
+/* How each of them looks at things, in radians and seconds: as they do in the game. His flippers hang off his neck, so only his
+   head turns. Hers goes down less than it does there: seen from the front, chin down, she looks cross. */
+const LOOKS = {
+  koopa: { chain: [['head', 1]], yaw: 0.87, up: 0.44, down: 0.35, time: 0.22 },
+  kiko: { chain: [['neck', 0.4], ['head', 0.6]], yaw: 1.22, up: 0.52, down: 0.2, time: 0.14 }
+};
+const EYES = { yaw: 0.245, pitch: 0.105, time: 0.06 };
+
+/* On the way from one value to another, and there in about `time` seconds without going past it. s is [value, speed]. */
+function toward(s, to, time, dt) {
+  const w = 2 / time;
+  const e = Math.exp(-w * dt);
+  const d = s[0] - to;
+  const t = (s[1] + w * d) * dt;
+  s[1] = (s[1] - w * t) * e;
+  s[0] = to + (d + t) * e;
+}
+
+/* One hero on stage: which takes are playing, the pose they add up to, and the matrices that move the mesh. All of how they move
+   is in the takes, which the animators made by hand. Only the head and the eyes are turned here, to whatever they look at. */
 export class Actor {
-  constructor(rig) {
+  constructor(rig, who) {
     this.rig = rig;
+    this.looks = LOOKS[who];
     const n = rig.n;
     this.q = new Float32Array(n * 4);
     this.p = new Float32Array(n * 3);
@@ -206,34 +224,21 @@ export class Actor {
     this.yaw = 180;
     this.pitch = 0;
     this.roll = 0;
-    this.scale = 1;
-    this.face = new Float32Array(rig.shapes.length);
-    this.lids = 1; // how much of a take's heavy eyelids to keep: less is wider awake
-    this.isLid = rig.shapes.map((s) => /eyelid/i.test(s.name));
-    const joints = (test) => rig.names.flatMap((s, i) => (test.test(s) ? [i] : []));
-    [this.neck] = joints(/^jnt_neck$/);
-    [this.head] = joints(/^jnt_head$/);
-    [this.tail] = joints(/tail(_base)?$/);
-    this.eyes = joints(/^jnt_eye(_base)?_[LR]$/);
-    /* How the lids lie when the eyes are shut: as they do in the middle of a sleep. */
-    const { sleep } = rig.takes;
-    const f = sleep.frames >> 1;
-    this.closed = joints(/eyelid/).map((j) => [j, sleep.rot[j].slice(...(sleep.rot[j].length > 4 ? [f * 4, f * 4 + 4] : [0, 4]))]);
-    this.front = axes(rig, this.head);
-    this.lookX = 0;
-    this.lookY = 0;
-    this.tilt = 0; // the head on one side
-    this.target = null; // what the eyes are on, in stage units
-    this.eyeX = 0;
-    this.eyeY = 0;
     this.bank = 0; // the whole of them, leaning over on the page
-    this.squash = 1; // above 1 is stretched, below is flattened
-    this.squashing = 0;
-    this.give = [0, 0]; // how far the neck and the tail have been left behind, across and up
-    this.giving = [0, 0];
-    this.was = null;
-    this.shut = 0; // a blink, and when the next one is due
-    this.blink = 1 + Math.random() * 3;
+    const joints = (test) => rig.names.flatMap((s, i) => (test.test(s) ? [i] : []));
+    [this.body] = joints(/^jnt_COG$/);
+    [this.head] = joints(/^jnt_head$/);
+    this.chain = this.looks.chain.map(([name, share]) => [joints(new RegExp(`^jnt_${name}$`))[0], share]);
+    this.eyes = joints(/^jnt_eye(_base)?_[LR]$/);
+    this.lids = joints(/eyelid/);
+    this.lidShapes = rig.shapes.flatMap((s, i) => (/eyelid/i.test(s.name) ? [i] : []));
+    this.front = axes(rig, this.head);
+    this.lookX = [0, 0];
+    this.lookY = [0, 0];
+    this.target = null; // what the eyes are on, in stage units
+    this.eyeX = [0, 0];
+    this.eyeY = [0, 0];
+    this.blink = 1 + Math.random() * 3; // seconds until the next one, or below 0 how long it has been going on
     this.dt = 0;
   }
 
@@ -244,14 +249,33 @@ export class Actor {
       top.speed = speed;
       return;
     }
-    this.layers.push({ name, take: this.rig.takes[name], t: at, speed, fade, age: 0, then });
+    this.layers.push({ name, take: this.rig.takes[name], t: at, speed, fade, age: 0, then, up: 0 });
     if (this.layers.length > 4) this.layers.shift();
   }
 
-  /* Holds one of the modeller's own expressions, 0 to 1, under whatever the take does. */
-  express(name, k) {
-    const i = this.rig.shapes.findIndex((s) => s.name === name);
-    if (i >= 0) this.face[i] = k;
+  /* The same, out of a take that has carried the body somewhere. Says how much higher they are now, so that whoever moves them can
+     go on from there, and lets the old takes down by as much. */
+  playOn(name, how) {
+    this.gather();
+    const now = this.p[this.body * 3 + 1] * this.lift() + this.up;
+    this.play(name, { ...how, restart: true });
+    const top = this.layers[this.layers.length - 1];
+    this.sample(top, this.q1, this.p1, this.w1);
+    const higher = now - this.p1[this.body * 3 + 1] * this.lift();
+    for (const l of this.layers) if (l !== top) l.up -= higher;
+    return higher;
+  }
+
+  /* The body joint's own units, in metres. */
+  lift() {
+    let k = 1;
+    for (let i = this.rig.parent[this.body]; i >= 0; i = this.rig.parent[i]) k *= this.rig.rest[i][8];
+    return k;
+  }
+
+  /* The take that has just been started. */
+  get top() {
+    return this.layers[this.layers.length - 1].take;
   }
 
   get playing() {
@@ -262,10 +286,7 @@ export class Actor {
   step(dt) {
     this.dt = dt;
     this.blink -= dt;
-    if (this.blink < -0.2) this.blink = Math.random() < 0.2 ? 0.12 : 1.8 + Math.random() * 3.6;
-    this.shut = this.blink < 0 ? Math.min(1, -this.blink / 0.06, (0.2 + this.blink) / 0.1) : 0;
-    this.squashing += ((1 - this.squash) * 260 - this.squashing * 13) * dt;
-    this.squash = clamp(this.squash + this.squashing * dt, 0.8, 1.2);
+    if (this.blink < -this.rig.takes.blink.length) this.blink = 2 + Math.random() * 3.8;
     for (const l of this.layers) {
       l.t += dt * l.speed;
       l.age += dt;
@@ -281,25 +302,6 @@ export class Actor {
       } else top.t = top.take.length;
     }
     while (this.layers.length > 1 && this.layers[1].age >= this.layers[1].fade) this.layers.shift();
-  }
-
-  /* A knock: below 0 flattens them for a moment, above 0 stretches them. */
-  knock(k) {
-    this.squashing += k;
-  }
-
-  /* The neck and the tail follow the body a little late. Called once a frame, when the body is where it is going to be. */
-  follow(dt) {
-    if (dt <= 0) return;
-    const now = [this.x, this.y];
-    const was = this.was ?? { at: now, v: [0, 0] };
-    const v = now.map((n, i) => (n - was.at[i]) / dt);
-    for (const i of [0, 1]) {
-      const push = clamp((v[i] - was.v[i]) / dt, -28, 28);
-      this.giving[i] += (-this.give[i] * 130 - this.giving[i] * 11 - push * 1.5) * dt;
-      this.give[i] = clamp(this.give[i] + this.giving[i] * dt, -0.34, 0.34);
-    }
-    this.was = { at: now, v };
   }
 
   sample(layer, q, p, w) {
@@ -323,13 +325,15 @@ export class Actor {
     for (let s = 0; s < ns; s++) w[s] = take.w[a * ns + s] + (take.w[b * ns + s] - take.w[a * ns + s]) * m;
   }
 
-  pose() {
-    const { rig, q, p, q1, p1, w, w1, world } = this;
+  /* What all the takes add up to. */
+  gather() {
+    const { rig, q, p, q1, p1, w, w1 } = this;
     this.sample(this.layers[0], q, p, w);
+    this.up = this.layers[0].up;
     for (let i = 1; i < this.layers.length; i++) {
       const l = this.layers[i];
-      let k = l.fade ? Math.min(1, l.age / l.fade) : 1;
-      k = k * k * (3 - 2 * k);
+      const k = l.fade ? smooth(Math.min(1, l.age / l.fade)) : 1;
+      this.up += (l.up - this.up) * k;
       this.sample(l, q1, p1, w1);
       for (let j = 0; j < rig.n; j++) {
         const o = j * 4;
@@ -339,13 +343,23 @@ export class Actor {
       }
       for (let s = 0; s < w.length; s++) w[s] += (w1[s] - w[s]) * k;
     }
-    if (this.shut > 0) {
-      for (const [j, to] of this.closed) {
-        const o = j * 4;
-        const s = q[o] * to[0] + q[o + 1] * to[1] + q[o + 2] * to[2] + q[o + 3] * to[3] < 0 ? -1 : 1;
-        for (let c = 0; c < 4; c++) q[o + c] += (to[c] * s - q[o + c]) * this.shut;
-      }
+    if (this.blink >= 0 || !this.lids.length) return;
+    /* The eyelids alone, from the clip of a blink, over whatever else is going on. */
+    const { blink } = rig.takes;
+    const t = -this.blink;
+    const k = smooth(clamp(Math.min(t / 0.07, (blink.length - t) / 0.12), 0, 1));
+    this.sample({ take: blink, t }, q1, p1, w1);
+    for (const j of this.lids) {
+      const o = j * 4;
+      const s = q[o] * q1[o] + q[o + 1] * q1[o + 1] + q[o + 2] * q1[o + 2] + q[o + 3] * q1[o + 3] < 0 ? -1 : 1;
+      for (let c = 0; c < 4; c++) q[o + c] += (q1[o + c] * s - q[o + c]) * k;
     }
+    for (const s of this.lidShapes) w[s] += (w1[s] - w[s]) * k;
+  }
+
+  pose() {
+    const { rig, q, p, world } = this;
+    this.gather();
     const root = this.root();
     for (let j = 0; j < rig.n; j++) {
       const o = j * 4;
@@ -377,18 +391,7 @@ export class Actor {
       const parent = rig.parent[j];
       if (parent < 0) mul(root, 0, a, 0, world, j * 12);
       else mul(world, parent * 12, a, 0, world, j * 12);
-      const [across, up] = this.give;
-      if (j === this.neck) {
-        this.turn(j, this.lookX * 0.45, this.lookY * 0.4);
-        this.swing(j, X, Y, -across);
-        this.swing(j, [root[2], root[6], root[10]], Y, up * 0.7);
-      } else if (j === this.head) {
-        this.turn(j, this.lookX * 0.55, this.lookY * 0.6);
-        this.swing(j, X, Y, across * 0.6 + this.tilt);
-      } else if (j === this.tail) {
-        this.swing(j, X, Y, across * 0.8);
-        this.swing(j, [root[2], root[6], root[10]], Y, -up * 1.1);
-      }
+      for (const [i, share] of this.chain) if (i === j) this.turn(j, this.lookX[0] * share, this.lookY[0] * share);
     }
     this.glance();
     for (let i = 0; i < rig.pal.length; i++) mul(world, rig.pal[i] * 12, rig.binds, i * 12, this.palette, i * 12);
@@ -404,25 +407,19 @@ export class Actor {
     const sx = Math.sin(this.pitch * k);
     const cz = Math.cos(this.roll * k);
     const sz = Math.sin(this.roll * k);
-    const s = this.scale;
     /* Unity's order: roll, then pitch, then yaw. */
-    r[0] = (cy * cz + sy * sx * sz) * s;
-    r[1] = (-cy * sz + sy * sx * cz) * s;
-    r[2] = sy * cx * s;
+    r[0] = cy * cz + sy * sx * sz;
+    r[1] = -cy * sz + sy * sx * cz;
+    r[2] = sy * cx;
     r[3] = this.x;
-    r[4] = cx * sz * s;
-    r[5] = cx * cz * s;
-    r[6] = -sx * s;
-    r[7] = this.y;
-    r[8] = (-sy * cz + cy * sx * sz) * s;
-    r[9] = (sy * sz + cy * sx * cz) * s;
-    r[10] = cy * cx * s;
+    r[4] = cx * sz;
+    r[5] = cx * cz;
+    r[6] = -sx;
+    r[7] = this.y + this.up;
+    r[8] = -sy * cz + cy * sx * sz;
+    r[9] = sy * sz + cy * sx * cz;
+    r[10] = cy * cx;
     r[11] = this.z;
-    if (this.squash !== 1) {
-      const up = this.squash;
-      const out = 1 / Math.sqrt(up);
-      for (let i = 0; i < 12; i++) if (i % 4 < 3) r[i] *= i % 4 === 1 ? up : out;
-    }
     if (this.bank) {
       const c = Math.cos(this.bank * k);
       const n = Math.sin(this.bank * k);
@@ -451,7 +448,15 @@ export class Actor {
     }
   }
 
-  /* The eyes are there before the head is. They jump, as eyes do, and they stay in their sockets. */
+  /* What to look at: how far round and up it is from the way they face, in radians, and where it is on the stage for the eyes. */
+  look(x, y, target) {
+    const { yaw, up, down, time } = this.looks;
+    this.target = target;
+    toward(this.lookX, clamp(x, -yaw, yaw), time, this.dt);
+    toward(this.lookY, clamp(y, -down, up), time, this.dt);
+  }
+
+  /* The eyes are there before the head is, and they stay in their sockets. */
   glance() {
     const o = this.head * 12;
     const w = this.world;
@@ -466,16 +471,14 @@ export class Actor {
     if (this.target) {
       const d = this.target.map((n, i) => n - w[o + i * 4 + 3]);
       const f = dot(d, ahead);
-      x = clamp(Math.atan2(dot(d, side), f), -0.42, 0.42);
-      y = clamp(Math.atan2(dot(d, up), Math.hypot(f, dot(d, side))), -0.26, 0.26);
-      if (Math.abs(x - this.eyeX) > 0.4 && this.blink > 0.5) this.blink = 0; // a long way to look, so they blink on the way
+      x = clamp(Math.atan2(dot(d, side), f), -EYES.yaw, EYES.yaw);
+      y = clamp(Math.atan2(dot(d, up), Math.hypot(f, dot(d, side))), -EYES.pitch, EYES.pitch);
     }
-    const k = 1 - Math.exp(-24 * this.dt);
-    this.eyeX += (x - this.eyeX) * k;
-    this.eyeY += (y - this.eyeY) * k;
+    toward(this.eyeX, x, EYES.time, this.dt);
+    toward(this.eyeY, y, EYES.time, this.dt);
     for (const j of this.eyes) {
-      this.swing(j, ahead, side, this.eyeX);
-      this.swing(j, ahead, up, this.eyeY);
+      this.swing(j, ahead, side, this.eyeX[0]);
+      this.swing(j, ahead, up, this.eyeY[0]);
     }
   }
 
@@ -500,11 +503,10 @@ export class Actor {
     }
   }
 
-  /* Blinks, brows and smiles: only the vertices a shape moves are touched, and only when it changes. */
+  /* Eyelids and breathing: only the vertices a shape moves are touched, and only when it changes. */
   shape() {
-    const { rig, w, lastW, shaped, face } = this;
+    const { rig, w, lastW, shaped } = this;
     let same = true;
-    for (let s = 0; s < w.length; s++) w[s] = Math.max(this.isLid[s] ? Math.max(w[s] * this.lids, this.shut) : w[s], face[s]);
     for (let s = 0; s < w.length; s++)
       if (Math.abs(w[s] - lastW[s]) > 0.004) same = false;
     if (same) return;

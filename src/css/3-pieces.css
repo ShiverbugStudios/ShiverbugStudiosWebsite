@@ -52,7 +52,7 @@ html:not(.js) .twin-grip{display:none}
 .one a,.one>div{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;color:var(--ink);text-decoration:none;overflow:hidden}
 .crew .one-face{display:block;height:auto;min-height:0;overflow:hidden}
 .one-face>img,.one-face>source+img{width:calc(100%*(1 + 2*var(--lean,0)));max-width:none;margin-left:calc(-200%*var(--lean,0))}
-.one-face img{transition:transform .4s var(--ease)}
+.one-face img{object-position:50% 22%;transition:transform .4s var(--ease)}
 .one a:hover .one-face img,.one a:focus-visible .one-face img{transform:scale(1.05)}
 .one-who{display:block;padding:.75rem 1.75rem .875rem calc(var(--s) + .75rem);background:var(--mine,var(--white));font-size:.9375rem;line-height:1.35;min-height:5.75rem;transition:background .16s,color .16s}
 .one-who b,.one-who>span{display:block}

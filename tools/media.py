@@ -23,7 +23,8 @@ FOLDERS = {"work": "work", "stickers": "stickers", "photos": "photos", "film": "
 
 
 TEAM = json.loads((ROOT / "data/team.json").read_text(encoding="utf-8"))
-CROPS = {f"people/{p['slug']}": p.get("crop", [0, 0, 1]) for p in TEAM["team"] + TEAM["talent"] if p.get("photo")}
+PHOTOS = [p for p in TEAM["team"] + TEAM["talent"] if p.get("photo")]
+CROPS = {f"people/{p['slug']}": p.get("crop", [0, 0, 1]) for p in PHOTOS} | {f"people/{p['slug']}-page": p["page"] for p in PHOTOS if p.get("page")}
 
 
 # Parts of the team's boards, without the writing round them. The whole board is on Work with us.
@@ -33,9 +34,10 @@ PARTS = {"work/part-patrol-crab": ("work/3d-patrol-crab.webp", (0.0, 0.11, 0.5, 
 def sources():
     for name, (path, _) in PARTS.items():
         yield name, SOURCE / path
-    for p in TEAM["team"] + TEAM["talent"]:
-        if p.get("photo"):
-            yield f"people/{p['slug']}", SOURCE / "team" / p["photo"]
+    for p in PHOTOS:
+        for name in (f"people/{p['slug']}", f"people/{p['slug']}-page"):
+            if name in CROPS:
+                yield name, SOURCE / "team" / p["photo"]
     for folder, group in FOLDERS.items():
         for path in sorted((SOURCE / folder).glob("*.*")):
             name = f"{group}/{path.stem}"
@@ -59,9 +61,9 @@ def make(job):
     im = Image.open(path)
     if name in CROPS:
         im = ImageOps.exif_transpose(im)
-        left, top, wide = CROPS[name]
+        left, top, wide, *tall = CROPS[name]
         w, h = im.size
-        box = [round(left * w), round(top * h), round((left + wide) * w), round(top * h + wide * w * 1.25)]
+        box = [round(left * w), round(top * h), round((left + wide) * w), round(top * h + (tall[0] * h if tall else wide * w * 1.25))]
         im = im.crop((box[0], box[1], min(box[2], w), min(box[3], h)))
     if name in PARTS:
         w, h = im.size

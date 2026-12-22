@@ -1,5 +1,5 @@
 {
-  "_readme": "Everyone on the site. Edit this, then run python tools/build.py. Fields: id (the old ?p= slug, kept so team-member.html?p=... links still land), slug (the page address, team/<slug>), name, role, pronouns (optional), tagline and about (the person's own words: never rewrite them; about is a list of paragraphs and may hold links, written as the other person's slug e.g. 'lewis-mennim.html', which the build turns into /team/lewis-mennim), favourite ('turtle', 'seagull' or 'crab': which of the two heroes they back, or the villains' crab army, shown as Team Turtle, Team Seagull or Team Crab), socials (list of {label, url}), status (talent only: 'active' for the talent pool, people the studio calls on from project to project, or 'former' for alumni), founder (true for the three people who founded the studio, including any who have since left), photo (a file in source/team; someone with only an id, slug and name still gets their panel, with their initial, or the crab for Team Crab, in place of a photo; fill in whatever has arrived and the panel shows it, and once their about is in they get a page of their own), crop (optional [left, top, width] as fractions of the photo, for the 4:5 portrait tools/media.py makes; leave it out to take the full width from the top), lean (optional: how far right of the middle the face sits in that portrait, as a fraction, so the leaning panels keep it in view), intern (true for anyone who started as a Teesside University intern, wherever they are now: the careers page lists them), knowsAbout (optional, for search engines), metaDescription (optional: what a search result says about them; without one it gives their name, role and the studio). A person with no about text is treated as unfinished: no profile link, no page.",
+  "_readme": "Everyone on the site. Edit this, then run python tools/build.py. Fields: id (the old ?p= slug, kept so team-member.html?p=... links still land), slug (the page address, team/<slug>), name, role, pronouns (optional), tagline and about (the person's own words: never rewrite them; about is a list of paragraphs and may hold links, written as the other person's slug e.g. 'lewis-mennim.html', which the build turns into /team/lewis-mennim), favourite ('turtle', 'seagull' or 'crab': which of the two heroes they back, or the villains' crab army, shown as Team Turtle, Team Seagull or Team Crab), socials (list of {label, url}), status (talent only: 'active' for the talent pool, people the studio calls on from project to project, or 'former' for alumni), founder (true for the three people who founded the studio, including any who have since left), photo (a file in source/team; someone with only an id, slug and name still gets their panel, with their initial, or the crab for Team Crab, in place of a photo; fill in whatever has arrived and the panel shows it, and once their about is in they get a page of their own), crop (optional [left, top, width] as fractions of the photo, for the 4:5 portrait tools/media.py makes; leave it out to take the full width from the top), page (optional [left, top, width, height] as fractions of the photo: a roomier picture for the top of their own page, for photos taken from further away), lean (optional: how far right of the middle the face sits in that portrait, as a fraction, so the leaning panels keep it in view), intern (true for anyone who started as a Teesside University intern, wherever they are now: the careers page lists them), knowsAbout (optional, for search engines), metaDescription (optional: what a search result says about them; without one it gives their name, role and the studio). A person with no about text is treated as unfinished: no profile link, no page.",
   "team": [
     {
       "id": "lewis",
@@ -27,6 +27,7 @@
       "metaDescription": "Lewis Mennim - CEO and co-founder of Shiverbug Studios, the independent game studio in Middlesbrough making Out of Water.",
       "photo": "lewis-mennim.webp",
       "crop": [0.268, 0.223, 0.444],
+      "page": [0.131, 0.22, 0.698, 0.494],
       "founder": true
     },
     {
@@ -51,6 +52,7 @@
       "metaDescription": "Ryan Hughes - CFO and co-founder of Shiverbug Studios, the independent game studio in Middlesbrough making Out of Water.",
       "photo": "ryan-hughes.webp",
       "crop": [0.308, 0.172, 0.444],
+      "page": [0.191, 0.176, 0.66, 0.467],
       "founder": true
     },
     {
@@ -86,7 +88,8 @@
       ],
       "metaDescription": "Oliver Neal - Technical Director at Shiverbug Studios. Works in Unity and C#, with a First in Games Development from Teesside University.",
       "photo": "oliver-neal.webp",
-      "crop": [0.228, 0.271, 0.444]
+      "crop": [0.228, 0.246, 0.444],
+      "page": [0.023, 0.219, 0.827, 0.585]
     },
     {
       "id": "sarah",
@@ -153,6 +156,7 @@
       "metaDescription": "Connor Milburn - 3D Artist at Shiverbug Studios. Environment and prop artist working in Blender, ZBrush, the Substance Suite, Unreal Engine and Unity.",
       "photo": "connor-milburn.webp",
       "crop": [0.019, 0.095, 0.945],
+      "page": [0.0, 0.066, 1.0, 0.824],
       "intern": true
     },
     {
@@ -179,7 +183,7 @@
       ],
       "metaDescription": "Evan Atherton-Elphick - Character Artist at Shiverbug Studios. A Teesside graduate making fun, expressive characters in 3D.",
       "photo": "evan-atherton-elphick.jpg",
-      "crop": [0, 0.026, 1]
+      "crop": [0, 0, 1]
     },
     {
       "id": "josh",
@@ -202,7 +206,8 @@
       ],
       "metaDescription": "Josh Cairns - 3D Artist at Shiverbug Studios. A stylised environment artist working in Blender, ZBrush, Substance Painter and Unreal.",
       "photo": "josh-cairns.webp",
-      "crop": [0.298, 0.198, 0.444]
+      "crop": [0.298, 0.198, 0.444],
+      "page": [0.185, 0.22, 0.66, 0.467]
     },
     {
       "id": "aaron",
@@ -321,7 +326,7 @@
       "metaDescription": "Avery - 3D Character Artist in the Shiverbug Studios talent pool. Likes being part of a team and seeing something they had a hand in come together.",
       "photo": "avery.jpg",
       "lean": 0.06,
-      "crop": [0.133, 0.04, 0.867],
+      "crop": [0.133, 0, 0.867],
       "intern": true,
       "status": "active"
     },
@@ -445,7 +450,8 @@
       ],
       "metaDescription": "Aidan Hendry - Sound Designer in the Shiverbug Studios talent pool. A sound designer with a First Class BA in Digital Music and an MA in Sound Design.",
       "photo": "aidan-hendry.webp",
-      "crop": [0.086, 0.039, 0.725],
+      "crop": [0.086, 0.02, 0.725],
+      "page": [0.0, 0.0, 1.0, 0.988],
       "status": "active"
     },
     {
@@ -492,7 +498,8 @@
       "status": "active",
       "metaDescription": "Charlie Ashall - Level Designer in the Shiverbug Studios talent pool. Works in Unreal and Unity, with a First in Game Design from Teesside University.",
       "photo": "charlie-ashall.webp",
-      "crop": [0.254, 0.02, 0.656]
+      "crop": [0.254, 0.02, 0.656],
+      "page": [0.008, 0.003, 0.992, 0.476]
     },
     {
       "id": "madi",
@@ -523,7 +530,8 @@
       "status": "active",
       "metaDescription": "Madi Freck - Social Media in the Shiverbug Studios talent pool. A 2D animation and stop-motion artist from Teesside University.",
       "photo": "madi-freck.webp",
-      "crop": [0.247, 0.058, 0.727]
+      "crop": [0.247, 0.058, 0.727],
+      "page": [0.0, 0.0, 1.0, 1.0]
     },
     {
       "id": "garrett",
@@ -558,7 +566,8 @@
       "status": "former",
       "metaDescription": "Garrett Windus - co-founder and former 3D Artist at Shiverbug Studios. A realistic vehicle artist who switched to building stylised environments.",
       "photo": "garrett-windus.webp",
-      "crop": [0.278, 0.289, 0.444],
+      "crop": [0.278, 0.264, 0.444],
+      "page": [0.063, 0.235, 0.829, 0.586],
       "founder": true
     },
     {
@@ -589,7 +598,8 @@
       ],
       "metaDescription": "Nathan Hopwood - former 3D Artist at Shiverbug Studios. A hard surface artist specialising in vehicles, weapons and props.",
       "photo": "nathan-hopwood.webp",
-      "crop": [0.067, 0.132, 0.738]
+      "crop": [0.067, 0.132, 0.738],
+      "page": [0.0, 0.093, 1.0, 0.894]
     },
     {
       "id": "max",
@@ -616,7 +626,8 @@
       "status": "former",
       "metaDescription": "Max Breeze - former Character Artist at Shiverbug Studios. A character artist who has been building game worlds since Oddworld at age five.",
       "photo": "max-breeze.webp",
-      "crop": [0.054, 0.121, 0.478]
+      "crop": [0.054, 0.121, 0.478],
+      "page": [0, 0.1, 0.7, 0.495]
     }
   ]
 }

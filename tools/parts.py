@@ -177,11 +177,16 @@ def pic(name, sizes="100vw", alt=None, cls="", at="", first=False, style="", pho
             f'</picture>')
 
 
-def face(slug, sizes, cls, alt="", **more):
+def roomy(slug):
+    """The picture for somewhere big: with more of the place round them, if there is one."""
+    return f"people/{slug}-page" if f"people/{slug}-page" in MEDIA else f"people/{slug}"
+
+
+def face(slug, sizes, cls, alt="", big=False, **more):
     """Someone's photo. Until there is one, a crab for Team Crab and their initial for everybody else."""
     p = PEOPLE[slug]
     if p.get("photo") and f"people/{slug}" in MEDIA:
-        return pic(f"people/{slug}", sizes, alt=alt, cls=cls, **more)
+        return pic(roomy(slug) if big else f"people/{slug}", sizes, alt=alt, cls=cls, **more)
     crab = p["side"] == "crab"
     look = pic("stickers/crab-grunt", sizes, alt="") if crab else f'<b aria-hidden="true">{e(p["name"][0])}</b>'
     return f'<span class="{cls} no-photo{" coral" if crab else ""}">{look}</span>'
@@ -667,10 +672,10 @@ def person_meta(p):
 def person_look(p):
     """The photo at the top of someone's own page, never drawn much bigger than it was taken."""
     sizes, alt = "(max-width:56.1875em) 100vw, 40vw", f'{p["name"]}.'
-    m = MEDIA.get(f"people/{p['slug']}") if p.get("photo") else None
+    m = MEDIA.get(roomy(p["slug"])) if p.get("photo") else None
     if not m:
         return f'<div class="opener-look">{face(p["slug"], sizes, "", alt=alt)}</div>'
-    return f'<div class="opener-look" style="--most:{round(m["w"] * 1.3)}px">{face(p["slug"], sizes, "", alt=alt, first=True, at="50% 30%")}</div>'
+    return f'<div class="opener-look" style="--most:{round(m["w"] * 1.3)}px">{face(p["slug"], sizes, "", alt=alt, big=True, first=True, at="50% 22%")}</div>'
 
 
 def person_about(p):
@@ -705,7 +710,7 @@ def person_work(p):
 def person_next(p):
     """The people before and after them, round in a circle."""
     def cell(q, word):
-        return (f'<a class="next-one {SIDES[q["side"]][0]}" href="/team/{q["slug"]}">{face(q["slug"], "(max-width:44.9375em) 50vw, 25vw", "next-face")}'
+        return (f'<a class="next-one {SIDES[q["side"]][0]}" href="/team/{q["slug"]}">{face(q["slug"], "(max-width:44.9375em) 50vw, 25vw", "next-face", big=True)}'
                 f'<span><span>{word}</span><b>{e(q["name"])}</b></span></a>')
     i = PAGED.index(p["slug"])
     before, after = PEOPLE[PAGED[i - 1]], PEOPLE[PAGED[(i + 1) % len(PAGED)]]

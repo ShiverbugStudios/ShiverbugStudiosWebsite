@@ -50,11 +50,12 @@ def cards():
     yield "work", split("sun", "Art, levels and code for your game", "", "work/3d-coral-quarters-1600.avif", "56% 50%", 70)
     yield "team", split("sea", "Made in<br>Middlesbrough", "", "photos/gamayo-team-2026-1200.avif", "50% 50%", 62)
     for slug in parts.PAGED:
-        p, m = parts.PEOPLE[slug], parts.MEDIA.get(f"people/{slug}")
+        p, look = parts.PEOPLE[slug], parts.roomy(slug)
+        m = parts.MEDIA.get(look)
         if not m or not p.get("photo"):
             continue  # until there's a photo, their page is shared with the team's picture
         longest = max(map(len, p["name"].replace("-", " ").split()))
-        yield f"team/{slug}", split(parts.SIDES[p["side"]][0], parts.e(p["name"]), parts.e(p["job"]), f"people/{slug}-{max(m['widths'])}.avif", "50% 28%", 92 if longest < 8 else 78)
+        yield f"team/{slug}", split(parts.SIDES[p["side"]][0], parts.e(p["name"]), parts.e(p["job"]), f"{look}-{max(m['widths'])}.avif", "50% 24%", 92 if longest < 8 else 78)
 
 
 def main():

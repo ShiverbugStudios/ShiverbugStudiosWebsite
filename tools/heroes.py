@@ -49,9 +49,8 @@ DRAW = """async ([kind, paper]) => {
   if (window.kind !== kind) {
     window.kind = kind; delete st.level;
     const calm = () => { st.water.h.fill(0); st.water.v.fill(0); st.water.out.fill(0); st.dots = []; st.rings = []; st.look = null; st.zoom = 0; st.U = st.near; };
-    // In a picture they look at whoever is looking at it, with their eyes open.
-    calm(); for (const who of [koopa, kiko]) { Object.assign(who, { at: 'you', mind: 99, tilt: 0 }); Object.assign(who.a, { lookX: 0, lookY: 0, eyeX: 0, eyeY: 0, tilt: 0, blink: 99, shut: 0, squash: 1, dt: 0 }); }
-    koopa.a.lids = kiko.a.lids = kind === 'asleep' ? 1 : 0.3;
+    // In a picture they look at whoever is looking at it, and they aren't in the middle of a blink.
+    calm(); for (const who of [koopa, kiko]) { Object.assign(who, { glance: false, mind: 99 }); Object.assign(who.a, { lookX: [0, 0], lookY: [0, 0], eyeX: [0, 0], eyeY: [0, 0], blink: 99, dt: 0 }); }
     if (kind === 'koopa' || kind === 'kiko') {
       st.reset(); koopa.a.play('swim', { fade: 0, restart: true }); kiko.a.play('glide', { fade: 0, restart: true }); koopa.a.step(0); kiko.a.step(0); st.place(0);
     } else {
@@ -59,8 +58,7 @@ DRAW = """async ([kind, paper]) => {
       if (kind === 'asleep') { st.sleeping = true; for (const who of [koopa, kiko]) { who.a.play('sleep', { fade: 0 }); who.a.step(2.85); } }
       if (kind === 'cheer') { koopa.yaw = 150; kiko.yaw = 150; Object.defineProperty(st, 'level', { get: () => 0, configurable: true }); st.squawk(); for (let i = 0; i < 18; i++) { koopa.a.step(1 / 60); kiko.a.step(1 / 60); } }
       koopa.sit = kind === 'asleep' ? 0.1 : koopa.sit; st.place(0);
-      if (kind !== 'asleep') for (let i = 0; i < 90; i++) { st.gaze(koopa, 0.2, 1 / 60); st.gaze(kiko, 1.35, 1 / 60); }
-      if (kind !== 'asleep') koopa.a.dt = kiko.a.dt = 1;
+      if (kind !== 'asleep') { koopa.a.dt = kiko.a.dt = 1; st.gaze(koopa, 0.2, 1); st.gaze(kiko, 1.35, 1); }
       calm(); koopa.y = st.rest(st.meetX); st.place(0); st.place(0);
     }
   }

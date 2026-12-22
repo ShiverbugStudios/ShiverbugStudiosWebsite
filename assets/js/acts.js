@@ -201,7 +201,7 @@ this.at = null;
 this.stop();
 } else if (at.t > LINGER && !this.now && s.home) {
 const { x, y } = s.kiko;
-if (Math.hypot(at.x - x, at.y - (y - s.U * 0.5)) > s.U * 1.5) this.lead();
+if (Math.hypot(at.x - x, at.y - (y - s.U * 0.5)) > s.far * 1.25) this.lead();
 else this.at = null;
 }
 }

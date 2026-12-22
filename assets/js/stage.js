@@ -1,4 +1,4 @@
-import { Acts, Dozing } from './acts.js?v=adc43713';
+import { Acts, Dozing } from './acts.js?v=012d6809';
 import { loadHeroes, breathe, Actor } from './rig.js?v=6b9da6d5';
 import { Painter } from './paint.js?v=fd6ecb8e';
 import { Water } from './water.js?v=c3f1342b';

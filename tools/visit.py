@@ -82,13 +82,15 @@ def pages(browser, at):
 
 
 # Ten minutes of a visitor who can't sit still, stepped without drawing. Every third minute and a half they leave the pair alone.
-RESTLESS = """async () => {
+RESTLESS = """async (who) => {
   const { openStage } = await import('/src/js/stage.js');
+  let chance = who * 7919 + 13; // the same visitor does the same things every time
+  Math.random = () => (chance = (chance * 48271) % 2147483647) / 2147483647;
   const st = await openStage(document.querySelector('.meet canvas'), {});
-  let seed = 7, next = 0, apart = 0, longest = 0, lost = '';
+  let seed = who, next = 0, apart = 0, longest = 0, lost = '';
   const some = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let t = 0; t < 600 && !lost; t += 1 / 60) {
-    const alone = t % 180 > 90, kind = some(), x = some() * st.W, y = some() * st.H;
+  for (let t = 0; t < 240 && !lost; t += 1 / 60) {
+    const alone = t % 60 > 35, kind = some(), x = some() * st.W, y = some() * st.H;
     if (!alone && t > next) {
       next = t + some() * 3;
       if (kind < .5) st.acts.point(x, y, some() < .8);
@@ -150,7 +152,7 @@ def first(browser, at):
     for name, kind in (("desktop", DESK), ("phone", PHONE)):
         who = Visitor(browser, at, **kind)
         who.room.route("**/meet.js*", lambda route: route.abort())  # the scene is stepped by hand here
-        wrong_ = who.go("").evaluate(RESTLESS)
+        wrong_ = {n: said for n in range(1, 9) if (said := who.go("").evaluate(RESTLESS, n))}
         tell(f"however they are pestered they always come back together, {name}", not wrong_, wrong_)
         who.room.close()
 

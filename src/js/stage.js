@@ -570,7 +570,9 @@ export class Stage {
     const { koopa, kiko, U } = this;
     const side = kiko.x < koopa.x ? -1 : 1;
     const take = side !== koopa.face ? 'hopBack' : side > 0 ? 'hopLeft' : 'hopRight';
-    return { take, x: koopa.x + side * U * BESIDE, z: 0.2, yaw: koopa.yaw + HOPS[take][2] };
+    /* On a small screen there may not be room to stand as far off, or she would try for ever. */
+    const x = clamp(koopa.x + side * U * BESIDE, this.shore, this.W - U * 0.6);
+    return { take, x, z: 0.2, yaw: koopa.yaw + HOPS[take][2] };
   }
 
   hopOn() {
@@ -921,7 +923,8 @@ export class Stage {
     if (want) {
       const x = clamp(want.x, this.shore, right);
       const dx = x - kiko.x;
-      const dy = clamp(want.y, this.ceiling(x), top + U * 0.3) - kiko.y;
+      let dy = clamp(want.y, this.ceiling(x), top + U * 0.3) - kiko.y;
+      if (wet && (Math.abs(dy) < U * 0.36 || (near && want.home))) dy = 0; // she can paddle there
       const d = Math.hypot(dx, dy);
       if (!want.home && d < U * 0.15) {
         want.hold -= dt;

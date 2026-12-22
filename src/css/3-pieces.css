@@ -1,0 +1,231 @@
+/* Leaning panels: a row of things divided by the line. --h is the row's height. */
+.lean{--s:calc(var(--h)*var(--slope));--slit:6px;display:flex;height:var(--h);margin:0;padding:0;overflow:hidden}
+.lean>*{position:relative;flex:1 1 0;min-width:0;height:100%;margin-left:calc(var(--slit) - var(--s));clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,var(--s) 100%)}
+.lean>:first-child{margin-left:0;clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
+.lean>:last-child{clip-path:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+.lean>:only-child{clip-path:none}
+.lean .film,.lean .pic{width:100%;height:100%}
+.lean-name{position:absolute;left:calc(var(--s) + .875rem);right:.875rem;bottom:1rem;display:flex;flex-direction:column;align-items:flex-start}
+.lean>:first-child .lean-name{left:max(.875rem,calc(var(--edge) - .75rem))}
+.coral{background:#ff8a6b;--fill:var(--white)}
+
+/* A row of them straight under a film */
+.twin+.lean{margin-top:6px}
+
+/* Film */
+.film{aspect-ratio:var(--shape)}
+.film .pic{width:100%;height:100%}
+
+/* One moment from two seats. Each view keeps its own player in the middle of its own side. */
+.twin{--cut:.5;position:relative;container-type:size;width:100%;aspect-ratio:16/9;max-height:92svh;background:var(--ink);overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.twin-view{position:absolute;inset:0;overflow:hidden}
+.twin-b{clip-path:polygon(calc(var(--cut)*100% - var(--slope)*50cqh) 0,100% 0,100% 100%,calc(var(--cut)*100% + var(--slope)*50cqh) 100%)}
+.twin .pic,.twin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.twin canvas{opacity:0}
+.twin.on canvas{opacity:1}
+.twin-slide .twin-a :is(.pic,canvas){transform:translateX(calc((var(--cut) - 1)*50%))}
+.twin-slide .twin-b :is(.pic,canvas){transform:translateX(calc(var(--cut)*50%))}
+.twin-line{position:absolute;top:0;bottom:0;left:calc(var(--cut)*100%);width:0}
+.twin-line::before{content:"";position:absolute;top:-1px;bottom:-1px;left:-3px;width:6px;background:var(--white);transform:skewX(12deg)}
+.twin-grip{position:absolute;top:50%;left:0;width:3.75rem;height:3.75rem;margin:-1.875rem;padding:0;display:grid;place-items:center;border:4px solid var(--white);border-radius:50%;background:var(--ink);color:var(--white);cursor:ew-resize;transition:background .16s,color .16s}
+.twin:hover .twin-grip,.twin.held .twin-grip{background:var(--sun);color:var(--ink)}
+html:not(.js) .twin-grip{display:none}
+.twin-name{position:absolute;bottom:clamp(.875rem,2vw,1.75rem);z-index:1;pointer-events:none}
+.twin-name-a{left:var(--edge)}
+.twin-name-b{right:var(--edge)}
+@media (max-width:45em){.twin{aspect-ratio:4/5}.twin-name{bottom:.875rem}}
+
+/* The game's own split screen. The button to the whole minute stands on the line. */
+.halves{position:relative;background:var(--ink)}
+.halves .film{width:100%;max-height:92svh}
+.halves :is(.tag,.watch){position:absolute;bottom:clamp(.875rem,2vw,1.75rem)}
+.halves .tag{max-width:calc(50% - var(--edge) - .25rem);pointer-events:none}
+.halves-a{left:var(--edge)}
+.halves-b{right:var(--edge)}
+.halves .watch{left:50%;width:max-content;max-width:calc(100% - 2*var(--edge));translate:-50%}
+.watch svg{flex:none}
+@media (max-width:45em){.halves .film{aspect-ratio:1}.halves .tag{top:.875rem;bottom:auto}}
+
+/* People, in the colour of the hero each of them backs. The build says how many share a row: --wide on a big screen, --small on a small one. */
+.crew{--h:clamp(18.75rem,28vw,31.25rem);height:auto;flex-wrap:wrap;gap:6px 0}
+.crew>*{--n:var(--wide);height:var(--h);flex:1 0 calc((100% + (var(--n) - 1)*(var(--s) - var(--slit)))/var(--n) - .5px);margin-left:calc(var(--slit) - var(--s));clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,var(--s) 100%)}
+.one a,.one>div{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;color:var(--ink);text-decoration:none;overflow:hidden}
+.crew .one-face{display:block;height:auto;min-height:0;overflow:hidden}
+.one-face>img,.one-face>source+img{width:calc(100%*(1 + 2*var(--lean,0)));max-width:none;margin-left:calc(-200%*var(--lean,0))}
+.one-face img{transition:transform .4s var(--ease)}
+.one a:hover .one-face img,.one a:focus-visible .one-face img{transform:scale(1.05)}
+.one-who{display:block;padding:.75rem 1.75rem .875rem calc(var(--s) + .75rem);background:var(--mine,var(--white));font-size:.9375rem;line-height:1.35;min-height:5.75rem;transition:background .16s,color .16s}
+.one-who b,.one-who>span{display:block}
+.one-who b{font:900 clamp(1.05rem,.8rem + .42vw,1.3rem)/1.12 var(--big);letter-spacing:-.01em;margin-bottom:4px}
+.one a:hover .one-who,.one a:focus-visible .one-who{background:var(--ink);color:var(--white)}
+.one a:focus-visible{outline-offset:-8px;box-shadow:none}
+.one.sun{--mine:var(--sun)}.one.sea{--mine:var(--sea)}.one.coral{--mine:#ff8a6b}.one.white{--mine:var(--ink)}
+.one.white .one-who{color:var(--white)}
+.one-line{margin-top:7px}
+@media (min-width:68.75em){
+  .crew>.w1{margin-left:0;clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
+  .crew>.w9{clip-path:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+  .crew>.w1 .one-who{padding-left:max(.875rem,calc(var(--edge) - .75rem))}
+}
+@media (max-width:68.6875em){
+  .crew{--h:clamp(10.5rem,44vw,25rem)}
+  .crew>*{--n:var(--small)}
+  .crew>.s1{margin-left:0;clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
+  .crew>.s9{clip-path:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+  .crew>.s1 .one-who{padding-left:max(.875rem,calc(var(--edge) - .75rem))}
+}
+@media (max-width:44.9375em){
+  .one-who{min-height:2.125rem;padding-block:7px 8px}
+  .one-who>span{display:none}
+  .one-who b{font:700 .9375rem/1.3 var(--read);letter-spacing:0;margin:0}
+  .sur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+/* Until someone has a photo. It stands in for a picture, so Windows high contrast leaves its colours alone. */
+.no-photo{forced-color-adjust:none;display:grid!important;place-items:center;overflow:hidden;container-type:size;background-color:var(--ink);color:#1a4656}
+/* Their initial, as big as the tile will take and quiet enough to leave the faces to it. */
+.no-photo b{font:900 min(86cqw,92cqh)/1 var(--big);letter-spacing:0}
+.no-photo.coral{background-color:#ff8a6b}
+.no-photo .pic{width:min(56%,10.625rem)!important;height:auto!important;background:none!important}
+.no-photo .pic img{width:100%!important}
+
+/* Faces beside names */
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:1rem 1.25rem;margin:0;padding:0}
+/* The name is the link and all of the row can be pressed, with room for a second link beside it. */
+.faces li{position:relative;display:flex;align-items:center;gap:.875rem;line-height:1.3}
+.faces b a{text-decoration:none}
+.faces b a::after{content:"";position:absolute;inset:0}
+.faces li:hover b a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.2em}
+.faces b,.faces b+span{display:block}
+.faces-from{margin:1.75rem 0 .75rem;font-weight:700}
+.faces-more{position:relative;display:inline-block;padding:.25rem 0;font-weight:700;font-size:.9375rem}
+.face{flex:none;width:4.5rem;height:5rem;clip-path:polygon(0 0,78% 0,100% 100%,22% 100%)}
+.face img{object-position:50% 20%}
+@media (max-width:44.9375em){
+  .faces{grid-template-columns:1fr 1fr;gap:1rem .875rem}
+  .faces li{gap:.625rem;align-items:start;font-size:.9375rem}
+  .face{width:3.375rem;height:3.75rem}
+}
+
+/* Work on the wall */
+.hung{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.75rem,3.4vw,3.5rem) var(--gap)}
+.hung+.does{margin-top:clamp(2.25rem,4vw,4rem)}
+.piece{min-width:0;grid-column:span 2}
+.piece-lead{grid-column:1/-1}
+.piece-open{position:relative;display:block;overflow:hidden}
+.piece-open .pic img{transition:transform .5s var(--ease)}
+.piece-open:hover .pic img{transform:scale(1.025)}
+/* Side by side they are cut to one shape, so the row lines up. Pressing one shows all of it. */
+.piece:not(.piece-lead) .pic{aspect-ratio:16/9}
+.piece-clip{position:absolute;right:0;top:0;background:var(--ink);color:var(--white)}
+.piece figcaption{margin-top:.75rem;max-width:44em;line-height:1.45}
+:is(.piece figcaption,.viewer-words) b{display:block}
+.piece-small{grid-column:span 1}
+.piece-small figcaption{font-size:.9375rem;margin-top:8px}
+@media (max-width:44.9375em){
+  .hung{gap:1.625rem .875rem}
+  .piece-small{grid-column:span 2}
+  .piece:not(.piece-lead) figcaption{font-size:.9375rem;margin-top:8px}
+  .piece:not(.piece-lead) .piece-clip{padding:3px 8px 4px;font-size:.8125rem}
+}
+
+.viewer{width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--ink);color:var(--white);overflow:hidden;--ring:var(--white);--halo:var(--ink)}
+.viewer::backdrop{background:var(--ink)}
+.viewer-track{display:flex;height:100%;margin:0;padding:0;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.viewer-track::-webkit-scrollbar{display:none}
+.viewer-track>li{flex:0 0 100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1rem;padding:4.75rem var(--edge) 1.375rem;scroll-snap-align:center;scroll-snap-stop:always}
+.viewer-look{display:flex;min-width:0;min-height:0;overflow:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.viewer-look::-webkit-scrollbar{display:none}
+.viewer-look :is(img,video){flex:none;margin:auto;max-width:100%;max-height:100%}
+.viewer-look video{width:100%;height:100%;object-fit:contain}
+.viewer-look img{cursor:zoom-in;touch-action:pan-x pan-y pinch-zoom}
+.near .viewer-track{overflow:hidden}
+.near .viewer-look{overflow:auto}
+.near .viewer-look img{max-width:none;max-height:none;height:auto;cursor:grab}
+.near .viewer-look img:active{cursor:grabbing}
+.near .viewer-plus{display:none}
+.viewer-words{max-width:62em;margin-inline:auto;text-align:center;line-height:1.45}
+.viewer-shut,.viewer-back,.viewer-on,.viewer-near{position:absolute;z-index:1;width:3.5rem;height:3.5rem;padding:0;display:grid;place-items:center;border:0;background:var(--white);color:var(--ink)}
+.viewer button:hover{background:var(--sun)}
+.viewer-shut{right:0;top:0}
+.viewer-near{right:calc(3.5rem + 2px);top:0}
+.viewer-back{left:0;top:calc(50% - 1.75rem)}
+.viewer-on{right:0;top:calc(50% - 1.75rem)}
+.viewer [hidden]{display:none}
+@media (max-width:45em){.viewer-back,.viewer-on{top:auto;bottom:0}.viewer-track>li{padding:4rem 0 4.375rem}.viewer-words{padding-inline:1rem}}
+/* A phone on its side: the work gets nearly all the height, and the buttons stand beside it. */
+@media (max-height:26em){
+  .viewer-track>li{padding:.5rem 4rem .625rem;gap:.375rem}
+  .viewer .viewer-words{padding:0;font-size:.875rem;line-height:1.3}
+  .viewer .viewer-words b{display:inline;margin-right:.5em}
+  .viewer-near{right:0;top:calc(3.5rem + 2px)}
+  .viewer-back,.viewer-on{top:calc(50% - 1.75rem);bottom:auto}
+}
+
+/* News */
+.late{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:0;padding:0}
+.late a{display:flex;flex-direction:column;height:100%;text-decoration:none}
+.late-pic{aspect-ratio:3/2;width:100%;margin-bottom:1rem}
+.late time{display:block;margin-bottom:5px}
+.late a:hover h3{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.14em}
+@media (max-width:44.9375em){.late{grid-template-columns:1fr;gap:2.25rem}}
+
+/* Forms */
+.field label,.field-tick span{font-weight:700}
+.field .hint{display:block;font-weight:400;font-size:.9375rem;line-height:1.4}
+.field label .hint{display:inline}
+input:not([type=checkbox]),textarea,select{display:block;width:100%;min-height:3.375rem;margin-top:6px;padding:.75rem .875rem;border:3px solid var(--ink);background:var(--white);font-size:1.0625rem;line-height:1.4;appearance:none}
+[aria-invalid=true]{background-color:var(--sun)!important}
+select{background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23072230'/%3E%3C/svg%3E") right 1rem center/.8125rem no-repeat;padding-right:2.75rem}
+textarea{resize:vertical;min-height:9.375rem}
+::placeholder{color:#4d6470;opacity:1}
+.write{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.375rem var(--gap)}
+.field-wide{grid-column:1/-1}
+.field-tick label{display:flex;align-items:center;gap:.875rem;min-height:3rem;cursor:pointer}
+.field-tick input{flex:none;width:1.75rem;height:1.75rem;margin:0;border:3px solid var(--ink);appearance:none;background:var(--white);border-radius:0}
+.field-tick input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") 50%/1rem no-repeat}
+@media (forced-colors:active){.field-tick input{appearance:auto}}
+.trap{position:absolute;left:-9999px}
+.write-end{display:flex;align-items:center;gap:.875rem 1.5rem;flex-wrap:wrap}
+.write-end .go{min-width:9.375rem}
+.write-end p{flex:1 1 16em}
+.write-said{padding:1rem 1.25rem;border:3px solid var(--ink);background:var(--white);font-weight:700}
+/* Out of the way but still there: a screen reader only hears a change in something it already knows about. */
+.write-said:empty{position:absolute;padding:0;border:0}
+.write.sent>:not(.write-said){display:none}
+.ask-in{max-width:34rem}
+.ask-in label{font-weight:700}
+.ask-row{display:flex;margin-top:6px}
+.ask-row input{margin:0;flex:1;min-width:0;border-right:0}
+.ask-row .go{flex:none}
+@media (max-width:40em){.write{grid-template-columns:1fr}}
+
+/* The end of every page: the same sea and sky, and the two of them asleep on the water. */
+.foot{position:relative;isolation:isolate}
+.foot-sky{--metre:clamp(10.625rem,23vw,20.625rem);position:relative;min-height:calc(var(--metre)*1.42);padding-block:var(--room) clamp(2.5rem,5vw,5.25rem);background:var(--sun);--fill:var(--white)}
+.foot-ask{max-width:min(48rem,58%);display:grid;gap:1.25rem}
+.foot-ask h2{font-size:min(12vw,clamp(2rem,1rem + 3.5vw,4.1rem))}
+.foot-line{--metre:clamp(7.5rem,14vw,13rem);padding-block:clamp(2.25rem,4vw,4rem)}
+.foot-line h2{font-size:clamp(1.4rem,1.05rem + 1.3vw,2.3rem);line-height:1.12}
+.foot-line .foot-ask{gap:.875rem}
+/* Only the two of them, asleep, above the way out of a page that has just asked for something. */
+.foot-bare{--metre:clamp(6.5rem,8.6vw,8.5rem);min-height:calc(var(--metre)*1.34);padding:0}
+.foot-pair{position:absolute;z-index:1;right:calc(var(--edge) + var(--metre)*.62);bottom:0;width:0;height:0;overflow:visible;background:none}
+.foot-pair img{position:absolute;max-width:none;width:calc(var(--metre)*var(--w))!important;height:auto!important;left:calc(var(--metre)*var(--l));top:calc(var(--metre)*var(--t))}
+.foot-sea{position:relative;background:var(--sea);padding-block:clamp(5.25rem,9vw,8.75rem) 1.75rem}
+.foot-lists{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:2.5rem var(--gap)}
+.foot ul{margin:0;padding:0;list-style:none}
+.foot-lists a{display:inline-block;min-width:1.5rem;padding:6px 0;text-decoration:none;font-weight:700}
+.foot-lists a:hover,.foot-lists a[aria-current]{text-decoration:underline;text-decoration-thickness:3px}
+.foot-big a{padding:5px 0;font:900 clamp(1.3rem,1.05rem + .8vw,1.75rem)/1.15 var(--big);letter-spacing:-.015em}
+.foot-lists a.foot-mail{font-size:1.1875rem;padding-top:0;margin-bottom:.75rem}
+.foot-law{margin-top:clamp(2.25rem,4vw,4rem)}
+@media (max-width:56.1875em){
+  .foot-ask{max-width:none}
+  .foot-sky{padding-bottom:calc(var(--metre)*1.3)}
+  .foot-line{padding-bottom:calc(var(--metre)*1.34)}
+  .foot-pair{right:50%}
+  .foot-lists{grid-template-columns:1fr 1fr}
+  .foot-lists>:last-child{grid-column:1/-1}
+}
+@media (max-width:32.5em){.foot-big a{font-size:1.14rem}}

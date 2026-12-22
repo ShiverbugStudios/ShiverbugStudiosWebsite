@@ -1,297 +1,213 @@
-// Shiverbug Studios. Everything here is an improvement on a page that already
-// works without it: the footage shows its poster, work links open the full
-// image, and the forms post normally.
-(function () {
-  "use strict";
-
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  // ---- Menu -----------------------------------------------------------------
-  // The phone menu is a <details>, so it opens and closes without script. This
-  // adds what a menu is expected to do besides: Escape and a tap outside close
-  // it, and focus goes back to the button.
-  var menu = document.querySelector(".menu");
-  if (menu) {
-    var summary = menu.querySelector("summary");
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && menu.open) {
-        menu.open = false;
-        summary.focus();
-      }
-    });
-    document.addEventListener("click", function (e) {
-      if (menu.open && !menu.contains(e.target)) menu.open = false;
-    });
-  }
-
-  // ---- Game footage ---------------------------------------------------------
-  // Loops play muted, pause while off screen, and never start for someone who
-  // has asked for reduced motion. The toggle is the WCAG 2.2.2 pause control.
-  document.querySelectorAll("video[data-loop]").forEach(function (video) {
-    var toggle = video.parentElement.querySelector(".play-toggle");
-    var wanted = !still.matches;
-    var visible = false;
-
-    function sync() {
-      if (wanted && visible) {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      } else {
-        video.pause();
-      }
-      if (toggle) {
-        toggle.setAttribute("aria-pressed", wanted ? "false" : "true");
-        toggle.textContent = wanted ? "Pause" : "Play";
-      }
-    }
-
-    if (toggle) {
-      toggle.hidden = false;
-      toggle.addEventListener("click", function () {
-        wanted = !wanted;
-        sync();
-      });
-    }
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        sync();
-      }, { threshold: 0.15 }).observe(video);
-    } else {
-      visible = true;
-      sync();
-    }
-  });
-
-  // ---- Reels ----------------------------------------------------------------
-  // A set marked autoplay slides its cover along to the next piece every six
-  // seconds, long enough to take each one in. Like the footage, it pauses off
-  // screen, has a pause button (WCAG 2.2.2) and never starts for someone who
-  // has asked for reduced motion; it also holds still while it is hovered or
-  // has focus. The cover opens whichever piece is showing.
-  document.querySelectorAll("[data-reel]").forEach(function (reel) {
-    var track = reel.querySelector(".reel");
-    var cover = reel.querySelector(".reel__cover");
-    var toggle = reel.querySelector(".reel__toggle");
-    var thumbs = reel.querySelectorAll(".piece__more [data-piece]");
-    var wanted = !still.matches;
-    var visible = false;
-    var held = false;
-    var timer = null;
-    var at = 0;
-
-    function go(i) {
-      at = (i + thumbs.length) % thumbs.length;
-      track.style.transform = "translateX(" + -100 * at + "%)";
-      thumbs.forEach(function (t, k) {
-        t.classList.toggle("is-showing", k === at);
-      });
-    }
-
-    function sync() {
-      clearInterval(timer);
-      timer = wanted && visible && !held ? setInterval(function () { go(at + 1); }, 6000) : null;
-      toggle.setAttribute("aria-pressed", wanted ? "false" : "true");
-      toggle.textContent = wanted ? "Pause" : "Play";
-    }
-
-    toggle.hidden = false;
-    toggle.addEventListener("click", function () {
-      wanted = !wanted;
-      sync();
-    });
-    // Held by the pictures, not by the button: pressing Play should play.
-    function hold(e, on) {
-      held = on && e.target !== toggle;
-      sync();
-    }
-    [cover, reel.querySelector(".piece__more")].forEach(function (el) {
-      el.addEventListener("mouseenter", function (e) { hold(e, true); });
-      el.addEventListener("mouseleave", function (e) { hold(e, false); });
-    });
-    reel.addEventListener("focusin", function (e) { hold(e, true); });
-    reel.addEventListener("focusout", function (e) {
-      hold(e, reel.contains(e.relatedTarget) && e.relatedTarget !== toggle);
-    });
-    cover.addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      e.preventDefault();
-      thumbs[at].click();
-    });
-
-    function seen(now) {
-      if (now && !visible) {
-        // Fetch the frames it is about to slide to before it gets there.
-        track.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
-      }
-      visible = now;
-      sync();
-    }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        seen(entries[0].isIntersecting);
-      }, { threshold: 0.3 }).observe(reel);
-    } else {
-      seen(true);
-    }
-    go(0);
-  });
-
-  // ---- Work viewer ----------------------------------------------------------
-  // A piece in a set (data-set) can step through the rest of its set, with
-  // the buttons or the arrow keys.
-  var pieces = document.querySelectorAll("[data-piece]");
-  if (pieces.length && typeof HTMLDialogElement === "function") {
-    var dialog = document.createElement("dialog");
-    dialog.className = "viewer";
-    dialog.setAttribute("aria-labelledby", "viewer-title");
-    dialog.innerHTML =
-      '<div class="viewer__media"></div>' +
-      '<div class="viewer__text"><h2 id="viewer-title"></h2><p class="muted viewer__by"></p><p class="viewer__note"></p>' +
-      '<div class="viewer__nav" hidden><button class="btn btn--small btn--cream" type="button" data-step="-1">Previous</button>' +
-      '<span class="viewer__count" aria-live="polite"></span>' +
-      '<button class="btn btn--small btn--cream" type="button" data-step="1">Next</button></div></div>' +
-      '<button class="btn btn--small btn--cream viewer__close" type="button">Close</button>';
-    document.body.appendChild(dialog);
-    var media = dialog.querySelector(".viewer__media");
-    var nav = dialog.querySelector(".viewer__nav");
-    var set = [];
-    var at = 0;
-
-    function show(link) {
-      var d = link.dataset;
-      media.innerHTML = "";
-      if (d.video) {
-        var v = document.createElement("video");
-        v.src = d.video;
-        v.poster = link.href;
-        v.controls = true;
-        v.muted = true;
-        v.loop = true;
-        v.playsInline = true;
-        if (!still.matches) v.autoplay = true;
-        media.appendChild(v);
-      } else {
-        var img = document.createElement("img");
-        img.src = link.href;
-        img.alt = d.alt || "";
-        media.appendChild(img);
-      }
-      dialog.querySelector("#viewer-title").textContent = d.title || "";
-      dialog.querySelector(".viewer__by").textContent = d.by || "";
-      dialog.querySelector(".viewer__note").textContent = d.note || "";
-      nav.hidden = set.length < 2;
-      dialog.querySelector(".viewer__count").textContent = set.length > 1 ? at + 1 + " of " + set.length : "";
-    }
-
-    function step(by) {
-      if (set.length < 2) return;
-      at = (at + by + set.length) % set.length;
-      show(set[at]);
-    }
-
-    dialog.querySelector(".viewer__close").addEventListener("click", function () {
-      dialog.close();
-    });
-    nav.addEventListener("click", function (e) {
-      var button = e.target.closest("[data-step]");
-      if (button) step(Number(button.getAttribute("data-step")));
-    });
-    dialog.addEventListener("keydown", function (e) {
-      if (e.target.tagName === "VIDEO") return; // the arrows seek the clip there
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    });
-    dialog.addEventListener("click", function (e) {
-      if (e.target === dialog) dialog.close();
-    });
-    dialog.addEventListener("close", function () {
-      media.innerHTML = "";
-    });
-
-    pieces.forEach(function (link) {
-      link.addEventListener("click", function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        e.preventDefault();
-        var id = link.dataset.set;
-        set = id
-          ? Array.prototype.filter.call(pieces, function (p) {
-              return p.dataset.set === id;
-            })
-          : [link];
-        at = set.indexOf(link);
-        show(link);
-        dialog.showModal();
-      });
-    });
-  }
-
-  // ---- Contact form ---------------------------------------------------------
-  var form = document.querySelector("form[data-contact]");
-  if (form) {
-    var about = form.querySelector("[name=about]");
-    var fromUrl = new URLSearchParams(location.search).get("about");
-    if (about && fromUrl) {
-      var match = about.querySelector('option[value="' + fromUrl.replace(/[^a-z-]/g, "") + '"]');
-      if (match) about.value = match.value;
-    }
-
-    var codevOnly = form.querySelectorAll("[data-codev]");
-    function showCodev() {
-      var on = about && about.value === "codev";
-      codevOnly.forEach(function (el) {
-        el.hidden = !on;
-      });
-    }
-    if (about) about.addEventListener("change", showCodev);
-    showCodev();
-
-    // "artstation.com/me" is what people type; the inbox wants a link that
-    // opens when clicked.
-    var link = form.querySelector("[name=link]");
-    function tidyLink() {
-      var v = link.value.trim();
-      link.value = v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? "https://" + v : v;
-    }
-
-    var status = form.querySelector(".form-status");
-    form.addEventListener("submit", function (e) {
-      if (link) tidyLink();
-      if (!window.fetch || !window.FormData) return;
-      e.preventDefault();
-      var button = form.querySelector("[type=submit]");
-      button.disabled = true;
-      status.className = "form-status";
-      status.textContent = "Sending...";
-      fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        headers: { Accept: "application/json" }
-      })
-        .then(function (r) {
-          if (!r.ok) throw new Error(r.status);
-          form.reset();
-          showCodev();
-          status.textContent = "Sent. Thank you. A real person will read it and reply to the address you gave.";
-        })
-        .catch(function () {
-          status.className = "form-status is-error";
-          status.textContent = "That did not send. Please try again, or email contact@shiverbugstudios.com instead.";
-        })
-        .then(function () {
-          button.disabled = false;
-          status.focus();
-        });
-    });
-  }
-
-  // ---- Old profile links ----------------------------------------------------
-  // team-member.html?p=lewis used to be how a profile was addressed.
-  var legacy = document.querySelector("[data-legacy-people]");
-  if (legacy) {
-    var map = JSON.parse(legacy.getAttribute("data-legacy-people"));
-    var p = new URLSearchParams(location.search).get("p");
-    location.replace(p && map[p] ? "/team/" + map[p] : "/team/");
-  }
-})();
+const root = document.documentElement;
+const one = (q, at = document) => at.querySelector(q);
+const all = (q, at = document) => [...at.querySelectorAll(q)];
+const phone = matchMedia('(max-width: 45em)');
+const loaded = new Promise((go) => {
+if (document.readyState === 'complete') go();
+else addEventListener('load', go, { once: true });
+});
+const thrifty = navigator.connection?.saveData;
+root.dataset.ready = '';
+const head = one('[data-top]');
+let last = scrollY;
+addEventListener('scroll', () => {
+const y = scrollY;
+const far = y > innerHeight * 0.9;
+if (far) {
+if (Math.abs(y - last) < 6) return;
+head.classList.add('held');
+head.classList.toggle('back', y < last);
+} else if (y < 90 || !head.classList.contains('back')) {
+head.classList.remove('held', 'back');
+}
+last = y;
+}, { passive: true });
+head.addEventListener('focusin', () => { if (head.classList.contains('held')) head.classList.add('back'); });
+const menu = one('.menu');
+const opener = one('.top-menu');
+opener.setAttribute('role', 'button'); opener.setAttribute('aria-haspopup', 'dialog');
+const openMenu = (e) => { if (!menu.showModal) return; e.preventDefault(); menu.showModal(); };
+opener.addEventListener('click', openMenu);
+opener.addEventListener('keydown', (e) => { if (e.key === ' ') openMenu(e); });
+one('.menu-shut').addEventListener('click', () => menu.close());
+addEventListener('resize', () => { if (menu.open && !opener.offsetWidth) menu.close(); });
+addEventListener('pagehide', () => all('dialog[open]').forEach((d) => d.close()));
+const hush = one('.hush');
+const still = () => root.classList.contains('still');
+function sayHush() {
+const words = still() ? 'Play movement' : 'Pause movement';
+hush.setAttribute('aria-label', words);
+hush.title = words;
+}
+sayHush();
+const quiet = (on) => {
+root.classList.toggle('still', on);
+sayHush();
+dispatchEvent(new CustomEvent('hush'));
+};
+hush.addEventListener('click', () => {
+const on = !still();
+try { localStorage.setItem('still', on ? '1' : '0'); } catch {  }
+quiet(on);
+});
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const recall = () => {
+let kept;
+try { kept = localStorage.getItem('still'); } catch { return; }
+const on = kept === null ? calm.matches : kept === '1';
+if (on !== still()) quiet(on);
+};
+addEventListener('pageshow', (e) => { if (e.persisted) recall(); });
+addEventListener('storage', (e) => { if (e.key === 'still') recall(); });
+calm.addEventListener('change', recall);
+function reel(box, src, onready) {
+let video; let seen = false;
+const update = () => {
+const play = seen && !still() && !document.hidden && !one('.viewer[open]');
+if (play && !video) {
+video = document.createElement('video');
+Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, tabIndex: -1, preload: 'auto', src });
+video.setAttribute('aria-hidden', 'true');
+video.addEventListener('playing', () => { if (!still()) box.classList.add('on'); });
+onready(video);
+}
+if (!video) return;
+if (play) {
+video.play().catch(() => {});
+box.classList.toggle('on', video.readyState > 2);
+} else {
+video.pause();
+if (still()) box.classList.remove('on');
+}
+};
+new IntersectionObserver((list) => {
+seen = list[list.length - 1].isIntersecting;
+update();
+}, { threshold: box.matches('.twin, .halves .film') ? 0.14 : 0 }).observe(box);
+addEventListener('hush', update);
+addEventListener('cover', update); // something opened over the page, or shut again
+document.addEventListener('visibilitychange', update);
+}
+const LARGEST = { contentType: 'video/mp4; codecs="av01.0.12M.10"', width: 1920, height: 2160, bitrate: 5e6, framerate: 60 };
+async function canAv1() {
+try {
+const can = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: LARGEST });
+return can.supported && can.smooth && can.powerEfficient;
+} catch {
+return false;
+}
+}
+async function films() {
+const boxes = all('[data-film],[data-twin]');
+if (!boxes.length || thrifty) return;
+await loaded; // a still stands in, so film never holds up the pictures
+const av1 = !phone.matches && await canAv1();
+for (const box of boxes) {
+const { small, av1: light, film, twin } = box.dataset;
+const src = phone.matches ? small : av1 ? light : film || twin;
+reel(box, src, (video) => (twin ? project(box, video) : box.append(video)));
+}
+}
+films();
+function project(box, video) {
+const screens = all('canvas', box).map((c) => ({ c, g: c.getContext('2d', { alpha: false }) }));
+const fit = () => {
+const k = Math.min(1920 / box.clientWidth, Math.min(2, devicePixelRatio || 1));
+for (const { c } of screens) {
+c.width = Math.round(box.clientWidth * k);
+c.height = Math.round(box.clientHeight * k);
+}
+};
+const draw = () => {
+const w = video.videoWidth;
+const h = video.videoHeight / 2;
+if (!w) return;
+screens.forEach(({ c, g }, i) => {
+const k = Math.max(c.width / w, c.height / h);
+g.drawImage(video, 0, i * h, w, h, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k);
+});
+};
+let due = 0;
+const next = video.requestVideoFrameCallback
+? () => video.requestVideoFrameCallback(tick)
+: () => {
+cancelAnimationFrame(due);
+if (!video.paused) due = requestAnimationFrame(tick);
+};
+function tick() { draw(); next(); }
+if (!video.requestVideoFrameCallback) video.addEventListener('play', next);
+new ResizeObserver(() => { fit(); draw(); }).observe(box);
+fit(); next();
+}
+const LEAN = 0.2126; // how far the line drifts sideways for each pixel down, as --slope in the styles
+for (const box of all('.twin')) {
+const grip = one('.twin-grip', box);
+const { a, b } = box.dataset;
+const now = () => parseFloat(box.style.getPropertyValue('--cut') || 0.5);
+const set = (to) => {
+const cut = Math.min(0.88, Math.max(0.12, to));
+const n = Math.round(cut * 100);
+box.style.setProperty('--cut', cut.toFixed(4));
+grip.setAttribute('aria-valuenow', n);
+grip.setAttribute('aria-valuetext', n === 50 ? 'Half and half' : `Mostly ${n > 50 ? a : b}`);
+};
+const under = (e) => {
+const r = box.getBoundingClientRect();
+return (e.clientX - r.left - (e.clientY - r.top - r.height / 2) * LEAN) / r.width;
+};
+let hold = null;
+box.addEventListener('pointerdown', (e) => {
+if (e.button) return;
+const off = e.target.closest('.twin-grip') ? under(e) - now() : 0;
+hold = { id: e.pointerId, x: e.clientX, off, moved: false };
+});
+box.addEventListener('pointermove', (e) => {
+if (!hold || e.pointerId !== hold.id) return;
+if (!e.buttons) { end(e); return; } // let go of somewhere else
+if (!hold.moved) {
+if (Math.abs(e.clientX - hold.x) < 4) return;
+hold.moved = true;
+box.setPointerCapture(e.pointerId);
+box.classList.add('held');
+}
+set(under(e) - hold.off);
+});
+const end = (e) => {
+if (hold && !hold.moved && e.type === 'pointerup' && !e.target.closest('.twin-grip')) set(under(e));
+hold = null;
+box.classList.remove('held');
+};
+box.addEventListener('pointerup', end);
+box.addEventListener('pointercancel', end);
+grip.addEventListener('keydown', (e) => {
+const steps = { ArrowLeft: -0.04, ArrowDown: -0.04, ArrowRight: 0.04, ArrowUp: 0.04, PageDown: -0.2, PageUp: 0.2 };
+const ends = { Home: 0.12, End: 0.88 };
+const to = ends[e.key] ?? now() + steps[e.key];
+if (Number.isNaN(to)) return;
+e.preventDefault();
+set(to);
+});
+}
+const pieces = all('[data-view]');
+if (pieces.length && 'HTMLDialogElement' in window) {
+import('./viewer.js?v=10ea918d').then((m) => m.start(pieces, { still })).catch(() => {});
+}
+const forms = all('[data-write]');
+if (forms.length) import('./forms.js?v=57d458d8').then((m) => m.start(forms)).catch(() => {});
+const scene = one('.meet');
+if (scene) {
+import('./meet.js?v=ff0b8b42').then((m) => m.start(scene, { still, thrifty })).catch(() => {
+scene.classList.add('met');
+one('.meet-do').hidden = true;
+});
+}
+if (location.hostname === 'shiverbugstudios.com' && !navigator.webdriver) {
+const visit = new URLSearchParams({
+p: location.pathname,
+t: document.title,
+r: document.referrer,
+s: `${screen.width},${screen.height},${devicePixelRatio || 1}`,
+rnd: Math.random().toString(36).slice(2, 7),
+});
+loaded.then(() => setTimeout(() => navigator.sendBeacon?.(`https://oliverneal04.goatcounter.com/count?${visit}`), 500));
+}

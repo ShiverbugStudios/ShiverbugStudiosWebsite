@@ -1,0 +1,73 @@
+{
+  "_readme": "What each picture shows, for people who can't see it. Keys are names under assets/pics. The team's work has its words in work.json, and a post's picture has its own in news.json. cards are the 1200x630 pictures shown when a page is shared.",
+
+  "cards": {
+    "studio": "Kiko the seagull riding on Koopa the turtle's back at the line between a flat yellow sky and a flat blue sea, with the words: We make games that bring you together.",
+    "out-of-water": "The Out of Water logo beside Koopa the turtle and Kiko the seagull surfing over the lip of a waterfall.",
+    "work": "A stylised wooden beach house with a purple roof and a dolphin sign reading Coral Quarters, with the words: Art, levels and code for your game.",
+    "team": "Some of the team holding the Inclusivity Award, with the words: Made in Middlesbrough."
+  },
+
+  "heroes/koopa": "Koopa, a round-headed green sea turtle, swimming towards you with a small smile.",
+  "heroes/kiko": "Kiko, a seagull with a big orange beak, hovering with her wings out.",
+  "heroes/pair": "Kiko the seagull sitting on the back of Koopa the turtle as he floats at the surface.",
+  "heroes/cheer": "Kiko the seagull standing on Koopa the turtle's shell with her wings out and her beak wide open, both looking at you.",
+  "heroes/asleep": "Koopa asleep on the water with Kiko sitting on his shell, wide awake.",
+
+  "film/two-a": "Koopa's view: under the sea in a sombrero, pulling a rubber ring along the surface above him.",
+  "film/two-b": "Kiko's view of the same moment: up in the sunshine, sitting in the rubber ring as it skims across the bay.",
+  "film/contrast-a": "A beach fight with pirate crabs, in the game's normal colours.",
+  "film/contrast-b": "The same fight in High Contrast: the world in dark outline, Koopa solid green, Kiko solid orange and the crabs in warning stripes.",
+  "film/contrast-later-a": "Koopa and Kiko on the beach by a waterfall, in the game's normal colours.",
+  "film/contrast-later-b": "The same moment in High Contrast: palms and rocks in dark outline, Koopa solid green, Kiko solid orange, crabs in warning stripes, and coins and crates in blue.",
+  "film/ride": "Kiko riding on Koopa's back as he runs along the sand past gold coins.",
+  "film/glide-wide": "Kiko gliding in from the sea with Koopa hanging from her feet, under a cloudy blue sky, with an island behind them.",
+  "film/glide": "Koopa hanging from Kiko's feet as she glides in from the sea, under a bright cloudy sky, with an island behind them.",
+  "film/row": "Koopa and Kiko in a red rowing boat, each pulling one oar.",
+  "film/surf": "Koopa in a sombrero lying on a surfboard with Kiko standing on his shell, a waterfall behind them.",
+  "film/sea": "Koopa in a sombrero on a surfboard with Kiko on his back, crossing a turquoise lagoon and going over a waterfall.",
+  "film/split": "The game's split screen on a bamboo raft by a waterfall, with Kiko's view on the left and Koopa's on the right. He blows a bubble round her, her tornado spins beside them, and the bubble throws her up into the air.",
+  "film/halves": "The game's split screen, with a player's half on each side. Koopa and Kiko are on a bamboo raft by a waterfall. He blows bubbles round her that burst and throw her into the air, and her tornado spins beside them.",
+  "film/key": "A minute of split-screen play. Crabs have hidden the key to a cage up high by a waterfall. Kiko's tornadoes turn the fans that move Koopa's raft across the water and lift it to the top. He gets past the crabs, takes the key, jumps down into the sea with it and swims it ashore, and the cage bursts open.",
+  "film/fling": "Koopa spinning on the sand and flinging Kiko up into the air, then catching her on his back.",
+  "film/move": "Kiko gliding down over the beach, seen from behind, and smashing a barrel as she lands by the ruins.",
+  "film/over": "Kiko gliding down over a beach volleyball court with Koopa hanging from her feet, seen from behind, a village and waterfalls ahead of them.",
+  "film/surf-wide": "Koopa in a sombrero on a surfboard with Kiko on his back, crossing a turquoise lagoon past a wooden pier.",
+  "film/dive": "Koopa swimming along a reef, past purple coral and a sunken red rowing boat.",
+  "film/climb": "Kiko running across the sand past a campfire, hopping up onto a grassy ledge and gliding off again.",
+  "film/fight": "Koopa and Kiko taking on a gang of red crabs on the beach: he spins into them, she pecks them into the air, and coins go everywhere.",
+  "film/aerial": "The camera flying over Sunwash Beach: golden sand, blue lagoons, a waterfall and a village of thatched parrot houses.",
+
+  "play/waterfall": "Koopa in a sombrero on a surfboard with Kiko on his back, going over the lip of a tall waterfall.",
+  "play/surfing": "Koopa and Kiko surfing across a bright blue lagoon below the cliffs.",
+  "play/fight": "Koopa in a wide red hat, spinning on the beach. A red crab flies past, knocked off its feet.",
+  "play/hootsworth": "Hootsworth the owl, in a pink top hat, waistcoat and bow tie, throwing his wings wide in his hat shop.",
+  "play/riding": "Kiko standing on Koopa's shell as he charges across the sand towards you.",
+  "play/at-sea": "Kiko riding Koopa across a turquoise bay, with palm trees and cliffs behind.",
+  "play/lagoon": "Sunwash Beach from the air: a village of parrot houses, winding blue water and a waterfall off the cliffs.",
+  "play/koopa-diving": "Koopa swimming towards you over coral and seaweed. A small red and wooden boat lies on the seabed and a bomb hangs above his head.",
+  "play/pier-hats": "Koopa in a crown and Kiko in an explorer's hat on a wooden pier.",
+  "play/shower-caps": "Koopa and Kiko on a jetty in matching spotted shower caps, waterfalls behind.",
+  "play/duo-glide": "Koopa hanging from Kiko's feet as they glide over a lagoon.",
+  "play/cannonball": "Koopa and Kiko in mid-air above the beach, jumping together.",
+  "play/hat-tower": "Kiko carrying Koopa through the sky towards a stone tower with a giant top hat on it.",
+
+  "game/boardwalk": "A long boardwalk over a lagoon, with a waterfall, palm trees and a hut.",
+  "game/pier": "A wooden pier at the turtle village with a red rowing boat beside it. Kiko floats in a rubber ring while Koopa swims under the clear water.",
+  "game/village": "The turtle village the crabs have taken over: thatched parrot houses round a fountain, with crabs about.",
+
+
+  "work/part-patrol-crab": "A flat red crab under a navy and gold pirate hat with a green feather, holding a curved white hook in each claw.",
+
+  "stickers/crab-grunt": "A round red crab with worried eyes under a heavy shell.",
+  "stickers/crab-cannon": "A red crab with a brass cannon strapped to its back and a coconut coming out of it.",
+  "stickers/crab-shield": "A red crab hiding behind a shield of broken planks with a face painted on it.",
+  "stickers/crab-ghost": "A long-legged red crab with a teal patterned bandana tied round its shell.",
+
+  "photos/brighton-founders-2026": "Ryan Hughes, Lewis Mennim and Garrett Windus on Brighton seafront in studio T-shirts.",
+  "photos/brighton-team-2026": "Seven of the team on Brighton seafront in the sun, wearing Develop:Brighton lanyards.",
+  "photos/gamayo-directors-2026": "Oliver Neal, Fee Laming who presented the award, Lewis Mennim holding the glass trophy, and Ryan Hughes, in front of the Game Republic Awards sponsor wall.",
+  "photos/gamayo-team-2026": "The team at GaMaYo, eight standing and four kneeling, in front of the sponsor wall with the award.",
+  "photos/protoplay-public-vote-2025": "Lewis, Ryan and Garrett on stage at ProtoPlay 2025 holding the Tranzfuser Public Vote Winner certificate, beside a ProtoPlay organiser.",
+  "photos/tranzfuser-founders-2025": "Garrett Windus, Lewis Mennim and Ryan Hughes in Tranzfuser T-shirts under a neon Tranzfuser sign, Ryan holding a toy turtle."
+}

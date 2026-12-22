@@ -1,334 +1,230 @@
 {
-  "_readme": "The work shown on the co-development page and on each person's profile. Every piece is credited to one person (by, their slug in team.json) and filed under one discipline. image is a file in source/work without its extension; video is an optional clip in assets/video that plays in its place when opened; set (optional) groups related pieces by one person in one discipline, such as every board for one character, into a single card whose first piece is the cover, stepped through in the viewer. The sets list names each one; autoplay makes its cover step through the set on its own, slowly, with a pause button. Client work never goes here: only Out of Water and the team's own portfolio pieces.",
-
-  "disciplines": [
-    {
-      "id": "concept",
-      "name": "Concept art",
-      "summary": "Characters, creatures, props and places, drawn to explain how something plays as well as how it looks.",
-      "body": "We design for the team that has to build it. A board shows the pose, the states it moves through in game and the pieces a 3D artist needs, so the model can be started from the sheet rather than from a conversation.",
-      "includes": [
-        "Exploration, thumbnails and fast iteration",
-        "Character, creature, costume and prop design",
-        "Turnarounds and construction sheets ready to model from",
-        "Motion tests for anything that moves or opens"
-      ],
-      "people": ["sarah-childs", "megan-nicol"]
-    },
-    {
-      "id": "stylised",
-      "name": "Stylised 3D",
-      "summary": "Environments, props and characters with clear shapes and a lot of personality.",
-      "body": "Chunky silhouettes, hand-painted materials and budgets that survive a real frame rate. We build modular kits so a level can be dressed from a palette, and hero pieces for the places a player stops and looks.",
-      "includes": [
-        "Blockout and greybox dressing through to final art",
-        "Modular environment kits and hero props",
-        "Stylised characters and creatures",
-        "Game-ready assets for Unity or Unreal"
-      ],
-      "people": ["connor-milburn", "josh-cairns", "evan-atherton-elphick", "garrett-windus"]
-    },
-    {
-      "id": "hardsurface",
-      "name": "Hard surface",
-      "summary": "Vehicles, weapons and mechanical props, modelled accurately from reference.",
-      "body": "Clean topology, careful panel work and materials that hold up when the camera gets close. Garrett came to games from realistic vehicle art, so cars in particular are home ground.",
-      "includes": [
-        "Vehicles from blockout to showroom render",
-        "Weapons, helmets and mechanical hero props",
-        "High to low bakes with predictable topology",
-        "PBR materials authored in the Substance tools"
-      ],
-      "people": ["connor-milburn", "garrett-windus"]
-    },
-    {
-      "id": "design",
-      "name": "Design and code",
-      "summary": "Level design, game and narrative design, and gameplay programming.",
-      "body": "We build levels from blockout to scripted polish in Unity and Unreal, write gameplay code in C#, and write the words characters say. A lot of what we know about feel comes from tuning two very different animals to share one screen.",
-      "includes": [
-        "Level design in Unity and Unreal",
-        "Gameplay programming in Unity (C#), including enemy AI and player systems",
-        "Local multiplayer and split screen",
-        "Narrative design, dialogue and barks",
-        "Profiling and performance passes"
-      ],
-      "people": ["oliver-neal", "charlie-ashall", "charlie-pelling", "lewis-mennim", "ryan-hughes"]
-    }
-  ],
-
-  "sets": [
-    {"id": "elder-turtle", "title": "The Elder Turtle"},
-    {"id": "blob-king", "title": "The Blob King"},
-    {"id": "coral-quarters", "title": "Coral Quarters"},
-    {"id": "crab-army", "title": "The crab army", "autoplay": true},
-    {"id": "parrots", "title": "Pirate parrots", "autoplay": true}
-  ],
+  "_readme": "The team's work, on Work with us and on each person's profile. by is the maker's slug in team.json, or team for Out of Water's levels. image is a file in source/work without its ending, or a name like game/pier. video is a clip in assets/film that plays when the piece is opened, and then videoAlt says what happens in it. project is what it was made for: leave it out for personal work. alt is what it shows, read out to people who can't see it. Under a piece the site prints its title and who made it, and never a description. Two extras exist for credits: part, when they made only part of what's in the picture, and after, when it is based on someone else's work. Everything here shows on its maker's own page. src/pages/co-development.html chooses which pieces go on Work with us, and that page is only for work by people a client could actually get, so nothing there is by anyone who has left. Client work never goes here.",
 
   "pieces": [
     {
       "image": "concept-elder-turtle",
-      "discipline": "concept",
-      "set": "elder-turtle",
       "by": "sarah-childs",
       "title": "The Elder Turtle",
       "project": "Out of Water",
-      "alt": "Concept board for the Elder Turtle: a translucent blue spirit turtle holding a glowing trident, beside two views of the stone statue it becomes, with design notes and an invented script.",
-      "note": "The guide the players meet on Chelonia, as a spirit and as the statue it lives in, with the ancient script used on its shrines."
+      "alt": "Concept board for the Elder Turtle: a translucent blue spirit turtle holding a glowing trident, beside two views of the stone statue it becomes, with design notes and an invented script."
     },
     {
       "image": "concept-statue-process",
-      "discipline": "concept",
-      "set": "elder-turtle",
       "by": "sarah-childs",
       "title": "Statue design process",
       "project": "Out of Water",
-      "alt": "A board of pose thumbnails for the Elder Turtle statue, narrowing through iterations to a final design shown mossy, cracked and restored.",
-      "note": "From rough pose thumbnails to the final statue, drawn in the three states the game moves it through."
+      "alt": "A board of pose thumbnails for the Elder Turtle statue, narrowing through iterations to a final design shown mossy, cracked and restored."
     },
     {
       "image": "concept-statue-sheet",
-      "discipline": "concept",
-      "set": "elder-turtle",
       "by": "sarah-childs",
       "title": "Statue construction sheet",
       "project": "Out of Water",
+      "alt": "A construction sheet for the statue plinth: turnaround, base and archway patterns, the spinning keyhole mechanism, and the plinth as ruined, cleaned and restored stone."
+    },
+    {
+      "image": "concept-crystal-key",
+      "by": "sarah-childs",
+      "title": "Crystal key test",
+      "project": "Out of Water",
       "video": "codev-statue-key.mp4",
-      "alt": "A construction sheet for the statue plinth: turnaround, base and archway patterns, the spinning keyhole mechanism, and the plinth as ruined, cleaned and restored stone.",
-      "note": "Everything the 3D team needed to build the plinth, including the keyhole mechanism, with a short animated test of the crystal key turning."
+      "alt": "A painted sketch of the Elder Turtle's statue on its plinth, under a carved arch in front of a waterfall, with Koopa and Kiko tiny on the grass beside it.",
+      "videoAlt": "The painted statue under its arch while the water behind it runs: a crystal turns at the statue's shoulder and gives off a burst of white light."
     },
     {
       "image": "concept-accessories",
-      "discipline": "concept",
-      "set": "elder-turtle",
       "by": "sarah-childs",
       "title": "Accessories and collectables",
       "project": "Out of Water",
-      "alt": "A design sheet of a glowing sargassum wreath, a crown-shaped head pattern, fluorescent shell markings and barnacle and pearl collectables, each beside its sea turtle photo reference.",
-      "note": "Each piece is drawn beside the real sea turtle reference it came from."
+      "alt": "A design sheet of a glowing sargassum wreath, a crown-shaped head pattern, fluorescent shell markings and barnacle and pearl collectables, each beside its sea turtle photo reference."
     },
     {
       "image": "concept-iconography",
-      "discipline": "concept",
-      "set": "elder-turtle",
       "by": "sarah-childs",
       "title": "Shell iconography and boss crystals",
       "project": "Out of Water",
-      "alt": "The Elder Turtle's shell pattern numbered one to five, five gold crystals for the beach, forest, poison, lava and cave levels, a painted opal texture and line drawings of the shell.",
-      "note": "One crystal per area, each tied to a segment of the Elder Turtle's shell."
+      "alt": "The Elder Turtle's shell pattern numbered one to five, five gold crystals for the beach, forest, poison, lava and cave levels, a painted opal texture and line drawings of the shell."
     },
     {
       "image": "concept-blob-king",
-      "discipline": "concept",
-      "set": "blob-king",
       "by": "sarah-childs",
       "title": "The Blob King",
       "project": "Out of Water",
-      "alt": "Concept board for the Blob King, a huge, grumpy pink blobfish draped in folds like a cape, shown in normal and faded skin, with his jewelled livery collar, a blue and gold conch shell and a pink and gold crown.",
-      "note": "King of the Blobfish, who brings a new faction and new ways to get around. The board covers his crown, his livery collar and the ancient conch the Elder Turtle gave him to keep."
+      "alt": "Concept board for the Blob King, a huge, grumpy pink blobfish draped in folds like a cape, shown in normal and faded skin, with his jewelled livery collar, a blue and gold conch shell and a pink and gold crown."
     },
     {
       "image": "concept-blob-king-turnaround",
-      "discipline": "concept",
-      "set": "blob-king",
       "by": "sarah-childs",
       "title": "Blob King turnaround",
       "project": "Out of Water",
-      "alt": "Front, side and back views of the Blob King in flat grey, above a blockout that picks out each layer of his folds in a different colour.",
-      "note": "Each fold is designed like a piece of clothing, so the model keeps simple topology and the animators still get layers to move."
+      "alt": "Front, side and back views of the Blob King in flat grey, above a blockout that picks out each layer of his folds in a different colour."
     },
     {
       "image": "concept-blob-king-expressions",
-      "discipline": "concept",
-      "set": "blob-king",
       "by": "sarah-childs",
       "title": "Blob King expressions",
       "project": "Out of Water",
-      "alt": "Twelve grey sketches of the Blob King sulking, scowling, sighing and slumping, his whole body warping with each expression.",
-      "note": "Gesture and expression sketches, after sarcastic and grumpy live-action characters, showing how far his body and face can bend to sell a line."
+      "alt": "Twelve grey sketches of the Blob King sulking, scowling, sighing and slumping, his whole body warping with each expression."
     },
     {
       "image": "concept-mini-blobfish",
-      "discipline": "concept",
-      "set": "blob-king",
       "by": "sarah-childs",
       "title": "Mini blobfish",
       "project": "Out of Water",
-      "alt": "A board of small pink blobfish used as bounce platforms: an airflip blob shown activated and at rest, a wall blob and a large, flat floor blob, each from several angles.",
-      "note": "Bounce platforms in three kinds: an airflip blob that leaps up when you hit it, a wall blob that clings to walls and ceilings, and a heavy floor blob that needs both players' weight."
-    },
-    {
-      "image": "3d-hootsworth",
-      "discipline": "stylised",
-      "by": "evan-atherton-elphick",
-      "title": "Hootsworth",
-      "project": "Out of Water",
-      "alt": "Front and back views of an owl with outstretched brown wings, in a pink top hat, a pink waistcoat with gold buttons and a pink bow tie.",
-      "note": "The owl who runs the hat stall and takes payment in sand dollars."
-    },
-    {
-      "image": "3d-mortimer",
-      "discipline": "stylised",
-      "by": "evan-atherton-elphick",
-      "title": "Mortimer",
-      "project": "Out of Water",
-      "alt": "Front and back views of a grey mole in a straw hat with a red band, round glasses, a red neckerchief and a cream explorer's waistcoat, with a sack slung on the back.",
-      "note": "A turnaround, so the explorer's kit reads from both sides."
-    },
-    {
-      "image": "3d-grunt-crab",
-      "discipline": "stylised",
-      "set": "crab-army",
-      "by": "evan-atherton-elphick",
-      "title": "Grunt Crab",
-      "project": "Out of Water",
-      "alt": "Front and back views of a round red crab with a pitted shell pulled low over wide, worried eyes, its claws raised.",
-      "note": "The bulk of the spider crab's army. The cannon and shield crabs are built on the same body."
-    },
-    {
-      "image": "3d-cannon-crab",
-      "discipline": "stylised",
-      "set": "crab-army",
-      "by": "evan-atherton-elphick",
-      "title": "Cannon Crab",
-      "project": "Out of Water",
-      "alt": "Front and back views of the round red grunt crab with a big yellow cannon strapped to its shell by a leather belt.",
-      "note": "A grunt with artillery. It fires coconuts."
-    },
-    {
-      "image": "3d-shield-crab",
-      "discipline": "stylised",
-      "set": "crab-army",
-      "by": "evan-atherton-elphick",
-      "title": "Shield Crab",
-      "project": "Out of Water",
-      "alt": "A red crab crouched behind a shield of broken wooden planks daubed with a yellow and teal face, seen from the front and from behind.",
-      "note": "Hides behind a face it painted itself."
-    },
-    {
-      "image": "3d-patrol-crab",
-      "discipline": "stylised",
-      "set": "crab-army",
-      "by": "evan-atherton-elphick",
-      "title": "Patrol Crab",
-      "project": "Out of Water",
-      "alt": "Front and back views of a flat red crab under a navy and gold pirate tricorn with a green feather, a curved white hook strapped to each claw.",
-      "note": "Dressed as a pirate in whatever it could scavenge, like the rest of the army."
-    },
-    {
-      "image": "3d-chase-crab",
-      "discipline": "stylised",
-      "set": "crab-army",
-      "by": "evan-atherton-elphick",
-      "title": "Chase Crab",
-      "project": "Out of Water",
-      "alt": "Two views of a long-legged red crab with a teal patterned bandana tied round its shell and one claw much bigger than the other.",
-      "note": "Long in the leg, for the crab that gives chase."
-    },
-    {
-      "image": "3d-parrot-yellow",
-      "discipline": "stylised",
-      "set": "parrots",
-      "by": "evan-atherton-elphick",
-      "title": "Parrot NPC, yellow",
-      "project": "Out of Water",
-      "alt": "Front and back views of a round yellow and white parrot in a navy pirate tricorn with gold trim and a leather bandolier, its wings spread.",
-      "note": "One of three colourways."
-    },
-    {
-      "image": "3d-parrot-blue",
-      "discipline": "stylised",
-      "set": "parrots",
-      "by": "evan-atherton-elphick",
-      "title": "Parrot NPC, blue",
-      "project": "Out of Water",
-      "alt": "Front and back views of the pirate parrot in blue and yellow, with purple tail feathers.",
-      "note": "One of three colourways."
-    },
-    {
-      "image": "3d-parrot-green",
-      "discipline": "stylised",
-      "set": "parrots",
-      "by": "evan-atherton-elphick",
-      "title": "Parrot NPC, green",
-      "project": "Out of Water",
-      "alt": "Front and back views of the pirate parrot in green and yellow.",
-      "note": "One of three colourways."
-    },
-    {
-      "image": "3d-coral-quarters",
-      "discipline": "stylised",
-      "set": "coral-quarters",
-      "by": "josh-cairns",
-      "title": "Coral Quarters",
-      "alt": "A stylised wooden beach shack on stilts with a purple shingle roof and a painted dolphin sign, with palm trees and rocks behind it.",
-      "note": "A beach shack built as a hero location, with hand-painted timber and shingles."
-    },
-    {
-      "image": "3d-coral-props",
-      "discipline": "stylised",
-      "set": "coral-quarters",
-      "by": "josh-cairns",
-      "title": "Coral Quarters props",
-      "alt": "The Coral Quarters prop set laid out on sand: a wooden frame, solar panel, life ring, rope, noticeboards, crates, a kayak and paddles and the dolphin sign.",
-      "note": "The modular set that dresses the shack, every piece reusable across the scene."
-    },
-    {
-      "image": "3d-hunter",
-      "discipline": "stylised",
-      "by": "evan-atherton-elphick",
-      "title": "Wasteland hunter",
-      "alt": "Front and back views of a stylised hunter in a dark waistcoat and leather straps, holding a bone claw, with a horned basilisk skull on her shoulder.",
-      "note": "Concept by Yvonne Veka. Sculpted in ZBrush, hard surface in Maya, textured in Substance Painter."
-    },
-    {
-      "image": "3d-grimgrin",
-      "discipline": "stylised",
-      "by": "evan-atherton-elphick",
-      "title": "Grimgrin the Ha-Bringer",
-      "alt": "A grinning cel-shaded jester automaton in a blue and gold hat, lit by a crystal ball inside a fortune teller's booth at night.",
-      "note": "A fortune teller in an inked, cel-shaded style. Modelled in Maya, textured in Substance Painter, rendered in Unreal Engine 5."
+      "alt": "A board of small pink blobfish used as bounce platforms: an airflip blob shown activated and at rest, a wall blob and a large, flat floor blob, each from several angles."
     },
     {
       "image": "3d-cyber-helmet",
-      "discipline": "hardsurface",
       "by": "connor-milburn",
       "title": "Tactical helmet",
       "alt": "Six views of a dark sci-fi helmet on a mannequin bust, with a tinted visor under angular plates, a ribbed respirator and a headlamp at the temple.",
-      "note": "After the Cyberpunk 2077: Trauma Team comics. A turnaround, so the plating reads from every side."
+      "after": "after the Cyberpunk 2077: Trauma Team comics"
+    },
+    {
+      "image": "3d-coral-quarters",
+      "by": "josh-cairns",
+      "title": "Coral Quarters",
+      "alt": "A stylised wooden beach shack on stilts with a purple shingle roof and a painted dolphin sign, with palm trees and rocks behind it."
+    },
+    {
+      "image": "3d-coral-props",
+      "by": "josh-cairns",
+      "title": "Coral Quarters props",
+      "alt": "The Coral Quarters prop set laid out on sand: a wooden frame, solar panel, life ring, rope, noticeboards, crates, a kayak and paddles and the dolphin sign."
+    },
+    {
+      "image": "3d-hootsworth",
+      "by": "evan-atherton-elphick",
+      "title": "Hootsworth",
+      "project": "Out of Water",
+      "alt": "Front and back views of an owl with outstretched brown wings, in a pink top hat, a pink waistcoat with gold buttons and a pink bow tie."
+    },
+    {
+      "image": "3d-mortimer",
+      "by": "evan-atherton-elphick",
+      "title": "Mortimer",
+      "project": "Out of Water",
+      "alt": "Front and back views of a grey mole in a straw hat with a red band, round glasses, a red neckerchief and a cream explorer's waistcoat, with a sack slung on the back."
+    },
+    {
+      "image": "3d-grunt-crab",
+      "by": "evan-atherton-elphick",
+      "title": "Grunt Crab",
+      "project": "Out of Water",
+      "alt": "Front and back views of a round red crab with a pitted shell pulled low over wide, worried eyes, its claws raised."
+    },
+    {
+      "image": "3d-cannon-crab",
+      "by": "evan-atherton-elphick",
+      "title": "Cannon Crab",
+      "project": "Out of Water",
+      "alt": "Front and back views of the round red grunt crab with a big yellow cannon strapped to its shell by a leather belt."
+    },
+    {
+      "image": "3d-shield-crab",
+      "by": "evan-atherton-elphick",
+      "title": "Shield Crab",
+      "project": "Out of Water",
+      "alt": "A red crab crouched behind a shield of broken wooden planks daubed with a yellow and teal face, seen from the front and from behind."
+    },
+    {
+      "image": "3d-patrol-crab",
+      "by": "evan-atherton-elphick",
+      "title": "Patrol Crab",
+      "project": "Out of Water",
+      "alt": "Front and back views of a flat red crab under a navy and gold pirate tricorn with a green feather, a curved white hook strapped to each claw."
+    },
+    {
+      "image": "3d-chase-crab",
+      "by": "evan-atherton-elphick",
+      "title": "Chase Crab",
+      "project": "Out of Water",
+      "alt": "Two views of a long-legged red crab with a teal patterned bandana tied round its shell and one claw much bigger than the other."
+    },
+    {
+      "image": "3d-parrot-yellow",
+      "by": "evan-atherton-elphick",
+      "title": "Parrot NPC, yellow",
+      "project": "Out of Water",
+      "alt": "Front and back views of a round yellow and white parrot in a navy pirate tricorn with gold trim and a leather bandolier, its wings spread."
+    },
+    {
+      "image": "3d-parrot-blue",
+      "by": "evan-atherton-elphick",
+      "title": "Parrot NPC, blue",
+      "project": "Out of Water",
+      "alt": "Front and back views of the pirate parrot in blue and yellow, with purple tail feathers."
+    },
+    {
+      "image": "3d-parrot-green",
+      "by": "evan-atherton-elphick",
+      "title": "Parrot NPC, green",
+      "project": "Out of Water",
+      "alt": "Front and back views of the pirate parrot in green and yellow."
+    },
+    {
+      "image": "3d-hunter",
+      "by": "evan-atherton-elphick",
+      "title": "Wasteland hunter",
+      "alt": "Front and back views of a stylised hunter in a dark waistcoat and leather straps, holding a bone claw, with a horned basilisk skull on her shoulder.",
+      "after": "concept by Yvonne Veka"
+    },
+    {
+      "image": "3d-grimgrin",
+      "by": "evan-atherton-elphick",
+      "title": "Grimgrin the Ha-Bringer",
+      "alt": "A grinning cel-shaded jester automaton in a blue and gold hat, lit by a crystal ball inside a fortune teller's booth at night."
     },
     {
       "image": "3d-datsun-240z",
-      "discipline": "hardsurface",
       "by": "garrett-windus",
       "title": "1973 Datsun 240Z",
-      "alt": "A metallic blue 1973 Datsun 240Z parked across double yellow lines on a wooded road.",
-      "note": "A final-year vehicle project, modelled from reference from blockout to render."
+      "alt": "A metallic blue 1973 Datsun 240Z parked across double yellow lines on a wooded road."
     },
     {
       "image": "3d-delorean",
-      "discipline": "hardsurface",
       "by": "garrett-windus",
       "title": "DeLorean DMC-12",
-      "alt": "A brushed steel DeLorean DMC-12 on a sunlit woodland road with wildflowers in front of it.",
-      "note": "Retextured from scratch, with base materials authored in Substance Designer."
+      "alt": "A brushed steel DeLorean DMC-12 on a sunlit woodland road with wildflowers in front of it."
+    },
+    {
+      "image": "game/pier",
+      "by": "team",
+      "title": "The pier",
+      "project": "Out of Water",
+      "alt": "A wooden pier at the turtle village with a red rowing boat beside it. Kiko floats in a rubber ring while Koopa swims under the clear water.",
+      "part": "Level design and code"
+    },
+    {
+      "image": "game/boardwalk",
+      "by": "team",
+      "title": "The boardwalk",
+      "project": "Out of Water",
+      "alt": "A long boardwalk over a lagoon, with a waterfall, palm trees and a hut.",
+      "part": "Level design and code"
+    },
+    {
+      "image": "game/village",
+      "by": "team",
+      "title": "The village",
+      "project": "Out of Water",
+      "alt": "The occupied turtle village in Out of Water: thatched parrot houses round a fountain, with a waterfall and palm trees behind and crabs about.",
+      "part": "Level design and code"
     },
     {
       "image": "dev-cyberstation",
-      "discipline": "design",
       "by": "oliver-neal",
       "title": "CyberStation",
       "video": "codev-cyberstation.mp4",
-      "alt": "An isometric neon space station with trains of glowing carriages and a management interface along the top.",
-      "note": "A station management game, with its simulation running end to end."
+      "videoAlt": "Play from CyberStation: long neon trains pull into a dark station full of kiosks and passengers, then the ratings screen, and lights being placed from a menu of furniture.",
+      "alt": "An isometric neon space station with trains of glowing carriages and a management interface along the top."
     },
     {
       "image": "dev-gridlock",
-      "discipline": "design",
       "by": "oliver-neal",
       "title": "Gridlock",
-      "alt": "A minimal strategy game on a dark grid where coloured houses send lines of units at each other.",
-      "note": "A minimalist real-time strategy game: unit flow, pathfinding and an opposing AI."
+      "alt": "A minimal strategy game on a dark grid where coloured houses send lines of units at each other."
     }
   ]
 }

@@ -1,38 +1,31 @@
----
 title: Accessibility
-description: How the Shiverbug Studios website is built to be usable by everyone, what isn't right yet, and how to tell us.
-path: /accessibility
-file: accessibility.html
-nav: none
----
-<main id="main">
-<section class="band">
-  <div class="wrap wrap--narrow prose">
-    <h1>Accessibility</h1>
-    <p class="lede">We want this site to work for everyone who visits it, and we aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p>
+description: How this site is built to work for everyone, what isn't right yet, and how to tell us when something gets in your way.
+card: studio
 
-    <h2>What we've done</h2>
-    <ul>
-      <li>Text and controls meet AA contrast, and the main text colours meet AAA.</li>
-      <li>Everything works with a keyboard, focus is always visible, and there's a link at the top of each page to skip straight to the content.</li>
-      <li>Buttons, links and form fields are at least 44 by 44 pixels.</li>
-      <li>The game footage is silent, has a pause button, and doesn't play at all if your device is set to reduce motion. Nothing else on the site moves on its own.</li>
-      <li>Photos and artwork have text descriptions. The cut-out characters used as decoration are hidden from screen readers, because they don't say anything the text doesn't.</li>
-      <li>Pages are built with proper headings and landmarks, and still work with styles or scripts switched off.</li>
-      <li>Text can be resized to 200 percent, and the layout reflows down to a 320 pixel wide screen without scrolling sideways.</li>
-    </ul>
-
-    <h2>What isn't right yet</h2>
-    <ul>
-      <li>The prototype trailer on the press page has no captions or audio description. It shows the game as it was in 2025 and will be replaced.</li>
-      <li>The two short clips in the co-development gallery are silent and have no audio description. The written description beside each covers what they show.</li>
-      <li>The team's profiles link to portfolio sites we don't run, and we can't vouch for how accessible those are.</li>
-    </ul>
-
-    <h2>Tell us</h2>
-    <p>If something on the site doesn't work for you, or you need anything here in a different format, email {{ email() }} and tell us what you were trying to do. We'll fix what we can and reply either way.</p>
-
-    <p class="muted">Last reviewed September 2026. This statement is our own assessment, not an external audit.</p>
+<article class="paper wide">
+  <h1>Accessibility</h1>
+  <p class="lead">We want this site to work for everyone who opens it. We aim to meet the Web Content Accessibility Guidelines, WCAG 2.2, at level AA.</p>
+  <div class="paper-text">
+  <h2>What we've done</h2>
+  <ul>
+    <li>One button at the top of every page stops everything that moves, and your browser remembers it. If your device asks for less movement, nothing starts moving at all.</li>
+    <li>Nothing makes a sound.</li>
+    <li>Everything works from a keyboard, including the heroes on the first page and the line between two views. You can always see where you are, and the first link on each page skips to its content.</li>
+    <li>Text is at least 4.5 times lighter or darker than what's behind it, and most of it is well past 7.</li>
+    <li>Pictures are described in words, apart from the few that only repeat what the text beside them says.</li>
+    <li>Pages have proper headings and still make sense with styles or scripts off.</li>
+    <li>You can make text twice as big, and pages fit a screen 320 pixels wide without scrolling sideways.</li>
+  </ul>
+  <h2>What isn't right yet</h2>
+  <ul>
+    <li>The film on this site has no spoken description. Each clip has a written one instead.</li>
+    <li>Some of the art on Work with us has small writing drawn into it. We've described each piece, but not every note.</li>
+    <li>People's profiles link to portfolios we don't run, and we can't vouch for those.</li>
+  </ul>
+  <h2>In the game</h2>
+  <p>Out of Water has its own accessibility settings, separate for each player. <a href="/out-of-water#half">They're on the game's page</a>.</p>
+  <h2>Tell us</h2>
+  <p>If something here gets in your way, or you need any of it in another form, email {{ mail(subject="Accessibility") }} and say what you were trying to do. We'll fix what we can, and we'll reply either way.</p>
+  <p class="small">Last checked in December 2026. This is our own assessment, not an outside audit.</p>
   </div>
-</section>
-</main>
+</article>

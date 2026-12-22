@@ -1,0 +1,104 @@
+/* Two colours, one ink, two typefaces, one line that leans 78 degrees. */
+@font-face{font-family:Anybody;src:url(/assets/fonts/anybody.woff2) format("woff2");font-weight:900;font-stretch:80% 115%;font-display:swap}
+@font-face{font-family:Atkinson;src:url(/assets/fonts/atkinson.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* The fallbacks take up the room the real ones will, so nothing moves when they arrive. */
+@font-face{font-family:"Anybody wait";src:local("Arial Black");size-adjust:113%;ascent-override:86%;descent-override:22%;line-gap-override:0%}
+@font-face{font-family:"Anybody wait too";src:local("Arial Bold"),local("Helvetica Neue Bold"),local("Roboto Bold"),local("Roboto");size-adjust:137%;ascent-override:72%;descent-override:18%;line-gap-override:0%}
+@font-face{font-family:"Atkinson wait";src:local("Arial"),local("Roboto");size-adjust:97.5%;ascent-override:95%;descent-override:26%;line-gap-override:0%}
+
+:root{
+  --sea:#05cdf2;--sun:#ffd02f;--ink:#072230;--white:#fff;
+  --big:Anybody,"Anybody wait","Anybody wait too",sans-serif;
+  --read:Atkinson,"Atkinson wait",system-ui,sans-serif;
+  --edge:max(clamp(min(1.25rem,5.2vw),4.4vw,5rem),(100vw - 125rem)/2);
+  --gap:clamp(1rem,2.2vw,2.25rem);
+  --room:clamp(4rem,9.5vw,9.375rem);
+  --slope:.2126;               /* how far the line drifts sideways for each pixel down */
+  --ease:cubic-bezier(.3,.05,.1,1);
+  --ring:var(--ink);--halo:var(--white);
+}
+*,::before,::after{box-sizing:border-box}
+/* Past 1600 the type grows, and every size here with it, so a big monitor gets the same page and not a small one with wide margins. */
+html{font-size:clamp(100%,.5rem + .5vw,150%);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:5.5rem;background:var(--sun)}
+body{margin:0;background:var(--white);color:var(--ink);font:400 1.0625rem/1.6 var(--read);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:break-word}
+img,svg,video,canvas{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul[class],ol[class]{list-style:none}
+[hidden]{display:none!important}
+/* A browser too old for pop-ups would leave them open over the page. */
+dialog:not([open]){display:none}
+/* 1.07: the letters reach .785 up and .236 down, so at any less a y can touch the l below it. */
+h1,h2,h3{font:900 1em/1.07 var(--big);font-stretch:106%;letter-spacing:-.022em;text-wrap:balance;overflow-wrap:break-word}
+/* The vw in front only matters when someone's browser text is set very large: a long word still has to fit the screen. */
+h1{font-size:min(14vw,clamp(2.75rem,.9rem + 7.6vw,8rem))}
+h2{font-size:min(12vw,clamp(2.1rem,1.05rem + 4.3vw,5rem))}
+h3{font-size:min(9vw,clamp(1.3rem,1.08rem + .9vw,1.9rem));line-height:1.12;letter-spacing:-.012em;font-stretch:102%}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
+a:hover{text-decoration-thickness:4px}
+a[href^="mailto"]{overflow-wrap:anywhere}
+.whole{display:inline-block;text-decoration:inherit}
+b,strong{font-weight:700}
+button,input,textarea,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+::selection{background:var(--ink);color:var(--sun)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;box-shadow:0 0 0 3px var(--halo)}
+main:focus-visible{outline:none;box-shadow:none}
+
+/* --fill is what slides into a dark button on that ground: never the ground itself. */
+.sea{background:var(--sea);--fill:var(--sun)}
+.sun{background:var(--sun);--fill:var(--white)}
+.white{background:var(--white);--fill:var(--sun)}
+.ink{background:var(--ink);color:var(--white);--fill:var(--sun);--ring:var(--white);--halo:var(--ink)}
+.ink ::selection{background:var(--sun);color:var(--ink)}
+
+.wide{padding-inline:var(--edge)}
+.part{padding-block:var(--room)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.lead{font-size:clamp(1.175rem,1.05rem + .55vw,1.55rem);line-height:1.42;max-width:34em}
+.text{max-width:36em}
+.text>*+*{margin-top:1.05em}
+.small{font-size:.9375rem;line-height:1.5}
+.say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--edge);top:0;z-index:20;padding:.75rem 1.125rem;background:var(--ink);color:var(--white);transform:translateY(-110%)}
+.skip:focus{transform:none}
+
+/* A button is a flat bar. Its other colour comes in along the line. */
+.go{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:3.375rem;padding:8px 1.625rem;border:0;background:var(--ink);color:var(--white);font:700 1.0625rem/1.2 var(--read);text-align:center;text-decoration:none;overflow:hidden;isolation:isolate;transition:color .16s}
+.go::before{content:"";position:absolute;z-index:-1;inset:-1px -1.5rem;background:var(--fill,var(--white));transform:translateX(-112%) skewX(12deg);transition:transform .34s var(--ease)}
+.go:hover::before,.go:active::before{transform:skewX(12deg)}
+.go:hover,.go:active{color:var(--ink)}
+.go.open{background:none;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.go.open::before{background:var(--ink)}
+.go.open:hover,.go.open:active{color:var(--white)}
+.ink .go{background:var(--white);color:var(--ink)}
+.ink .go.open{background:none;color:var(--white);box-shadow:inset 0 0 0 3px var(--white)}
+.ink .go.open::before{background:var(--white)}
+.ink .go.open:hover{color:var(--ink)}
+.go:focus-visible{outline-offset:3px;box-shadow:0 0 0 3px var(--halo)}
+.go[aria-disabled]{opacity:.55}
+.does{display:flex;flex-wrap:wrap;gap:.875rem}
+
+/* Pictures and film hold their own shape before they load. */
+.pic{display:block;background:var(--hold,#0b86a8);overflow:hidden}
+.pic img,.film video,.film img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%)}
+.film{position:relative;background:var(--hold,#0b86a8);overflow:hidden}
+.film video{position:absolute;inset:0;opacity:0}
+.film.on video{opacity:1}
+.tag{display:inline-block;padding:5px .75rem 6px;background:var(--white);font-weight:700;font-size:.9375rem;line-height:1.35;color:var(--ink)}
+
+@media (min-width:56.25em){body{font-size:1.125rem}}
+/* Windows high contrast takes the colours away, so a button needs its outline back. */
+@media (forced-colors:active){.go,.top-menu,.menu-shut,.meet-do,.tag,.bars li,.sizes>div{border:2px solid}.go::before{display:none}}
+/* Movement off, by the device or by the button at the top, is off for everything. */
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.still,.still *,.still ::before,.still ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* Between pages the next one comes in along the line. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(root){animation-duration:.46s}
+  ::view-transition-old(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:come-in .46s var(--ease) both;mix-blend-mode:normal}
+}
+@keyframes come-in{from{clip-path:polygon(100% 0,100% 0,calc(100% + 100vh*var(--slope)) 100%,calc(100% + 100vh*var(--slope)) 100%)}to{clip-path:polygon(calc(0px - 100vh*var(--slope)) 0,100% 0,calc(100% + 100vh*var(--slope)) 100%,0 100%)}}

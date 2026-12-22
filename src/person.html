@@ -1,0 +1,19 @@
+title: Someone at Shiverbug Studios
+description: Someone at Shiverbug Studios.
+
+<article>
+<section class="opener who {{ SIDES[person["side"]][0] }}">
+  <div class="opener-words wide">
+    <h1>{{ e(person["name"]) }}</h1>
+    <p class="lead">{{ e(person["job"]) }}{{ f' <span class="who-they">({e(person["pronouns"])})</span>' if person.get("pronouns") else "" }}{{ f'<span class="who-side-on">{SIDES[person["side"]][1]}</span>' if person["side"] else "" }}</p>
+    {{ f'<blockquote class="who-line">{e(person["tagline"])}</blockquote>' if person.get("tagline") else "" }}
+  </div>
+  {{ person_look(person) }}
+</section>
+<section class="part wide grid" aria-label="About {{ e(person["name"]) }}">
+  <div class="who-text">{{ person_about(person) }}{{ f'<p>{e(person_where(person))}</p>' if person_where(person) else "" }}</div>
+  {{ f'<div class="who-side"><h2>Elsewhere</h2><ul>{person_links(person)}</ul></div>' if person.get("socials") else "" }}
+</section>
+{{ person_work(person) }}
+</article>
+{{ person_next(person) }}

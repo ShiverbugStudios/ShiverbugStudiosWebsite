@@ -1,0 +1,48 @@
+.top{position:absolute;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;height:5.5rem;padding-inline:var(--edge)}
+.top.held{position:fixed;height:4.25rem;background:var(--white);border-bottom:2px solid var(--ink);transform:translateY(-101%);transition:transform .26s var(--ease)}
+.top.held.back{transform:none}
+.top-logo{display:block;flex:none}
+.top-logo img{width:auto;height:3.25rem}
+.top.held .top-logo img{height:2.75rem}
+/* Beside the logo, not at the far end: on the first page Kiko's head comes up to the right of it. */
+.top nav{margin-right:auto;margin-left:clamp(.5rem,1.6vw,2rem)}
+.top-does{display:flex;align-items:center;gap:.5rem;flex:none}
+.hush{width:3rem;height:3rem;padding:0;border:0;background:none;color:var(--ink);display:grid;place-items:center}
+.hush:hover{background:var(--ink);color:var(--white)}
+.hush .play,.still .hush .wait{display:none}
+.still .hush .play{display:block}
+html:not(.js) .hush{display:none}
+.top nav ul{display:flex;gap:clamp(1.125rem,2.2vw,2.25rem);margin:0;padding:0;list-style:none}
+.top nav a{display:block;padding:.625rem 0;font-weight:700;text-decoration:none;white-space:nowrap}
+.top nav a span{background:linear-gradient(currentcolor,currentcolor) 0 100%/0 3px no-repeat;padding-bottom:3px;transition:background-size .24s var(--ease)}
+.top nav a:hover span,.top nav a[aria-current] span{background-size:100% 3px}
+.top-menu{display:none;min-height:3rem;padding:8px 1.125rem;align-items:center;background:var(--ink);color:var(--white);font-weight:700;text-decoration:none}
+@media (max-width:56.1875em),(max-width:60em) and (max-height:29.99em){
+  .top{height:4.5rem;gap:min(1.5rem,3vw)}
+  .top-logo img,.top.held .top-logo img{height:min(2.875rem,14vw)}
+  .hush{width:min(3rem,14vw)}
+  .top nav{display:none}
+  .top-does{margin-left:auto}
+  .top-menu{display:inline-flex;padding-inline:min(1.125rem,5vw)}
+}
+/* The same when it's the words that have grown and not the window that has shrunk. */
+.top{container:top/inline-size}
+@container top (max-width:49em){
+  .top nav{display:none}
+  .top-does{margin-left:auto}
+  .top-menu{display:inline-flex}
+}
+
+/* On a phone the menu is the game's split screen, shut together. */
+.menu{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:hidden}
+.menu::backdrop{background:none}
+.menu ul{position:absolute;inset-inline:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,1.2vh,.875rem);margin:0;padding:0 var(--edge);list-style:none}
+.menu-sky{top:0;height:58%;background:var(--sun);clip-path:polygon(0 0,100% 0,100% calc(100% - 12vw),0 100%);padding-top:4rem!important;padding-bottom:9vw!important}
+.menu-sea{bottom:0;height:calc(42% + 12vw);background:var(--sea);clip-path:polygon(0 12vw,100% 0,100% 100%,0 100%);padding-top:12vw!important;padding-bottom:1rem!important}
+.menu li a{display:inline-block;padding:7px 0;font:900 min(10.4vw,6.6vh)/1 var(--big);font-stretch:96%;letter-spacing:-.02em;text-decoration:none}
+.menu li a[aria-current]{text-decoration:underline;text-decoration-thickness:4px}
+.menu-shut{position:absolute;right:var(--edge);top:.75rem;min-height:3rem;padding:8px 1.125rem;border:0;background:var(--ink);color:var(--white);font-weight:700}
+.menu[open] .menu-sky{animation:sky-in .34s var(--ease)}
+.menu[open] .menu-sea{animation:sea-in .34s var(--ease)}
+@keyframes sky-in{from{transform:translateY(-100%)}}
+@keyframes sea-in{from{transform:translateY(100%)}}

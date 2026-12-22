@@ -1,37 +1,27 @@
----
 title: Privacy
-description: What Shiverbug Studios collects through this website, why, who else handles it, and how to have it removed.
-path: /privacy
-file: privacy.html
-nav: none
----
-<main id="main">
-<section class="band">
-  <div class="wrap wrap--narrow prose">
-    <h1>Privacy</h1>
-    <p class="lede">Short version: we don't use cookies, we don't sell or share anything, and we only hold what you choose to send us.</p>
+description: What shiverbugstudios.com keeps about you: no cookies, no adverts, a count of visits without your address, and what you choose to send us.
+card: studio
 
-    <h2>Who we are</h2>
-    <p>This site is run by {{ SITE['legalName'] }}, registered in {{ SITE['registeredIn'] }}, company number {{ SITE['companyNumber'] }}, at {{ SITE['registeredOffice'] }}. For anything on this page, write to {{ email() }}.</p>
-
-    <h2>Visiting the site</h2>
-    <p>We count visits with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. It sets no cookies and doesn't track you from site to site. It records which page was viewed, the site that sent you, your browser, screen size and country. It works the country out from your IP address and doesn't store the address itself.</p>
-    <p>The site is hosted by GitHub Pages, which, like any web host, keeps server logs, including IP addresses, for security. That's covered by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
-    <p>Fonts, images and video are served from this site, so no page contacts Google or any other third party to load them.</p>
-
-    <h2>The contact form</h2>
-    <p>The form is handled by <a href="https://formspree.io/legal/privacy-policy">Formspree</a>, which passes your message to our inbox. We use what you send only to reply to you, and to carry on the conversation if you want to work with us. We keep a message for as long as the conversation it started is going on, and no longer. If you email us directly, the same applies.</p>
-
-    <h2>The newsletter</h2>
-    <p>If you sign up for Out of Water news, your email address is kept by <a href="https://buttondown.com/legal/privacy">Buttondown</a>, who send the emails for us. We only use it to send game news. Every email has an unsubscribe link, and unsubscribing removes you from the list.</p>
-
-    <h2>Links elsewhere</h2>
-    <p>Links to Discord, social networks, Teesside University and our team's own portfolios take you to sites with their own privacy policies. Nothing from them is embedded here.</p>
-
-    <h2>Your rights</h2>
-    <p>Under UK data protection law you can ask to see what we hold about you, have it corrected, or have it deleted. Email {{ email() }} and we'll do it. If you're unhappy with how we've handled your data you can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>
-
-    <p class="muted">Last updated September 2026.</p>
+<article class="paper wide">
+  <h1>Privacy</h1>
+  <p class="lead">There are no cookies here and no adverts. We count visits without keeping your IP address, and we hold what you choose to send us.</p>
+  <div class="paper-text">
+  <h2>Who we are</h2>
+  <p>Shiverbug Studios Ltd runs this site. We're registered in England and Wales, company number {{ SITE["companyNumber"] }}, at {{ ADDRESS }}. For anything on this page, write to {{ mail(subject="Privacy") }}.</p>
+  <h2>When you visit</h2>
+  <p>We count visits with {{ out("https://www.goatcounter.com/help/privacy", "GoatCounter") }}. It sets no cookies and doesn't follow you from site to site. It records which page was opened, the site that sent you, your browser, the size of your screen and your country. It works out the country from your IP address and doesn't keep the address.</p>
+  <p>If you press the button that pauses movement, your browser remembers that for next time. It stays on your device and we never see it.</p>
+  <p>GitHub Pages hosts the site and keeps server logs for security, including IP addresses. {{ out("https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement", "GitHub's privacy statement") }} covers that. Fonts, pictures and film all come from this site, so no page contacts anyone else to load them.</p>
+  <h2>When you write to us</h2>
+  <p>{{ out("https://formspree.io/legal/privacy-policy", "Formspree") }} handles the forms and passes your message to our inbox. We use what you send to reply to you, and to carry on the conversation if you want to work with us. The law calls that a legitimate interest: you wrote to us, and we can't answer without your details.</p>
+  <p>We keep a message for as long as we need it to deal with what you wrote about. Formspree is an American company, handles messages in the United States and keeps its copy until we delete it. If you'd rather it didn't have one, email us instead. If you'd like a message deleted, there or in our inbox, tell us and we'll do it.</p>
+  <h2>When you ask for news</h2>
+  <p>{{ out("https://buttondown.com/legal/privacy", "Buttondown") }} keeps your email address and sends the emails for us. We only use it for news about Out of Water and the studio, and only because you asked us to, which the law calls consent. You can take that back whenever you like: every email has a link to leave, and leaving takes you off the list.</p>
+  <p>Buttondown is in the United States. Its {{ out("https://buttondown.com/legal/data-processing-agreement", "terms") }} include the ones the UK requires for sending personal data there.</p>
+  <h2>Links to other places</h2>
+  <p>Discord, social networks, Teesside University and our own portfolios each have their own privacy policy. Nothing from them is loaded here.</p>
+  <h2>Your rights</h2>
+  <p>Under UK data protection law you can ask to see what we hold about you, have it corrected or have it deleted. Email {{ mail(subject="Privacy") }} and we'll do it. If you're unhappy with how we handled it, you can complain to the {{ out("https://ico.org.uk/make-a-complaint/", "Information Commissioner's Office") }}.</p>
+  <p class="small">Last changed in December 2026.</p>
   </div>
-</section>
-</main>
+</article>

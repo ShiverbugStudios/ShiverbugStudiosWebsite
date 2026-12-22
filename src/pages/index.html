@@ -1,0 +1,79 @@
+title: Shiverbug Studios, makers of Out of Water
+whole-title: yes
+description: An independent game studio in Middlesbrough, England. We make games that bring you together, starting with Out of Water, a co-op adventure for a turtle and a seagull.
+card: studio
+class: home
+
+<section class="meet" aria-labelledby="hello" data-rigs="{{ asset('heroes/heroes.bin') }}" data-sheet="{{ asset('heroes/heroes.webp') }}">
+  <div class="meet-sea"></div>
+  {{ hero_stills() }}
+  <canvas aria-hidden="true"></canvas>
+  <div class="meet-play"><button class="meet-do" type="button">Bring them together</button><p class="meet-keys" hidden>Arrow keys fly Kiko. W, A, S and D swim Koopa. Esc to stop.</p></div>
+  <div class="meet-words wide">
+    <h1 id="hello">We make games that bring you together</h1>
+    <div class="meet-more">
+      <p class="lead">We're an independent game studio in Middlesbrough, England, making Out of Water, a co-op adventure for two.</p>
+      <p class="does">{{ go("/out-of-water", "See Out of Water") }} {{ go("/co-development", "Work with us", "open") }}</p>
+    </div>
+  </div>
+  <p class="say" aria-live="polite" data-heard></p>
+</section>
+
+<section aria-labelledby="both">
+  {{ twin("two", "Koopa's view", "Kiko's view", "How much of each view you see") }}
+  <div class="part wide grid">
+    <h2 class="both-title" id="both">He can't fly. She can't dive.</h2>
+    <div class="both-text">
+      <p class="lead">Koopa the turtle is heavy, steady and at home in the sea. Kiko the seagull is light, cheeky and at home in the air. Pirate crabs have carried off a mother turtle's three babies, and getting them back takes both of you.</p>
+      <p>Out of Water is a 3D platformer for one or two players, on one screen or online. It's in development for PC.</p>
+      <p class="does">{{ go("/out-of-water", "See Out of Water") }} {{ watch("open") }}</p>
+      <p>Do you publish or fund games? <a href="/contact?about=publishing#write">Ask for the pitch deck</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="doing">
+  <h2 class="say" id="doing">What you do together</h2>
+  <ul class="lean four">
+    <li>{{ film("ride", "(max-width:44.9375em) 50vw, 30vw") }}<p class="lean-name"><span class="tag">Ride</span></p></li>
+    <li>{{ film("glide", "(max-width:44.9375em) 50vw, 30vw") }}<p class="lean-name"><span class="tag">Glide</span></p></li>
+    <li>{{ film("row", "(max-width:44.9375em) 50vw, 30vw") }}<p class="lean-name"><span class="tag">Row</span></p></li>
+    <li>{{ film("surf", "(max-width:44.9375em) 50vw, 30vw") }}<p class="lean-name"><span class="tag">Surf</span></p></li>
+  </ul>
+</section>
+
+<section class="sun part-top" aria-labelledby="hands">
+  <div class="wide grid">
+    <h2 class="both-title" id="hands">We work on other people's games too</h2>
+    <div class="both-text">
+      <p class="lead">Concept art, 3D art, levels and gameplay code for studios that need more hands.</p>
+      <p class="does">{{ go("/co-development", "See the work") }} {{ go("/co-development#brief", "Tell us what you need", "open") }}</p>
+    </div>
+  </div>
+  <ul class="lean three">
+    <li><a href="/co-development#concept">{{ pic("work/concept-blob-king", "(max-width:44.9375em) 100vw, 61vw", at="26% 40%") }}<span class="lean-name"><b class="tag">Concept art</b><span class="tag">The Blob King by Sarah Childs</span></span></a></li>
+    <li><a href="/co-development#3d">{{ pic("work/part-patrol-crab", "(max-width:44.9375em) 100vw, 61vw", at="50% 50%") }}<span class="lean-name"><b class="tag">3D art</b><span class="tag">Patrol Crab by Evan Atherton-Elphick</span></span></a></li>
+    <li><a href="/co-development#design">{{ pic("game/boardwalk", "(max-width:44.9375em) 100vw, 61vw", at="60% 50%") }}<span class="lean-name"><b class="tag">Levels and code</b><span class="tag">From Out of Water</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part-top" aria-labelledby="us">
+  <div class="wide us-head">
+    <h2 id="us">The team</h2>
+    <p class="does">{{ go("/studio", "Meet the studio") }}</p>
+  </div>
+  {{ panels("team", faces=True) }}
+</section>
+
+<section class="ink won" aria-labelledby="won">
+  <div class="won-words wide">
+    <h2 id="won">We won the Inclusivity Award</h2>
+    <p class="lead">At the {{ out(SITE['gameRepublicAwards'], "Game Republic Awards 2026") }}, the judge praised <q cite="{{ SITE['citation']['url'] }}">{{ SITE['citation']['text'] }}</q>.</p>
+  </div>
+  <div class="won-look">{{ pic("photos/gamayo-team-2026", "(max-width:56.1875em) 100vw, 56vw", at="42% 40%") }}</div>
+</section>
+
+<section class="part wide" aria-labelledby="new">
+  <div class="us-head"><h2 id="new">News</h2><p class="does">{{ go("/news", "All the news", "open") }}</p></div>
+  {{ news_latest(but=["7532099201246363649"]) }}
+</section>

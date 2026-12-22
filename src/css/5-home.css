@@ -1,0 +1,54 @@
+.part-top{padding-top:calc(var(--room)*.72)}
+.both-title{grid-column:1/8;padding-right:clamp(1rem,3.4vw,3.5rem)}
+.both-text{grid-column:8/-1;display:grid;gap:1.25rem;align-content:start}
+.four{--h:clamp(23.75rem,41vw,45rem)}
+.lean-name{pointer-events:none}
+.lean-name .tag{font-size:clamp(.9375rem,.75rem + .5vw,1.25rem);padding:7px .875rem 8px}
+.three{--h:clamp(21.25rem,34vw,37.5rem);margin-top:clamp(2.5rem,5vw,5rem);--slit:0px}
+.trio{--h:clamp(18.75rem,30vw,33.75rem);margin-bottom:clamp(1.75rem,3.4vw,3.5rem)}
+.three a{display:block;height:100%;color:inherit}
+.three .pic img{transition:transform .5s var(--ease)}
+.three a:hover .pic img{transform:scale(1.03)}
+.three a:is(:hover,:focus-visible) .tag{background:var(--ink);color:var(--white)}
+/* The panel's slanted sides would cut a ring round all of it, so it goes round the words. */
+.three a:focus-visible{outline:none;box-shadow:none}
+.three a:focus-visible .lean-name{right:auto;background:var(--ink);outline:4px solid var(--white);outline-offset:4px;box-shadow:0 0 0 4px var(--ink),0 0 0 11px var(--ink)}
+.us-head{display:flex;align-items:end;justify-content:space-between;gap:1.5rem 3rem;margin-bottom:clamp(1.5rem,2.7vw,2.75rem)}
+.us-head h2{max-width:14em}
+.us-head .lead{margin-top:1.125rem}
+.us-head .does{flex:none}
+.crew-also{padding-block:1.125rem 1.375rem;font-weight:700}
+/* The longest name takes three lines here, so every band is as tall as that one. */
+@media (min-width:68.75em){.crew-faces .one-who{min-height:7.125rem}}
+
+/* Words one side of the line, a picture the other. */
+.won{position:relative;overflow:hidden}
+.won{--h:clamp(32.5rem,46vw,47.5rem)}
+.won-words{position:relative;display:grid;align-content:center;gap:1.375rem;min-height:var(--h);padding-block:3rem}
+.won-words>*{max-width:min(40rem,44vw)}
+.won h2{font-size:min(12vw,clamp(2rem,1rem + 3.3vw,4rem))}
+.won-look{position:absolute;inset:0 0 0 auto;width:52%;clip-path:polygon(0 0,100% 0,100% 100%,calc(var(--h)*var(--slope)) 100%)}
+.won-look .pic{width:100%;height:100%}
+
+@media (max-width:56.1875em){
+  .both-title,.both-text{grid-column:1/-1;padding-right:0}
+  .both-text{margin-top:1.375rem}
+  .us-head{flex-direction:column;align-items:flex-start}
+  /* The picture is pulled up by 12vw, so its slope needs that much room under the words. */
+  .won-words{min-height:0;padding-block:4rem calc(12vw + 1.25rem)}
+  .won-words>*{max-width:none}
+  .won-look{position:relative;width:100%;height:82vw;clip-path:polygon(0 12vw,100% 0,100% 100%,0 100%);margin-top:-12vw}
+}
+@media (max-width:44.9375em){
+  .four{height:auto;flex-wrap:wrap;--h:62vw}
+  .four>*{flex:0 0 calc(50% + var(--s)/2 - 3px)!important;height:62vw}
+  .four>:nth-child(odd){margin-left:0;clip-path:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
+  .four>:nth-child(even){clip-path:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+  .four>:nth-child(n+3){margin-top:6px}
+  .four>:nth-child(odd) .lean-name{left:.625rem}
+  .four .lean-name .tag{font-size:.875rem;padding:5px .5625rem 6px}
+  :is(.three,.trio){height:auto;display:block}
+  :is(.three,.trio)>*{height:62vw;margin:0!important;clip-path:none!important}
+  :is(.three,.trio)>*+*{margin-top:6px!important}
+  :is(.three,.trio) .lean-name{left:var(--edge)!important}
+}

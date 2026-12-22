@@ -1,0 +1,90 @@
+/* The first screen. The numbers here place the heroes, for these styles and for src/js/stage.js alike: how tall it is,
+   where the water lies, how big a metre of the game's world is, and where each of them waits and meets.
+   The water is worked out from the headline up and the metre from the water up, so nothing runs into anything else on any shape of screen. */
+@property --metre{syntax:"<length>";inherits:true;initial-value:0px}
+@property --roof{syntax:"<length>";inherits:true;initial-value:0px}
+.meet{--high:94vh;--tall:clamp(37.5rem,var(--high),82.5rem);
+  --type:min(6.3vw,var(--tall)*.112);--under:clamp(2.6rem,var(--tall)*.07,4.25rem);--then:clamp(.875rem,var(--tall)*.026,1.75rem);--floor:clamp(1.375rem,var(--tall)*.05,3.25rem);
+  --line:calc(var(--tall) - var(--under) - var(--type)*2.14 - var(--then) - 4rem - var(--floor));
+  --roof:6.5rem;--metre:min((var(--line) - var(--roof))/1.13,26vw);
+  --mid:.44;--meet:.72;--kx:.21;--ky:.62;--sx:.71;--sy:.16;--deep:1;--apart:1;--turn:0deg;
+  position:relative;height:var(--tall);background:var(--sun);--fill:var(--white);overflow:hidden;isolation:isolate;overflow-anchor:none}
+/* overflow-anchor: Safari steadies the page on whatever is in view, and the sheet of sea reaches a long way down. When it
+   turned, anyone who had scrolled on was thrown down the page with it. */
+@supports (height:1svh){.meet{--high:94svh}}
+/* On a wide screen the menu ends before her head begins, so she can stand taller beside it. */
+@media (min-width:77.5em){.meet{--roof:1.375rem}}
+.meet-sea{position:absolute;z-index:-2;left:calc(var(--mid)*100%);top:var(--line);width:400vmax;height:400vmax;margin-left:-200vmax;background:var(--sea);transform-origin:50% 0;transform:rotate(var(--turn))}
+.meet canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%;transform-origin:0 100%;opacity:0}
+.meet.live canvas{opacity:1}
+.meet-koopa,.meet-kiko,.meet-pair{--m:calc(var(--metre)*var(--apart));position:absolute;z-index:-1;max-width:none;height:auto;width:calc(var(--m)*var(--w));margin:calc(var(--m)*var(--t)) 0 0 calc(var(--m)*var(--l))}
+.meet-koopa{left:calc(var(--kx)*100%);top:calc(var(--line) - var(--ky)*var(--metre))}
+.meet-kiko{left:calc(var(--sx)*100%);top:calc(var(--line) - var(--sy)*var(--metre))}
+.meet-pair{--m:var(--metre);left:calc(var(--meet)*100%);top:var(--line)}
+.meet-koopa,.meet-kiko{display:none}
+/* With scripts they start apart, and it is up to the visitor. */
+.js:not(.still) .meet:not(.met){--turn:78deg}
+.js:not(.still) .meet:not(.met) :is(.meet-koopa,.meet-kiko){display:block}
+.js:not(.still) .meet:not(.met) .meet-pair{display:none}
+.meet.live :is(.meet-koopa,.meet-kiko,.meet-pair,.meet-sea){visibility:hidden}
+
+.meet-words{position:absolute;inset:calc(var(--line) + var(--under)) 0 auto;pointer-events:none}
+.meet-words>*{pointer-events:auto}
+.meet h1{font-size:var(--type);pointer-events:none}
+.meet-more{display:flex;align-items:center;justify-content:space-between;gap:1.25rem 3rem;margin-top:var(--then)}
+.meet-more .lead{line-height:1.36;max-width:31em;font-size:clamp(1.1rem,.95rem + .5vw,1.45rem)}
+.meet-more .does{flex:none}
+
+.meet-play{position:absolute;z-index:1;left:calc(var(--mid)*100%);top:var(--line);transform:translate(-50%,-50%);display:grid;justify-items:center}
+.meet-keys{position:absolute;bottom:100%;margin-bottom:.625rem;padding:5px .75rem;background:var(--white);font-weight:700;font-size:.9375rem;line-height:1.35;width:max-content;max-width:calc(100vw - 2*var(--edge));text-align:center}
+@keyframes gone{to{opacity:0;visibility:hidden}}
+.meet-do{min-height:3.25rem;padding:8px 1.375rem;border:0;background:var(--white);color:var(--ink);font-weight:700;font-size:1.0625rem;line-height:1.2;white-space:nowrap;box-shadow:inset 0 0 0 3px var(--ink);transition:background .16s,color .16s,opacity .16s}
+.meet-do:hover{background:var(--ink);color:var(--white)}
+.meet-do:active{transform:translateY(2px)}
+/* Out of their way while they meet, unless someone is on it with a keyboard. */
+.busy .meet-do:not(:focus-visible){opacity:0;pointer-events:none}
+html:not(.js) .meet-do,.still .meet-do{display:none}
+
+/* Phones, and tablets held upright: the headline first, then the pair in the middle, then the rest on the sea. A phone's browser
+   leaves it far less than its screen (about 660 px of 844), so a short window gets all of it on one screen and a tall one a look at
+   what comes next. Apart, the two are a little smaller, so each keeps to their own side of the line. */
+@media (max-width:30em),(max-width:45em) and (min-height:30em),(max-width:68em) and (max-aspect-ratio:1){
+  .meet{--high:92vh;--all:100vh;--less:0px;--room:max(var(--high),min(var(--all),44.875rem),34.5rem);--type:min(13vw,var(--room)*.0665);--words:calc(var(--type)*4.28);
+    --metre:min(40vw,(var(--room) - 17.9rem - var(--words))/1.56);--tall:calc(min(var(--room),20.9rem + var(--words) + var(--metre)*1.56) - var(--less));
+    --line:calc(var(--tall)/2 + var(--less)/2 + var(--words)/2 + var(--metre)*.35 - 3.325rem);
+    --roof:calc(5.25rem + var(--words));--mid:.5;--meet:.5;--kx:.228;--ky:.34;--sx:.755;--sy:.12;--deep:.5;--apart:.86}
+  @supports (height:1svh){.meet{--high:92svh;--all:100svh}}
+  /* With no button to make room for, the words come up to the pair. */
+  :is(.still,html:not(.js)) .meet{--less:calc(var(--metre)*.315 + 1.3rem)}
+  .meet h1{font-stretch:92%;text-wrap:wrap}
+  .meet-words{inset:4.875rem 0 0;padding:0 var(--edge)}
+  .meet-more{position:absolute;inset:auto var(--edge) 1.25rem;flex-direction:column;align-items:flex-start;gap:.875rem;margin:0}
+  .meet-more .lead{line-height:1.32}
+  .meet-more .does{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:.625rem}
+  .meet-more .go{padding-inline:8px;min-height:3.25rem}
+  .meet-play{top:calc(var(--line) + var(--metre)*.43)}
+  /* In a window this narrow the hint lies over Koopa, so it goes once there has been time to read it. */
+  .meet-keys{animation:gone .3s 8s both}
+  .meet-do{min-height:3rem}
+}
+/* A short phone: the headline is small enough to take three lines, which leaves more room for the two of them. */
+@media (min-width:23em) and (max-width:30em) and (max-height:36em){.meet{--words:calc(var(--type)*3.21)}}
+@media (max-width:22em){
+  .meet-more .lead{font-size:.9375rem}
+  .meet-more .go{padding-inline:4px;font-size:.9375rem}
+}
+@media (min-width:30.01em) and (max-width:45em) and (min-height:30em),(max-width:68em) and (max-aspect-ratio:1) and (min-width:30.01em){
+  .meet{--type:8.1vw;--words:calc(var(--type)*2.14)}
+  .meet-more .does{display:flex;width:auto}
+  .meet-more .go{padding-inline:1.625rem}
+}
+
+/* A phone on its side: all of it on one screen, with the pair up beside the logo. */
+@media (min-width:30.01em) and (max-width:60em) and (max-height:29.99em) and (min-aspect-ratio:1){
+  .meet{--high:100vh;--tall:max(19rem,var(--high));--type:min(6.3vw,var(--tall)*.12);--floor:1rem;--roof:.625rem;--meet:.67;--kx:.3;--ky:.48;--sx:.68}
+  @supports (height:1svh){.meet{--high:100svh}}
+  .meet-more{gap:1rem 1.5rem}
+  .meet-more .lead{font-size:1rem;line-height:1.3}
+  .meet-more .go{padding-inline:1rem}
+  .meet-do{min-height:2.75rem}
+}

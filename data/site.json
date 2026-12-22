@@ -1,23 +1,19 @@
 {
-  "_readme": "Studio facts used across the site: the footer, the press fact sheet, structured data and llms.txt. Change a fact here and every page that states it follows on the next build. log is the dated history on the home page, newest last; photo is a name from data/images.json.",
+  "_readme": "Links, addresses and facts the build fills in: the footer, the forms, structured data for search engines and llms.txt. Sentences on the pages themselves are written by hand in src/pages, so a fact that changes has to be changed there too. log is the dated history on the Studio page, oldest first. link is optional: some words from that line, and the page elsewhere that backs it up. recognition is the full list on the press kit, so a new award goes in both. photos are the two pictures under each year of it: a name from data/media.json, the words on it, and where its middle is.",
 
   "name": "Shiverbug Studios",
   "legalName": "Shiverbug Studios Ltd",
   "url": "https://shiverbugstudios.com",
   "email": "contact@shiverbugstudios.com",
   "companyNumber": "16485763",
-  "registeredIn": "England and Wales",
-  "registeredOffice": "Victoria Building, Victoria Road, Middlesbrough, TS1 3AP, United Kingdom",
+  "address": { "street": "Victoria Building, Victoria Road", "town": "Middlesbrough", "postcode": "TS1 3AP" },
   "founded": "2025-05-30",
   "foundedText": "May 2025",
-  "town": "Middlesbrough",
-  "region": "North East England",
 
   "forms": {
     "contact": "https://formspree.io/f/xgogzlpv",
     "newsletter": "https://buttondown.com/api/emails/embed-subscribe/oliverjn04"
   },
-  "analytics": "https://oliverneal04.goatcounter.com/count",
 
   "socials": [
     { "label": "Bluesky", "url": "https://bsky.app/profile/shiverbugstudios.bsky.social" },
@@ -31,17 +27,14 @@
   "discord": "https://discord.gg/gZDWdZEAxm",
   "studentFutures": "https://www.tees.ac.uk/depts/studentfutures/opportunities.cfm",
   "gameRepublic": "https://gamerepublic.net/member/shiverbug-studios/",
-  "tranzfuser": "https://tranzfuser.com/2025/06/tranzfuser-2025-teams-announced/",
+  "gameRepublicAwards": "https://gamerepublic.net/news/awards-demos-gamayo/",
+  "trailblazer": "https://teesvalley-ca.gov.uk/work/skills-support/youth-guarantee/",
 
   "game": {
-    "name": "Out of Water",
-    "genre": "3D platformer collectathon",
-    "players": "1 or 2, local split screen",
-    "engine": "Unity 6",
-    "platforms": "PC (Steam)",
-    "status": "In development",
-    "release": "Not announced",
-    "price": "Not announced"
+    "genre": "Split-screen co-op 3D platformer",
+    "players": "One or two, on one screen or online. On your own, you swap between the two heroes.",
+    "platforms": "PC, with a Steam page on the way",
+    "status": "In development"
   },
 
   "log": [
@@ -53,20 +46,24 @@
     {
       "when": "2025-06",
       "label": "June 2025",
-      "text": "Picked as one of 21 teams for Tranzfuser 2025, the government-funded programme for new graduate studios, with Teesside Launchpad as our local hub."
+      "text": "Picked as one of 21 teams for Tranzfuser 2025, the government-funded programme for new graduate studios, with Teesside Launchpad as our local hub.",
+      "link": ["Tranzfuser 2025", "https://tranzfuser.com/2025/06/tranzfuser-2025-teams-announced/"]
     },
     {
       "when": "2025-09",
       "label": "September 2025",
-      "text": "Took our prototype, then called Koopa and Kiko, to ProtoPlay in Dundee, and came home as the Tranzfuser 2025 Public Vote Winner.",
-      "photo": "photos/protoplay-public-vote-2025",
-      "alt": "Lewis, Ryan and Garrett on stage at ProtoPlay 2025 holding the Tranzfuser Public Vote Winner certificate, beside a ProtoPlay organiser.",
-      "caption": "ProtoPlay, Dundee. The certificate says the most votes of any Tranzfuser team."
+      "text": "Took our prototype, then called Koopa and Kiko, to ProtoPlay in Dundee, and came home as the Tranzfuser 2025 Public Vote Winner."
+    },
+    {
+      "when": "2025-10",
+      "label": "October 2025",
+      "text": "Joined The Stable, the Tees Valley Labs incubator for new studios."
     },
     {
       "when": "2025-11",
       "label": "November 2025",
-      "text": "Joined Game Republic, the games industry network for the North of England."
+      "text": "Joined Game Republic, the games industry network for the North of England.",
+      "link": ["Game Republic", "https://gamerepublic.net/member/shiverbug-studios/"]
     },
     {
       "when": "2026-01",
@@ -76,7 +73,7 @@
     {
       "when": "2026-02",
       "label": "February 2026",
-      "text": "Told the world what the game is about. A turtle, a seagull and five stolen gems."
+      "text": "Told the world what Out of Water is about: a turtle and a seagull."
     },
     {
       "when": "2026-04",
@@ -91,10 +88,45 @@
     {
       "when": "2026-07",
       "label": "July 2026",
-      "text": "Seven of us went down to Develop:Brighton.",
-      "photo": "photos/brighton-team-2026",
-      "alt": "Seven of the Shiverbug team on Brighton seafront in the sun, wearing Develop:Brighton lanyards, some in studio t-shirts.",
-      "caption": "Brighton seafront, between talks."
+      "text": "Seven of us went down to Develop:Brighton."
+    },
+    {
+      "when": "2026-10",
+      "label": "October 2026",
+      "text": "Shortlisted for the Industry Impact Award at the Game Republic Awards.",
+      "link": ["Industry Impact Award", "https://gamerepublic.net/featured-events/shortlist-for-gr-awards-revealed/"]
+    },
+    {
+      "when": "2026-11",
+      "label": "November 2026",
+      "text": "Showed Out of Water at GameBridge x Animex in Middlesbrough and at Game Republic's GaMaYo in Wakefield, where we won the Inclusivity Award at the Game Republic Awards.",
+      "link": ["Inclusivity Award", "https://gamerepublic.net/news/awards-demos-gamayo/"]
     }
-  ]
+  ],
+
+  "photos": {
+    "2025": [
+      ["photos/tranzfuser-founders-2025", "Garrett, Lewis and Ryan at Tranzfuser", "50% 34%"],
+      ["photos/protoplay-public-vote-2025", "Winning the public vote at ProtoPlay", "50% 40%"]
+    ],
+    "2026": [
+      ["play/duo-glide", "Out of Water in 2026", "50% 40%"],
+      ["photos/gamayo-directors-2026", "The Inclusivity Award, with Fee Laming, who presented it", "50% 30%"]
+    ]
+  },
+
+  "recognition": [
+    { "what": "Inclusivity Award, winner", "where": "Game Republic Awards 2026, November 2026", "url": "https://gamerepublic.net/news/awards-demos-gamayo/" },
+    { "what": "Industry Impact Award, shortlisted", "where": "Game Republic Awards 2026, October 2026", "url": "https://gamerepublic.net/featured-events/shortlist-for-gr-awards-revealed/" },
+    { "what": "Tranzfuser 2025 Public Vote Winner", "where": "The most votes of any Tranzfuser team at ProtoPlay, Dundee, September 2025" },
+    { "what": "Tranzfuser 2025", "where": "One of 21 teams picked for the UK Games Talent and Finance programme for new graduate studios", "url": "https://tranzfuser.com/2025/06/tranzfuser-2025-teams-announced/" },
+    { "what": "The Stable", "where": "Tees Valley Labs incubator, from October 2025" },
+    { "what": "Game Republic member", "where": "The games industry network for the North of England", "url": "https://gamerepublic.net/member/shiverbug-studios/" }
+  ],
+
+  "citation": {
+    "text": "the ambition of the studio to reduce barriers and their welcoming internship programme as well as how their diversity and inclusion ambitions shone through into their game designs",
+    "who": "Game Republic, on why the judge picked Shiverbug",
+    "url": "https://gamerepublic.net/news/awards-demos-gamayo/"
+  }
 }

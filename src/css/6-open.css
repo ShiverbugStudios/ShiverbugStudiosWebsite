@@ -1,0 +1,193 @@
+/* How every inner page opens: words on a flat colour, a picture across the line from them. */
+.opener{--bar:5.5rem;--h:clamp(33.75rem,calc(100vh - 6rem),55rem);position:relative;overflow:hidden;min-height:var(--h);padding-top:var(--bar)}
+@supports (height:1svh){.opener{--h:clamp(33.75rem,calc(100svh - 6rem),55rem)}}
+.opener-words{position:relative;z-index:1;display:grid;align-content:end;justify-items:start;gap:clamp(1rem,1.7vw,1.625rem);min-height:calc(var(--h) - var(--bar));padding-block:2rem clamp(2.5rem,4.6vw,4.75rem);pointer-events:none}
+.opener-words>*{max-width:min(37rem,41vw);pointer-events:auto}
+.opener h1{max-width:min(40rem,41vw - 1rem);font-size:clamp(2.6rem,1.1rem + 3.4vw,5rem)}
+.opener.big h1{font-size:clamp(2.9rem,1.1rem + 5.6vw,6.6rem)}
+/* Not as tall, so that what the page is for starts on the first screen. The line leans less far across, so the words keep narrower. */
+.opener.short{--h:clamp(27rem,34vw,34rem)}
+.opener.short h1{font-size:clamp(2.9rem,1.1rem + 4.7vw,5.8rem)}
+@media (min-width:56.25em){.opener.short .opener-words>*{max-width:min(33rem,37vw)}}
+.opener h1 img{width:min(34vw,35rem)}
+.opener-look{position:absolute;inset:var(--bar) 0 0 auto;width:57%;container-type:size}
+.opener-look>*{width:100%;height:100%;clip-path:polygon(0 0,100% 0,100% 100%,calc(100cqh*var(--slope)) 100%)}
+/* Three facts: on one line where there is room for all of them, and one under another where there isn't. */
+.bars{display:flex;gap:8px}
+@media (min-width:56.25em) and (max-width:74.99em){.bars{flex-direction:column;align-items:flex-start}}
+@media (min-width:75em){.bars{gap:.5vw;font-size:min(.94em,1.15vw)}}
+.bars li{padding:.4em .78em .45em;background:var(--white);font-weight:700;line-height:1.3;white-space:nowrap}
+.plain{padding:calc(5.5rem + clamp(1.75rem,4vw,4rem)) 0 clamp(2.75rem,5vw,5rem)}
+.plain .lead{margin-top:1.125rem}
+.plain h1,.lost h1{font-size:min(14.5vw,clamp(2.9rem,1.1rem + 6.2vw,7rem))}
+@media (max-width:33.99em),(max-width:56.1875em) and (min-height:30em){
+  .opener{--bar:4.5rem;min-height:0}
+  .opener-words{min-height:0;padding-block:clamp(1.75rem,8vw,3.25rem) 2rem}
+  .opener-words>*,.opener h1{max-width:36rem}
+  .opener-words>.bars{max-width:none}
+  .opener h1,.opener:is(.big,.short) h1{font-size:min(14vw,clamp(2.75rem,1.2rem + 7vw,5rem))}
+  .opener h1 img{width:min(76vw,27.5rem)}
+  .opener-look{position:relative;inset:auto;width:100%;height:min(88vw,38.75rem);margin-top:-2vw}
+  .opener-look>*{clip-path:polygon(0 11vw,100% 0,100% 100%,0 100%)}
+}
+
+/* The same opened the other way up, for a photograph with everyone in it. */
+/* 9.6vw: Middlesbrough is one long word, and it has to fit a phone. */
+.tall h1{font-size:min(9.6vw,clamp(2.6rem,1.1rem + 4.4vw,6rem))}
+@media (min-width:60.01em),(min-width:56.25em) and (min-height:30em){
+  .opener.tall{min-height:0}
+  .tall .opener-words{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:end;min-height:0;padding-block:clamp(1.25rem,3vw,3rem) clamp(.75rem,1vw,1.25rem)}
+  .tall .opener-words>*{max-width:none;grid-column:9/-1}
+  .tall .opener-words>h1{grid-column:1/9}
+  .tall .opener-look{position:relative;inset:auto;width:100%;height:clamp(26.25rem,54vw,58.75rem)}
+  .tall .opener-look>*{clip-path:polygon(0 7vw,100% 0,100% 100%,0 100%)}
+}
+
+/* A phone on its side keeps the words on the left and the picture on the right, in smaller type. */
+@media (min-width:34em) and (max-width:60em) and (max-height:29.99em){
+  .opener{--bar:4.5rem;--h:max(18rem,100vh)}
+  .opener-words{gap:.5rem;padding-block:0 1.25rem}
+  .opener h1 img{width:28vw}
+  .opener h1,.opener:is(.big,.short) h1{font-size:clamp(1.5rem,4.5vw,2.5rem)}
+  .opener .lead{font-size:1rem;line-height:1.35}
+  .opener-words>p{max-width:37vw;font-size:.9375rem;line-height:1.35}
+  .opener .go{min-height:2.75rem;padding-block:6px}
+  .tall h1{font-size:clamp(1.4rem,4.1vw,2.5rem)}
+  .tall .opener-tag{left:auto;right:var(--edge)}
+  .opener-game .bars{max-width:calc(39vw + 1em);font-size:.9375rem}
+  .opener-game .does{gap:.5rem}
+  .opener-game .go{padding-inline:.875rem;font-size:.9375rem}
+}
+
+/* With the browser's bars showing there is even less, so the button comes straight after the first sentence. */
+@media (min-width:34em) and (max-width:60em) and (max-height:24em){
+  .opener-words:has(>.does)>.does{order:1}
+  .opener-words:has(>.does)>:not(h1,.lead,.does){order:2}
+}
+
+/* A piece of work as the opening picture: press it to see all of it. */
+.opener-look>a{display:block}
+.opener-look>a .pic{width:100%;height:100%}
+.opener-look>a .pic img{transition:transform .5s var(--ease)}
+.opener-look>a:hover .pic img{transform:scale(1.02)}
+/* The slanted side would cut a ring round the picture, so it goes round the name. */
+@supports selector(:has(a)){
+  .opener-look>a:focus-visible{outline:none;box-shadow:none}
+  .opener-look:has(>a:focus-visible)+.opener-tag{background:var(--ink);color:var(--white);outline:4px solid var(--white);outline-offset:4px;box-shadow:0 0 0 4px var(--ink),0 0 0 11px var(--ink)}
+}
+.opener-look:has(>a:hover)+.opener-tag{background:var(--ink);color:var(--white)}
+
+.opener-tag{position:absolute;z-index:1;left:var(--edge);bottom:1.125rem}
+.opener-tag-right{left:auto;right:var(--edge)}
+
+/* On a small screen the three facts are one line of words. The dot in front of each hangs off the left edge, where it is cut
+   away, so no line begins or ends with one. */
+@media (max-width:33.99em),(max-width:44.9375em) and (min-height:30em),(max-width:60em) and (max-height:29.99em){
+  .opener-game .bars{display:block;margin-left:-1em;clip-path:inset(0 0 0 1em);font-weight:700}
+  .opener-game .bars li{display:inline-block;padding:0;background:none}
+  .opener-game .bars li::before{content:"·";display:inline-block;width:1em;text-align:center}
+}
+/* On a phone the game comes first and the facts after it. */
+@media (max-width:33.99em),(max-width:44.9375em) and (min-height:30em){
+  .opener-game{display:flex;flex-direction:column}
+  .opener-game .opener-words{display:contents}
+  .opener-game .opener-words>*{margin-inline:var(--edge)}
+  .opener-game h1{margin-top:clamp(1.25rem,6vw,2.5rem)}
+  .opener-game .lead{margin-top:1rem}
+  /* Shorter on a short window, so the button under it is on the first screen. */
+  .opener-game .opener-look{--look:calc(100vh - 27.75rem);order:1;height:min(88vw,max(11.5rem,var(--look)));margin-top:0}
+  @supports (height:1svh){.opener-game .opener-look{--look:calc(100svh - 27.75rem)}}
+  .opener-game .bars{order:2;margin-top:1.25rem;margin-left:calc(var(--edge) - 1em)}
+  .opener-game .does{order:3;gap:8px;margin-block:1.125rem 1rem}
+  .opener-game .go{flex:1 1 auto;padding-inline:.75rem;font-size:.9375rem;text-align:center;justify-content:center}
+  .opener-game .opener-aside{order:4;margin-bottom:2rem;font-size:.9375rem}
+}
+/* On the smallest, the button comes before the facts. */
+@media (max-width:33.99em) and (max-height:37.5em){
+  .opener-words{padding-top:1rem}
+  .opener-game .does{order:2;margin-block:1.125rem 0}
+  .opener-game .bars{order:3}
+}
+
+/* Two leaning panels */
+.duo{--h:clamp(18.75rem,37vw,41.25rem)}
+@media (max-width:44.9375em){
+  .duo{height:auto;display:block}
+  .duo>*{height:66vw;margin:0!important;clip-path:none!important}
+  .duo>*+*{margin-top:6px!important}
+  .duo .lean-name{left:var(--edge)!important}
+}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem calc(var(--gap)*2)}
+.two>*>p{max-width:36em}
+.two h3{margin-bottom:.75rem}
+@media (max-width:44.9375em){.two{grid-template-columns:1fr}}
+/* Each hero's words belong to the clip above them */
+.heroes>.two{padding-top:clamp(1.5rem,2.3vw,2.25rem)}
+/* On a phone they go right under it */
+@media (max-width:44.9375em){
+  .heroes{display:grid;grid-template-columns:minmax(0,1fr)}
+  .heroes>:is(.lean,.two){display:contents}
+  .heroes>.lean>:first-child{order:1}
+  .heroes>.two>:first-child{order:2}
+  .heroes>.lean>:last-child{order:3}
+  .heroes>.two>:last-child{order:4}
+  .heroes>.two>*{padding:1.5rem var(--edge) 2.75rem}
+}
+.across{width:100%;aspect-ratio:16/9;max-height:88svh}
+
+/* Out of Water */
+.crabs{padding-block:var(--room) clamp(1.75rem,3vw,3rem)}
+.crab-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.75rem,4vw,4.5rem);margin-top:clamp(1.5rem,4vw,4rem)}
+.crab-row .pic{height:clamp(9.375rem,19vw,20.625rem);margin-bottom:1.125rem;background:none;overflow:visible}
+.crab-row .pic img{object-fit:contain;object-position:0 100%}
+.crab-by{margin-top:1.75rem}
+.wall{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);margin-top:clamp(2.25rem,4.5vw,4.5rem)}
+.wall-all{grid-column:1/-1}.wall-most{grid-column:span 7}.wall-less{grid-column:span 5}
+.wall-all{aspect-ratio:21/9}
+.wall :is(.wall-most,.wall-less){height:clamp(13.75rem,31vw,35rem)}
+.wall-words{margin-top:clamp(2.25rem,4vw,4rem)}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.75rem,3.4vw,3.5rem) calc(var(--gap)*1.6);margin-top:clamp(2.5rem,4.6vw,4.75rem)}
+.ways dt{margin-bottom:8px;font:900 clamp(1.3rem,1.08rem + .9vw,1.9rem)/1.12 var(--big);letter-spacing:-.012em}
+.ways-end{max-width:46em;margin-top:clamp(2rem,3.4vw,3.5rem)}
+.asked dt{font-weight:700}
+.asked dt:not(:first-child){margin-top:1.25rem}
+.asked dd{max-width:38em}
+@media (max-width:56.1875em){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:44.9375em){
+  .crab-row{grid-template-columns:1fr 1fr;gap:2.25rem 1.5rem}
+  .crab-row .pic{height:34vw}
+  .wall>*{grid-column:1/-1}
+  .wall-all{aspect-ratio:3/2}
+  .wall :is(.wall-most,.wall-less){height:auto;aspect-ratio:3/2}
+}
+@media (max-width:32.5em){.ways{grid-template-columns:1fr;gap:1.5rem}}
+
+/* Work with us */
+.job{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem var(--gap);margin-bottom:clamp(2.25rem,4vw,4rem)}
+.job>:first-child{grid-column:1/7}
+.job>:last-child{grid-column:8/-1}
+.job .lead{margin-top:1.125rem;max-width:26em}
+.jump{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.jump a{display:block;padding:.5rem 0;font-weight:700}
+.jump.down{display:grid;gap:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--gap)*1.3);margin-top:clamp(2rem,3.6vw,3.75rem)}
+.steps li:nth-child(2){padding-top:var(--drop)}.steps li:nth-child(3){padding-top:calc(var(--drop)*2)}.steps li:nth-child(4){padding-top:calc(var(--drop)*3)}
+.steps{--drop:clamp(1.25rem,2.6vw,2.75rem)}
+.steps h3{margin-bottom:.625rem}
+.asked-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.625rem calc(var(--gap)*2);margin-top:clamp(3rem,5vw,5.25rem)}
+.asked-two dt{font-size:1.1875rem}
+.asked-two dt:not(:first-child){margin:0}
+.contact h1{font-size:min(14.5vw,clamp(2.9rem,6.3vw,6.6rem));white-space:nowrap}
+.contact .grid{grid-template-rows:auto 1fr}
+.ask-side,.contact .asked{grid-column:1/6}
+.ask-side{display:grid;gap:1.125rem;align-content:start}
+.contact .asked{margin-top:1.125rem}
+.ask-form{grid-column:7/-1;grid-row:1/3}
+@media (max-width:56.1875em){
+  .job>*{grid-column:1/-1!important}
+  .steps{grid-template-columns:1fr 1fr;--drop:0px;gap:2.25rem var(--gap)}
+  .ask-side,.ask-form,.contact .asked{grid-column:1/-1;grid-row:auto}
+  .ask-form{margin-top:2.25rem}
+  .contact .asked{margin-top:3rem}
+}
+@media (max-width:40em){.steps,.asked-two{grid-template-columns:1fr}}

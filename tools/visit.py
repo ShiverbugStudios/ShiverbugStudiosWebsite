@@ -1,0 +1,236 @@
+"""Visits the built site in a hidden browser and uses it the way people do. Run it after changing src/js or src/css.
+
+    python tools/visit.py                 everything, in about a minute
+    python tools/visit.py first forms     only these: pages, first, films, work, forms
+
+It says "ok" or "WRONG" for each thing it tries, and ends in an error if anything was wrong. Nothing is really sent:
+what the forms post is answered here. Needs Playwright, and uses the Edge that comes with Windows.
+"""
+import re
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+from build import ROOT, server
+
+DESK = {"viewport": {"width": 1440, "height": 900}}
+PHONE = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}
+SIZES = [(320, 640), (390, 844), (844, 390), (820, 1180), (1440, 900)]
+# What phones really show of a page, once the browser's own bars have taken their share.
+WINDOWS = [(390, 664), (375, 629), (375, 553), (360, 640), (320, 568), (844, 340), (667, 331)]
+GRAPHICS = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"]
+wrong = 0
+
+
+def tell(what, good, more=""):
+    global wrong
+    wrong += not good
+    print(f"{'ok   ' if good else 'WRONG'} {what}{f': {more}' if more and not good else ''}", flush=True)
+
+
+class Visitor:
+    """One visitor with their own window. They note every script error and every file that didn't arrive."""
+
+    def __init__(self, browser, at, **kind):
+        self.at, self.room = at, browser.new_context(**(kind or DESK))
+        self.page, self.problems, self.fetched = self.room.new_page(), [], []
+        self.page.on("pageerror", lambda e: self.problems.append(str(e)))
+        self.page.on("response", lambda r: self.problems.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+        self.page.on("request", lambda r: self.fetched.append(r.url))
+
+    def go(self, path, wait=0):
+        self.page.goto(f"{self.at}/{path}", wait_until="load")
+        self.page.wait_for_timeout(wait)
+        return self.page
+
+    def sees(self, q):
+        return self.page.locator(q).first.is_visible()
+
+    def until(self, js):
+        """Waits for something to become true, for up to eight seconds."""
+        for _ in range(80):
+            if self.page.evaluate(f"!!({js})"):
+                return True
+            self.page.wait_for_timeout(100)
+        return False
+
+    def done(self, part):
+        tell(f"{part}: no script errors and nothing missing", not self.problems, "; ".join(self.problems[:3]))
+        self.room.close()
+
+
+def pages(browser, at):
+    every = [re.sub(r"https?://[^/]+/?", "", u) for u in re.findall(r"<loc>(.+?)</loc>", (ROOT / "sitemap.xml").read_text("utf-8"))]
+    for w, h in SIZES:
+        who, bad = Visitor(browser, at, viewport={"width": w, "height": h}, is_mobile=w < 1000, reduced_motion="reduce"), []
+        for path in every:
+            wide = who.go(path).evaluate("document.documentElement.scrollWidth - innerWidth")
+            if wide > 0:
+                bad.append(f"/{path} is {wide} px too wide")
+        tell(f"{len(every)} pages fit a screen {w} by {h}", not bad, "; ".join(bad))
+        who.done(f"{w} by {h}")
+    low = []
+    for w, h in WINDOWS:
+        who = Visitor(browser, at, viewport={"width": w, "height": h}, is_mobile=True, has_touch=True)
+        for path in ("", "out-of-water", "co-development"):
+            box = who.go(path).locator(":is(.meet, .opener) .go").first.bounding_box()
+            if box["y"] + box["height"] > h:
+                low.append(f"/{path} at {w} by {h}")
+        who.room.close()
+    tell("the first button is on the first screen on every phone", not low, "; ".join(low))
+
+
+def first(browser, at):
+    """The first screen of Home: by keyboard, by touch, and when it can't run."""
+    label = "document.querySelector('.meet-do').textContent"
+    who = Visitor(browser, at)
+    page = who.go("")
+    tell("the live pair arrives", who.until("document.querySelector('.meet.live')"))
+    page.focus(".meet-do")
+    page.keyboard.press("Enter")
+    tell("Enter brings them together", who.until(f"{label} === 'Make them leap'"), page.evaluate(label))
+    tell("and the keys are explained", who.sees(".meet-keys"))
+    page.keyboard.press("ArrowDown")
+    page.wait_for_timeout(300)
+    tell("arrow keys fly Kiko, and the page stays put", page.evaluate("scrollY") == 0)
+    page.keyboard.press("Escape")
+    page.keyboard.press("ArrowDown")
+    page.wait_for_timeout(500)
+    tell("Escape gives the arrow keys back", not who.sees(".meet-keys") and page.evaluate("scrollY") > 0)
+    page.evaluate("document.querySelector('.meet canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    tell("if the graphics card gives up, the still pair stands in", who.until("!document.querySelector('.meet.live')") and who.sees(".meet-pair"))
+    who.done("first screen, desktop")
+
+    who = Visitor(browser, at, **PHONE)
+    page = who.go("")
+    who.until("document.querySelector('.meet.live')")
+    page.tap(".meet-do")
+    tell("a tap brings them together", who.until(f"{label} === 'Make them leap'"), page.evaluate(label))
+    live = "document.querySelector('.meet.live')"
+    page.set_viewport_size({"width": 844, "height": 340})
+    turned = who.until(f"!{live}") and who.until(live)
+    page.set_viewport_size(PHONE["viewport"])
+    tell("turned on its side and back, they are still there", turned and who.until(f"!{live}") and who.until(live))
+    page.tap(".top-menu")
+    tell("the menu opens on a phone", who.sees("dialog.menu[open]"))
+    page.locator("dialog.menu a", has_text="Studio").tap()
+    page.wait_for_url("**/studio")
+    tell("and its links go where they say", page.url.endswith("/studio"))
+    who.done("first screen, phone")
+
+    who = Visitor(browser, at, **DESK, java_script_enabled=False)
+    who.go("")
+    tell("without scripts they are already together", who.sees(".meet-pair") and not who.sees(".meet-do"))
+    who.done("no scripts")
+    who = Visitor(browser, at, **DESK, reduced_motion="reduce")
+    who.go("", 1500)
+    moving = [u for u in who.fetched if re.search(r"\.(mp4|bin)\b|/(stage|rig|paint)\.js", u)]
+    tell("less movement asked for: nothing that moves is fetched", who.sees(".meet-pair") and not moving, str(moving))
+    who.done("less movement")
+
+
+def films(browser, at):
+    playing = "(v => v && !v.paused && v.currentTime > 0)(document.querySelector('.opener video'))"
+    who = Visitor(browser, at)
+    page = who.go("out-of-water")
+    tell("the first film plays", who.until(playing))
+    page.click(".hush")
+    tell("Pause stops it", who.until("document.querySelector('.opener video').paused"))
+    who.go("", 800)
+    tell("and is remembered on the next page", who.sees(".meet-pair") and not page.locator("video").count())
+    page.click(".watch")
+    tell("the minute of play still plays for someone who asks for it", who.until("(v => v && !v.paused && v.currentTime > 0.2)(document.querySelector('.viewer video'))"))
+    page.keyboard.press("Escape")
+    page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
+    who.fetched.clear()
+    page.click(".hush")
+    who.go("out-of-water")
+    tell("Play brings the films back", who.until(playing))
+    tell("nobody fetches the minute of play until they ask", not any("/key" in url or "minute-of-play" in url for url in who.fetched))
+    page.click(".watch")
+    tell("then it plays", who.until("(v => v && !v.paused && v.currentTime > 0.2)(document.querySelector('.viewer video'))"))
+    tell("while the films on the page rest", page.evaluate("[...document.querySelectorAll('.film video')].every((v) => v.paused)"))
+    page.keyboard.press("Escape")
+    tell("Escape shuts it and the page's films go on", who.until("!document.querySelector('.viewer[open]') && [...document.querySelectorAll('.film video')].some((v) => !v.paused)"))
+    tell("and focus goes back to its button", page.evaluate("document.activeElement.matches('.watch')"))
+    grip = page.locator(".twin-grip")
+    grip.scroll_into_view_if_needed()
+    grip.focus()
+    before = int(grip.get_attribute("aria-valuenow"))
+    page.keyboard.press("ArrowRight")
+    tell("the arrow keys move the line between two views", int(grip.get_attribute("aria-valuenow")) > before)
+    box, before = grip.bounding_box(), int(grip.get_attribute("aria-valuenow"))
+    page.mouse.move(box["x"] + 30, box["y"] + 30)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 330, box["y"] + 30, steps=6)
+    page.mouse.up()
+    tell("and so does dragging it", int(grip.get_attribute("aria-valuenow")) > before + 10)
+    who.done("films")
+
+
+def work(browser, at):
+    """Work seen large: opens on the piece pressed, steps on, plays film, and hands the focus back."""
+    spot = "Math.round((t => t.scrollLeft / t.clientWidth)(document.querySelector('.viewer-track')))"
+    who = Visitor(browser, at)
+    page = who.go("co-development", 400)
+    piece = page.locator("[data-view=sarah]").nth(1)
+    piece.scroll_into_view_if_needed()
+    piece.click()
+    tell("a piece opens large", who.until(f"document.querySelector('dialog.viewer[open]') && {spot} === 1"))
+    page.keyboard.press("ArrowRight")
+    tell("the arrow keys step to the next", who.until(f"{spot} === 2"))
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    tell("Escape shuts it and focus goes back", not who.sees("dialog.viewer") and page.evaluate("document.activeElement.dataset.view") == "sarah")
+    clip = page.locator("[data-clip]").first
+    clip.scroll_into_view_if_needed()
+    clip.click()
+    tell("a film plays large", who.until("[...document.querySelectorAll('.viewer video')].some((v) => !v.paused && v.currentTime > 0)"))
+    who.done("work")
+
+
+def forms(browser, at):
+    sent, answer = [], {"status": 500}
+
+    def reply(route):
+        sent.append(route.request.post_data or "")
+        route.fulfill(status=answer["status"], content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body="{}")
+
+    who = Visitor(browser, at)
+    page = who.page
+    page.route("https://formspree.io/**", reply)
+    who.go("contact?about=publishing", 500)
+    said = "document.querySelector('[data-said]').textContent"
+    tell("a link can say what a message is about", page.input_value("#f-about") == "Publishing or funding", page.input_value("#f-about"))
+    page.click(".write [type=submit]")
+    tell("an empty form is stopped at the first gap", not sent and page.evaluate("document.activeElement.id") == "f-name", page.evaluate("document.activeElement.id"))
+    for field, words in (("name", "Test"), ("email", "test@example.com"), ("message", "Hello")):
+        page.fill(f"#f-{field}", words)
+    page.click(".write [type=submit]")
+    tell("a message that doesn't send says so, and keeps the words", who.until(f"{said}.includes(\"didn't send\")") and page.input_value("#f-message") == "Hello")
+    answer["status"] = 200
+    page.click(".write [type=submit]")
+    tell("and goes the second time", who.until(f"{said}.startsWith('Sent.')") and "test@example.com" in sent[-1])
+    who.problems = [p for p in who.problems if "formspree" not in p]
+    who.done("forms")
+
+
+def main():
+    parts = {"pages": pages, "first": first, "films": films, "work": work, "forms": forms}
+    chosen = sys.argv[1:] or list(parts)
+    if set(chosen) - set(parts):
+        sys.exit(f"The parts are {', '.join(parts)}.")
+    site = server(0)
+    threading.Thread(target=site.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="msedge", args=GRAPHICS)
+        for name in chosen:
+            print(f"\n{name}")
+            parts[name](browser, f"http://127.0.0.1:{site.server_port}")
+        browser.close()
+    sys.exit(f"\n{wrong} wrong" if wrong else print("\nall of it works"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,121 @@
+{
+ "characters/crab-cannon.png": {
+  "bytes": 328049,
+  "w": 608,
+  "h": 572
+ },
+ "characters/crab-chase.png": {
+  "bytes": 240921,
+  "w": 709,
+  "h": 455
+ },
+ "characters/crab-grunt.png": {
+  "bytes": 362412,
+  "w": 760,
+  "h": 576
+ },
+ "characters/crab-shield.png": {
+  "bytes": 349025,
+  "w": 640,
+  "h": 737
+ },
+ "characters/kiko.png": {
+  "bytes": 727485,
+  "w": 2118,
+  "h": 1729
+ },
+ "characters/koopa-and-kiko.png": {
+  "bytes": 1873125,
+  "w": 2858,
+  "h": 3145
+ },
+ "characters/koopa.png": {
+  "bytes": 1080581,
+  "w": 2920,
+  "h": 1005
+ },
+ "film/out-of-water-fight.mp4": {
+  "bytes": 5388444
+ },
+ "film/out-of-water-gliding.mp4": {
+  "bytes": 1827735
+ },
+ "film/out-of-water-island.mp4": {
+  "bytes": 4107054
+ },
+ "film/out-of-water-minute-of-play.mp4": {
+  "bytes": 33870132
+ },
+ "film/out-of-water-riding.mp4": {
+  "bytes": 3618576
+ },
+ "film/out-of-water-surfing.mp4": {
+  "bytes": 12986830
+ },
+ "pictures/out-of-water-at-sea.jpg": {
+  "bytes": 1856986,
+  "w": 3840,
+  "h": 2160
+ },
+ "pictures/out-of-water-cannonball.jpg": {
+  "bytes": 442919,
+  "w": 1920,
+  "h": 1080
+ },
+ "pictures/out-of-water-duo-glide.jpg": {
+  "bytes": 457223,
+  "w": 1920,
+  "h": 1080
+ },
+ "pictures/out-of-water-fight.jpg": {
+  "bytes": 527380,
+  "w": 2880,
+  "h": 1620
+ },
+ "pictures/out-of-water-hat-tower.jpg": {
+  "bytes": 319494,
+  "w": 1920,
+  "h": 1080
+ },
+ "pictures/out-of-water-hootsworth.jpg": {
+  "bytes": 1231193,
+  "w": 3840,
+  "h": 2160
+ },
+ "pictures/out-of-water-koopa-diving.jpg": {
+  "bytes": 685055,
+  "w": 3840,
+  "h": 2160
+ },
+ "pictures/out-of-water-lagoon.jpg": {
+  "bytes": 2283579,
+  "w": 3840,
+  "h": 2160
+ },
+ "pictures/out-of-water-pier-hats.jpg": {
+  "bytes": 475733,
+  "w": 1920,
+  "h": 1080
+ },
+ "pictures/out-of-water-riding.jpg": {
+  "bytes": 1309698,
+  "w": 3840,
+  "h": 2160
+ },
+ "pictures/out-of-water-surfing.jpg": {
+  "bytes": 1394554,
+  "w": 3840,
+  "h": 2160
+ },
+ "pictures/out-of-water-waterfall.jpg": {
+  "bytes": 1485003,
+  "w": 3840,
+  "h": 2160
+ },
+ "shiverbug-logos.zip": {
+  "bytes": 729676
+ },
+ "shiverbug-press-kit.zip": {
+  "bytes": 19060596
+ }
+}

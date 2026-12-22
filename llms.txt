@@ -1,45 +1,45 @@
 # Shiverbug Studios
 
-> An independent games studio in Middlesbrough, North East England, founded in May 2025. We are making Out of Water, a two-player split-screen 3D platformer collectathon, and we take on co-development work: concept art, stylised and hard-surface 3D, level design and gameplay programming.
-
-Contact: contact@shiverbugstudios.com
+> An independent game studio in Middlesbrough, England, founded in May 2025. It is making Out of Water, a split-screen co-op 3D platformer for one or two players, and takes on concept art, 3D art, level design and gameplay programming for other studios.
 
 ## Pages
-- [Out of Water](https://shiverbugstudios.com/out-of-water): the game, its two heroes, and how to follow it
-- [Co-development](https://shiverbugstudios.com/co-development): what we make for other studios, who makes it, and how to start
-- [Team](https://shiverbugstudios.com/team/): everyone at the studio, in their own words
-- [News](https://shiverbugstudios.com/news): the studio's LinkedIn posts, with links to each one
-- [Careers](https://shiverbugstudios.com/careers): how people join us, mostly through Teesside University
-- [Press kit](https://shiverbugstudios.com/press): fact sheet, descriptions, logos and screenshots
-- [Contact](https://shiverbugstudios.com/contact)
+- [Out of Water](https://shiverbugstudios.com/out-of-water): the studio's first game. Split-screen co-op 3D platformer. One or two, on one screen or online. On your own, you swap between the two heroes. PC, with a Steam page on the way. In development. Release date and price: not announced.
+- [Work with us](https://shiverbugstudios.com/co-development): co-development in concept art, 3D art, and level design and code, with credited work
+- [Studio](https://shiverbugstudios.com/studio): the team, history and recognition
+- [News](https://shiverbugstudios.com/news)
+- [Careers](https://shiverbugstudios.com/careers): how to join
+- [Press kit](https://shiverbugstudios.com/press): fact sheet, screenshots, logos and film
+- [Contact](https://shiverbugstudios.com/contact): contact@shiverbugstudios.com
 
-## The game
-- Name: Out of Water
-- Genre: 3D platformer collectathon
-- Players: 1 or 2, local split screen
-- Engine: Unity 6
-- Platform: PC (Steam)
-- Status: In development; release date and price not announced
+## The team
+- Lewis Mennim, CEO, Co-Founder
+- Ryan Hughes, CFO, Co-Founder
+- Oliver Neal, Technical Director
+- Sarah Childs, Character Concept Artist
+- Connor Milburn, 3D Artist
+- Evan Atherton-Elphick, Character Artist
+- Josh Cairns, 3D Artist
+- Aaron, Junior Game Designer
+- Toby
 
-## People
-- [Lewis Mennim](https://shiverbugstudios.com/team/lewis-mennim): CEO · Co-Founder
-- [Ryan Hughes](https://shiverbugstudios.com/team/ryan-hughes): CFO · Co-Founder
-- [Oliver Neal](https://shiverbugstudios.com/team/oliver-neal): Technical Director
-- [Sarah Childs](https://shiverbugstudios.com/team/sarah-childs): Character Concept Artist
-- [Connor Milburn](https://shiverbugstudios.com/team/connor-milburn): 3D Artist
-- [Megan Nicol](https://shiverbugstudios.com/team/megan-nicol): Character Concept Artist
-- [Patrick Agwuh](https://shiverbugstudios.com/team/patrick-agwuh): 3D Animator
-- [Aidan Hendry](https://shiverbugstudios.com/team/aidan-hendry): Sound Designer
-- [Harry](https://shiverbugstudios.com/team/harry): 3D Character Artist
-- [Avery](https://shiverbugstudios.com/team/avery): 3D Character Artist
-- [Alana](https://shiverbugstudios.com/team/alana): 3D Animator
-- [Josh Cairns](https://shiverbugstudios.com/team/josh-cairns): 3D Artist (talent pool)
-- [Madi Freck](https://shiverbugstudios.com/team/madi-freck): Social Media (talent pool)
-- [Charlie Pelling](https://shiverbugstudios.com/team/charlie-pelling): Narrative Designer (talent pool)
-- [Charlie Ashall](https://shiverbugstudios.com/team/charlie-ashall): Level Designer (talent pool)
-- [Garrett Windus](https://shiverbugstudios.com/team/garrett-windus): 3D Artist · Co-Founder (talent pool, Shiverbug alumni)
-- [Nathan Hopwood](https://shiverbugstudios.com/team/nathan-hopwood): 3D Artist (talent pool, Shiverbug alumni)
-- [Max Breeze](https://shiverbugstudios.com/team/max-breeze): Character Artist (talent pool, Shiverbug alumni)
-- [Evan Atherton-Elphick](https://shiverbugstudios.com/team/evan-atherton-elphick): Character Artist (talent pool, Shiverbug alumni)
+## Talent pool
+- Megan Nicol, Character Concept Artist
+- Ruby, Concept Artist
+- Harry, 3D Character Artist
+- Avery, 3D Character Artist
+- Elliot
+- Patrick Agwuh, 3D Animator
+- Alana, 3D Animator
+- Haku, 3D Animator
+- Aidan Hendry, Sound Designer
+- Charlie Pelling, Narrative Designer
+- Charlie Ashall, Level Designer
+- Madi Freck, Social Media
 
-Shiverbug Studios Ltd, company number 16485763, registered in England and Wales.
+## Recognition
+- Inclusivity Award, winner: Game Republic Awards 2026, November 2026
+- Industry Impact Award, shortlisted: Game Republic Awards 2026, October 2026
+- Tranzfuser 2025 Public Vote Winner: The most votes of any Tranzfuser team at ProtoPlay, Dundee, September 2025
+- Tranzfuser 2025: One of 21 teams picked for the UK Games Talent and Finance programme for new graduate studios
+- The Stable: Tees Valley Labs incubator, from October 2025
+- Game Republic member: The games industry network for the North of England

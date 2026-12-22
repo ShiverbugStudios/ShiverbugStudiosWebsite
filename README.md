@@ -1,150 +1,68 @@
 # Shiverbug Studios website
 
-The site at [shiverbugstudios.com](https://shiverbugstudios.com): the studio,
-*Out of Water*, co-development, the team, careers and the press kit.
-
-Static HTML built by a Python script, a hand-written stylesheet and one small
-script. No framework and no `node_modules`. GitHub Pages serves this
-repository as it is, so the built pages are committed.
-
-## Working on it
+The site at [shiverbugstudios.com](https://shiverbugstudios.com). It's plain HTML, one stylesheet and a handful of small scripts, put together by Python. There's no framework and nothing to install to change words or people. GitHub Pages serves this repository as it stands, so the finished pages are committed too. Its history is several hundred megabytes, and `git clone --depth 1` leaves that behind.
 
 ```bash
-python tools/build.py      # build every page from src/ and data/
-python tools/check.py      # links, headings, alt text, CSP rules, structured data
-python tools/serve.py      # preview at http://localhost:5173, served the way Pages serves it
+python tools/build.py --serve    # builds every page and shows the site at http://localhost:5173
+python tools/check.py            # links, headings, words for pictures, team words, weight
+python tools/visit.py            # uses the site in a hidden browser: the first screen, films, work, forms, every page at five sizes
 ```
 
-The build and the checker need nothing but Python 3.10 or later. CI runs both
-on every push and pull request, and fails if the committed pages differ from
-what the build produces, so always commit the build output with the change
-that caused it.
+## Putting it live
 
-## Where things live
+Whatever is on `main` is live a minute or two after it's pushed. GitHub runs the same two commands on every push to `main` and every pull request, and puts a red cross on it if something is wrong or a finished page doesn't match its source, but a red cross doesn't stop the site changing. So:
 
-| Path | What it is | Published? |
+1. Run `build.py` and `check.py`, and look at the pages you changed at http://localhost:5173. If you touched `src/js/` or `src/css/`, run `visit.py` too: GitHub doesn't.
+2. Commit what you edited and what the build wrote, together. Editing only `src/` or `data/`, on GitHub's website for example, changes nothing that visitors see.
+3. Push to `main`, look at the page on [shiverbugstudios.com](https://shiverbugstudios.com), and check for a green tick under [Actions](https://github.com/ShiverbugStudios/ShiverbugStudiosWebsite/actions).
+
+## Changing things
+
+| To change | Edit | Then run |
 | --- | --- | --- |
-| `src/layout.html` | The page shell: head, header, footer | No |
-| `src/pages/*.html` | One file per page: front matter, then the page | No |
-| `data/team.json` | Everyone on the site, and their words | No |
-| `data/work.json` | Disciplines, sets and portfolio pieces for co-development | No |
-| `data/site.json` | Studio facts, socials, form endpoints, the dated log on the home page | No |
-| `data/news.json` | The News page: the studio's LinkedIn posts, linked back to LinkedIn | No |
-| `data/images.json` | Written by `tools/images.py`: every image and its sizes | No |
-| `source/` | Master images the site's WebP files are made from | No |
-| `assets/css/site.css` | The stylesheet. Edit this one; the build writes `site.min.css` | Yes |
-| `assets/js/site.js` | Video pause controls, the work viewer, the contact form | Yes |
-| `assets/img/` | Generated WebP images. Never edit by hand | Yes |
-| `assets/brand/` | The logo in every colourway, plus the lockups `tools/logo.py` lays out for the header and footer | Yes |
-| `assets/tools/` | Logos of the software we work in, with where each came from | Yes |
-| `assets/press/*.zip` | Press archives, written by the build | Yes |
-| `*.html`, `team/*.html`, `sitemap.xml`, `llms.txt`, `robots.txt` | Written by the build | Yes |
+| Words on a page | `src/pages/<page>.html` | `build.py` |
+| Someone's details | `data/team.json` | `build.py` |
+| Links, history, awards | `data/site.json` | `build.py` |
+| News | `data/news.json` | `build.py` |
+| Work on Work with us and profiles | `data/work.json` | `build.py` |
+| What a picture shows, in words | `data/pictures.json` | `build.py` |
+| Colours, type, layout | `src/css/` | `build.py` |
+| What moves | `src/js/` | `build.py` |
+| A picture | put it in `source/`, in the right folder (`source/spare/` is for pictures the site isn't using) | `media.py`, `build.py` |
+| How Koopa and Kiko look when still | `tools/heroes.py`, which draws them out of the live scene | `heroes.py`, `media.py`, `press.py`, `cards.py`, `build.py` |
+| A game clip | `tools/film.py` says which take and which seconds. The full takes aren't in this repository: ask Oliver for them, then set `WEB_FILM` to their folder. The minute of play is cut in `film.py` and in `press.py` | `film.py`, `media.py`, `build.py` |
+| The press kit | `tools/press.py` | `press.py`, `build.py` |
+| Share pictures | `tools/cards.py` | `cards.py`, `build.py` |
 
-`_config.yml` is what keeps `source/`, `src/`, `data/` and `tools/` off the
-public site. GitHub Pages runs Jekyll over the repository, and that file's
-`exclude` list is the only thing between those folders and a public URL.
-Anything else you commit is published, so notes about the site do not live in
-this repository.
+The top of each file in `data/` and `tools/` says what every field does and what the script needs. `media.py`, `press.py`, `cards.py` and `heroes.py` need Pillow, `cards.py`, `heroes.py` and `visit.py` need Playwright, and `film.py` needs ffmpeg. `build.py` and `check.py` need only Python 3.12 or later.
 
-## Common jobs
+**Someone new.** Add them to `team` in `data/team.json` with whatever has arrived. They show on the Studio page straight away, are named under the faces on Home until there's a photo, and get their own page once their `about` is in. Put their photo in `source/team/` and name it in `photo`, then run `media.py`, `cards.py` and `build.py`.
 
-**Change someone's details.** Edit `data/team.json` and rebuild. The `tagline`
-and `about` fields are the person's own words: never rewrite them, not even to
-fix a typo, without asking them. The build deliberately leaves them untouched
-(the curly-apostrophe pass that tidies the studio's own copy skips them).
+**Someone leaves.** Move them to `talent`, with `"status": "active"` if the studio will still call on them or `"status": "former"` if not. They stay on the site, and so does their work: someone marked `former` moves to Alumni on the Studio page by themselves, and their own page says "former". Then run `build.py`. The site never says how many people work here, on purpose: it shows them by name instead. The build stops if Work with us still offers someone who has left, or shows something they made. A few sentences name people by hand, so search `src/pages` for their first name and check those too.
 
-**Add a person.** Put their photo in `source/team/`, add them to
-`data/team.json` (the `_readme` key lists every field), then run
-`python tools/images.py` to cut the portrait and `python tools/build.py`. If
-the framing is off, give them a `crop` of `[left, top, width]` as fractions of
-the photo and run `tools/images.py` again; it notices a changed crop. Aim for
-what the others have: the face centred, its middle about 42% of the way down,
-and about a third of the frame wide, or as close as the photo allows.
+**News.** Add the LinkedIn post's number, a headline and a sentence or two copied from it exactly. The date comes from the number. The newest post opens the page if it has a photo, and Home shows the newest three with something to look at. One is left out of that row by its number in `src/pages/index.html`: the award, which has a band of its own above it. When that band goes, take the number out too.
 
-**Hold a place for a new starter.** Add them to `team` with only an `id`, a
-`slug` and their `name`. They show in the studio section as a dashed "profile
-coming soon" card with Shana the moth in it, and get no page and no link until
-their `about` arrives. Add the rest as above as it comes in: a photo, role or
-tagline shows on their card straight away, still marked profile coming soon,
-and their page appears once their `about` does.
+**Things that go out of date.** The Youth Guarantee scheme on Careers runs until 31 March 2027 ([its own FAQ](https://teesvalley-ca.gov.uk/work/skills-support/youth-guarantee/youth-trailblazer-faqs/)), so check then whether that route is still open. That date is marked `data-until` in the page, and `check.py` calls it wrong once it has passed: mark any other date that runs out the same way. Careers also says no internships are running. Once the Steam page opens, search `src`, `tools/parts.py` and `data/site.json` for "Steam": several places say it's on the way.
 
-**Leadership.** The founders still on the team, plus anyone given
-`"lead": true` (the Technical Director), sit together at the top of the team
-page and beside the People section of the press page.
+## Rules
 
-**Someone leaves.** Move them to `talent` with `"status": "former"`. They stay
-in the talent pool on the team page with a Shiverbug alumni badge (Shana the
-moth, `assets/brand/moth-ink.svg`, which `tools/logo.py` writes), their
-structured data says `alumniOf`, and their pieces stay in the co-development
-galleries and on their profile. A founder who leaves keeps `"founder": true`,
-so they are still named as a founder in the press kit and the structured data.
+- `tagline` and `about` in `data/team.json` are people's own words, and so are the extracts in `data/news.json`. Never change them, not even a typo, without asking. The checker compares every profile with the data.
+- Photos of people stay as they were taken, backgrounds included. Crop them, nothing more.
+- Work on the site has a title and the name of whoever made it, and no description. The same goes for captions elsewhere: if a visitor wouldn't miss it, leave it out.
+- Client work never goes on the site.
+- Everything outside the folders listed in `_config.yml` is public the moment it's pushed to `main`, and this repository is public too.
+- Nothing here sets a cookie. If that ever changes, the Privacy page has to change with it.
 
-**Add a portfolio piece.** Put the image in `source/work/`, add an entry to
-`data/work.json` (credited to one person, filed under one discipline, with alt
-text), run `python tools/images.py`, then build. Client work never goes on the
-site. Pieces that belong together, such as every board for one character, go
-in a set: name it in `sets` and give each piece that `set`. A set shows as one
-card, its first piece the cover and the rest as thumbnails under it, and the
-viewer steps through them all. A set is one person's work in one discipline.
+## How it looks, and why
 
-**Add an entry to the log on the home page.** Add it to `log` in
-`data/site.json`. A photo is optional and needs an image in `data/images.json`.
+The studio makes games that bring people together, so the site is a split screen that closes. Koopa's sea and Kiko's sky are two flat colours with one line between them, leaning 78 degrees, and on the first page they meet and the line becomes the water. That line is the only decoration: it divides panels, opens pages and fills buttons. Corners are square, colours are flat, and coral belongs to the crabs. Headlines are in Anybody and everything else is in Atkinson Hyperlegible Next, both free to use under the SIL Open Font License.
 
-**Add a LinkedIn post to News.** Add it to `data/news.json`: the number from
-the post's `feed/update/urn:li:activity:<id>` address, our headline, and a
-short extract copied exactly from the post. The date is worked out from the
-id. To show the post's picture, save it as `source/news/<id>.jpg` and run
-`python tools/images.py`. The newest three also appear on the home page.
+Everything that moves is silent, stops with one button at the top of the page, and never starts for people whose device asks for less movement. The heroes on the first page are the game's own models, played by `src/js/stage.js`, read by `rig.js` and drawn by `paint.js` on the sea in `water.js`, with no library. Their models and moves are in `assets/heroes/heroes.bin`; the script that packs that file from the game isn't in this repository, so ask Oliver for it if either changes.
 
-**Change a page.** Edit its file in `src/pages/`. Inside a page, `{{ ... }}` is
-a call to one of the helpers at the bottom of `tools/build.py`, for example
-`{{ img("game/cove", "alt text", sizes="50vw") }}`, `{{ people_grid("leadership") }}`
-or `{{ email() }}`.
+## Addresses
 
-## Images
-
-`tools/images.py` makes every image the site serves from the masters in
-`source/`, at several widths, as WebP, and records them in `data/images.json`.
-It needs Pillow and fontTools (`pip install pillow fonttools brotli`). It only
-redoes what changed; `--force` redoes everything, including the social cards
-in `assets/img/og/` and the icons in `assets/icons/`.
-
-The stickers (Koopa, Kiko and the crabs with a white die-cut border) are made
-from the game's own UI icons and from renders of the prefabs in the Unity
-project, taken from the Out of Water wiki. `tools/images.py` adds the border.
-
-## Design notes
-
-The reasoning is at the top of `assets/css/site.css`, and it is worth reading
-before changing the look. In short:
-
-- **The colours are the game's.** Ink is the outline colour Out of Water draws
-  round its title and UI text, cream is its UI text colour, gold is its "you
-  are here" colour, and the deep sea tones are its menu surfaces. Cyan is the
-  logo's.
-- **Buttons are the game's menu tiles**, a flat fill with a darker bottom edge
-  that disappears when pressed. Nothing else gets that edge.
-- **Headings are Luckiest Guy; text is Nunito**, the faces of the studio's
-  pitch decks. Luckiest Guy has one weight and is capitals only, so it is never
-  set bold and never used for anything a sentence long. Both are self-hosted,
-  cut down by `tools/fonts.py`, so no page contacts Google.
-- **Nothing moves on its own** apart from the game footage and the sets marked
-  `autoplay` in `data/work.json` (the crabs and the parrots), which step on
-  every six seconds. Both have a pause button, hold still off screen, and do
-  not move for anyone who has asked for reduced motion.
-- **Copy has no em dashes**, the same house rule as the wiki. `tools/check.py`
-  enforces it in `src/` and in `data/site.json` and `data/work.json`.
-
-## Hosting
-
-GitHub Pages, from the root of `main`, on the custom domain in `CNAME`. Pages
-serves `out-of-water.html` at `/out-of-water`, which is the address every
-link uses. The old addresses (`games.html`, `co-dev.html`, `join.html`,
-`team-member.html?p=...`) are small redirect pages written by the build so
-old links keep working.
+Pages serves `studio.html` at `/studio`, which is how every link is written. Old addresses (`games.html`, `co-dev.html`, `join.html`, `team/` and `team-member.html?p=…`) still work and send people on.
 
 ## Licence
 
-The code is free to learn from. The Shiverbug Studios name, logo, the Out of
-Water characters, artwork, screenshots and team photographs are © Shiverbug
-Studios Ltd or the people who made them, and are not licensed for reuse.
+The code is free to learn from. The Shiverbug Studios name and logo, Out of Water, its characters and pictures, the team's work and photographs belong to Shiverbug Studios Ltd or the people who made them, and aren't licensed for reuse.

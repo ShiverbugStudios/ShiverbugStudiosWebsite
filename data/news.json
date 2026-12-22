@@ -1,9 +1,57 @@
 {
-  "_readme": "The News page: the studio's LinkedIn posts, newest first on the page (order here does not matter). Each post links back to LinkedIn, where the whole post and its comments live. id is the number in the post's address, linkedin.com/feed/update/urn:li:activity:<id>, and the date comes from it too, so there is no date to type. title is our headline for the post. excerpt is one or two short passages copied from the post exactly as posted (the site shows an extract, never a rewrite). details is optional: short facts for an event. people are slugs from team.json for anyone tagged who is on the site. For a picture, either set image to a name in data/images.json, or save the post's own image as source/news/<id>.jpg (or .png) and run tools/images.py: it is picked up by the id.",
+  "_readme": "The News page: the studio's LinkedIn posts, newest first on the page (order here does not matter). Each post links back to LinkedIn, where the whole post and its comments live. id is the number in the post's address, linkedin.com/feed/update/urn:li:activity:<id>, and the date comes from it too, so there is no date to type. title is our headline for the post. excerpt is one or two short passages copied from the post exactly as posted (the site shows an extract, never a rewrite). details is optional: short facts for an event. people are slugs from team.json for anyone tagged in the post who is on the site, and can be left out. For a picture, set image to a name in data/media.json, alt to what it shows, and at to where its middle is if it's cropped badly. If somebody outside the studio took it, get their say-so first and put credit to 'Photo by' and their name: it shows with the photo, and the photo stays out of the press kit.",
 
   "profile": "https://www.linkedin.com/company/shiverbug-studios",
 
   "posts": [
+    {
+      "id": "7532099201246363649",
+      "title": "We won the Inclusivity Award at the Game Republic Awards",
+      "excerpt": [
+        "We are happy to announce we won The Inclusivity Award!",
+        "A big thanks to the team, inclusivity doesnt just come from the top, this award belongs to the entire team making an incredibly inclusive work environment."
+      ],
+      "image": "photos/gamayo-directors-2026",
+      "at": "50% 26%",
+      "alt": "Oliver Neal, Fee Laming who presented the award, Lewis Mennim holding the glass trophy, and Ryan Hughes, in front of the Game Republic Awards sponsor wall.",
+      "people": ["oliver-neal", "lewis-mennim", "ryan-hughes"]
+    },
+    {
+      "id": "7530949084241653762",
+      "title": "Out of Water at GameBridge x Animex",
+      "excerpt": [
+        "It was great watching people sit down and play it together. Thanks to everyone who came over and had a go, and to GameBridge and Animex for having us."
+      ],
+      "image": "play/pier-hats",
+      "alt": "Koopa in a crown and Kiko in an explorer's hat on a wooden pier.",
+      "at": "44% 50%",
+      "people": []
+    },
+    {
+      "id": "7526723373175877633",
+      "title": "Megan on the Women in Concept Art panel",
+      "excerpt": [
+        "So proud to see the newer members of our team doing amazing things!"
+      ],
+      "people": ["megan-nicol"]
+    },
+    {
+      "id": "7520832945578790912",
+      "title": "Shortlisted for the Industry Impact Award",
+      "excerpt": [
+        "This one is pretty important to us, especially as we are so early in our journey. We have received a lot of help, support and advice from other studios who have been in our position - and have been doing our best to give back as much as we can."
+      ],
+      "people": []
+    },
+    {
+      "id": "7515778860127428611",
+      "title": "Off to Game Republic New Horizons",
+      "excerpt": [
+        "If you’re a small indie studio starting out, feel free to reach out: we can offer support with stylised environment art, concept art and technical development."
+      ],
+      "details": ["14th-16th October", "Middlesbrough Football Club"],
+      "people": ["lewis-mennim", "oliver-neal"]
+    },
     {
       "id": "7500939437250461697",
       "title": "Heading to the North East Game Dev Meetup",
@@ -13,16 +61,6 @@
       ],
       "details": ["Friday 4th September", "Bealim House, Newcastle", "6pm-11pm"],
       "people": ["lewis-mennim", "ryan-hughes", "oliver-neal", "connor-milburn", "madi-freck"]
-    },
-    {
-      "id": "7495796815179743232",
-      "title": "The first version of this website went live",
-      "excerpt": [
-        "Shiverbug Studios has a new home on the web",
-        "Twelve designers, artists and programmers in North East England, still on a mission to bring family gaming night back to the sofa."
-      ],
-      "alt": "The home page of the first Shiverbug Studios website: a dark page with the headline We Build Games, Yours and Ours, beside the white moth logo.",
-      "people": []
     },
     {
       "id": "7493692368643186688",
@@ -36,17 +74,9 @@
       "excerpt": [
         "We came home buzzing with ideas (and a few sunburns). It was a genuine pleasure meeting so many developers, publishers and platform holders who love games as much as we do."
       ],
-      "image": "photos/brighton-team-2026",
-      "alt": "Seven of the team on Brighton seafront in the sun, wearing Develop:Brighton lanyards.",
-      "people": ["lewis-mennim", "ryan-hughes", "garrett-windus", "connor-milburn", "nathan-hopwood", "josh-cairns", "sarah-childs", "oliver-neal"]
-    },
-    {
-      "id": "7478734431206330369",
-      "title": "Off to Develop:Brighton",
-      "excerpt": [
-        "We are incredibly excited to pack our gear and head way down south from Monday 13th - Thursday 16th for a week full of networking..."
-      ],
-      "people": ["lewis-mennim", "ryan-hughes", "garrett-windus", "connor-milburn", "nathan-hopwood", "josh-cairns", "sarah-childs"]
+      "image": "photos/brighton-founders-2026",
+      "alt": "Ryan Hughes, Lewis Mennim and Garrett Windus on Brighton seafront in studio T-shirts.",
+      "people": ["lewis-mennim", "ryan-hughes", "garrett-windus", "connor-milburn", "josh-cairns", "sarah-childs", "oliver-neal"]
     },
     {
       "id": "7472966297325244417",
@@ -58,7 +88,7 @@
     },
     {
       "id": "7470384438753857536",
-      "title": "Three new starters, and sponsoring Gamebridge",
+      "title": "Three new starters, and sponsoring GameBridge",
       "excerpt": [
         "First up, a massive welcome to three incredibly talented Teesside University alumni: Sarah Childs, Connor Milburn, and Charlie Ashall!",
         "We also had the amazing opportunity to sponsor Gamebridge this year!"
@@ -72,14 +102,6 @@
         "The level of talent coming out of both the second and final-year students at Teesside University is absolutely wild."
       ],
       "people": []
-    },
-    {
-      "id": "7459175530525990913",
-      "title": "Heading to ExpoTees",
-      "excerpt": [
-        "We aren't just looking for students who finished their assignments; we want to chat to those with a real passion behind what they have created!"
-      ],
-      "people": ["lewis-mennim", "garrett-windus", "ryan-hughes"]
     }
   ]
 }

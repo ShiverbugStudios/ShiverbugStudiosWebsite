@@ -1,5 +1,5 @@
 {
-  "_readme": "Everyone on the site. Edit this, then run python tools/build.py. Fields: id (the old ?p= slug, kept so team-member.html?p=... links still land), slug (the page address, team/<slug>), name, role, pronouns (optional), tagline and about (the person's own words: never rewrite them; about is a list of paragraphs and may hold links, written as the other person's slug e.g. 'lewis-mennim.html', which the build turns into /team/lewis-mennim), favourite ('turtle', 'seagull' or 'crab': which of the two heroes they back, or the villains' crab army, shown as Team Turtle, Team Seagull or Team Crab), socials (list of {label, url}), status (talent pool only: 'active' or 'former'), founder (true for the three people who founded the studio, including any who have since left), lead (true for someone on the team who runs the studio alongside the founders, e.g. the Technical Director; shown with them at the top of the team page), photo (a file in source/team; someone with only an id, slug and name is a slot for a new starter, shown as a 'profile coming soon' card until their photo, role and words arrive; fill in whatever has arrived and the card shows it, still marked profile coming soon until their about arrives), crop (optional [left, top, width] as fractions of the photo, for the 4:5 portrait tools/images.py cuts; leave it out to take the full width from the top), joinedVia (optional: how someone on the team joined, when it was not Teesside University's internship scheme, e.g. 'Trailblazer'; everyone else on the team apart from the founders is listed as a Teesside intern on the careers page), knowsAbout (optional, for search engines), metaDescription (optional search snippet, when the first sentence of about will not do). A person with no about text is treated as unfinished: no profile link, no page.",
+  "_readme": "Everyone on the site. Edit this, then run python tools/build.py. Fields: id (the old ?p= slug, kept so team-member.html?p=... links still land), slug (the page address, team/<slug>), name, role, pronouns (optional), tagline and about (the person's own words: never rewrite them; about is a list of paragraphs and may hold links, written as the other person's slug e.g. 'lewis-mennim.html', which the build turns into /team/lewis-mennim), favourite ('turtle', 'seagull' or 'crab': which of the two heroes they back, or the villains' crab army, shown as Team Turtle, Team Seagull or Team Crab), socials (list of {label, url}), status (talent only: 'active' for the talent pool, people the studio calls on from project to project, or 'former' for alumni), founder (true for the three people who founded the studio, including any who have since left), photo (a file in source/team; someone with only an id, slug and name still gets their panel, with their initial, or the crab for Team Crab, in place of a photo; fill in whatever has arrived and the panel shows it, and once their about is in they get a page of their own), crop (optional [left, top, width] as fractions of the photo, for the 4:5 portrait tools/media.py makes; leave it out to take the full width from the top), lean (optional: how far right of the middle the face sits in that portrait, as a fraction, so the leaning panels keep it in view), intern (true for anyone who started as a Teesside University intern, wherever they are now: the careers page lists them), knowsAbout (optional, for search engines), metaDescription (optional: what a search result says about them; without one it gives their name, role and the studio). A person with no about text is treated as unfinished: no profile link, no page.",
   "team": [
     {
       "id": "lewis",
@@ -24,6 +24,7 @@
           "url": "https://x.com/lewismennim"
         }
       ],
+      "metaDescription": "Lewis Mennim - CEO and co-founder of Shiverbug Studios, the independent game studio in Middlesbrough making Out of Water.",
       "photo": "lewis-mennim.webp",
       "crop": [0.268, 0.223, 0.444],
       "founder": true
@@ -47,6 +48,7 @@
           "url": "https://www.linkedin.com/in/ryan-hughes-655127287/"
         }
       ],
+      "metaDescription": "Ryan Hughes - CFO and co-founder of Shiverbug Studios, the independent game studio in Middlesbrough making Out of Water.",
       "photo": "ryan-hughes.webp",
       "crop": [0.308, 0.172, 0.444],
       "founder": true
@@ -82,9 +84,9 @@
           "url": "https://www.linkedin.com/in/oliver-neal-197b74290"
         }
       ],
+      "metaDescription": "Oliver Neal - Technical Director at Shiverbug Studios. Works in Unity and C#, with a First in Games Development from Teesside University.",
       "photo": "oliver-neal.webp",
-      "crop": [0.228, 0.271, 0.444],
-      "lead": true
+      "crop": [0.228, 0.271, 0.444]
     },
     {
       "id": "sarah",
@@ -122,7 +124,9 @@
       ],
       "metaDescription": "Sarah Childs - Character Concept Artist at Shiverbug Studios. Fantasy, historical and RPG character design driven by research and world-building.",
       "photo": "sarah-childs.webp",
-      "crop": [0, 0.004, 1]
+      "lean": 0.17,
+      "crop": [0, 0.004, 1],
+      "intern": true
     },
     {
       "id": "connor",
@@ -148,8 +152,71 @@
       ],
       "metaDescription": "Connor Milburn - 3D Artist at Shiverbug Studios. Environment and prop artist working in Blender, ZBrush, the Substance Suite, Unreal Engine and Unity.",
       "photo": "connor-milburn.webp",
-      "crop": [0.019, 0.095, 0.945]
+      "crop": [0.019, 0.095, 0.945],
+      "intern": true
     },
+    {
+      "id": "evan",
+      "slug": "evan-atherton-elphick",
+      "name": "Evan Atherton-Elphick",
+      "role": "Character Artist",
+      "pronouns": "he/him",
+      "tagline": "I always stay curious!",
+      "about": [
+        "Recent graduate from Teesside University with First Class Honours, I have a passion for 3D art and creating fun, interesting, and expressive stuff! I'm always trying to improve my skills and display my ideas in the most comprehensive ways possible.",
+        "Also a big fan of cinema and games as an artform, I always stay curious!"
+      ],
+      "favourite": "seagull",
+      "socials": [
+        {
+          "label": "ArtStation",
+          "url": "https://www.artstation.com/atherton-elphick"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/evan-atherton-elphick-74759a2a2/"
+        }
+      ],
+      "metaDescription": "Evan Atherton-Elphick - Character Artist at Shiverbug Studios. A Teesside graduate making fun, expressive characters in 3D.",
+      "photo": "evan-atherton-elphick.jpg",
+      "crop": [0, 0.026, 1]
+    },
+    {
+      "id": "josh",
+      "slug": "josh-cairns",
+      "name": "Josh Cairns",
+      "role": "3D Artist",
+      "pronouns": "he/him",
+      "tagline": "Maybe a little autistic about Dinosaurs",
+      "about": [
+        "I'm Josh, a stylised 3D Environment Artist specialising in Blender, ZBrush, Substance Painter, Unreal Engine, and with a limited knowledge of Unity. I've been passionate about games for as long as I can remember; games like Crash Bandicoot, Ratchet and Clank and Shadow of the Colossus were some of my favourite games growing up, all of them with absolutely breath-taking environments that I always look to for inspiration.",
+        "One of my favourite things about being a 3D Artist is the entire development process. I find it incredibly satisfying going from a simple blockout to a complete 3D model within a game engine. It provides a sense of pride and accomplishment (I am not quoting EA, don't dig into it) seeing how far a model can come along, and for me that goes for everything I model. I go into each development with the same passion and drive: no matter how big or small the asset is, I'll make sure it's PERFECT.",
+        "Outside of games I'm a massive nerd for practically everything, particularly Dinosaurs, DC and Star Wars, and I happen to be an avid football enjoyer (I use avid lightly, RAWA)."
+      ],
+      "favourite": "turtle",
+      "socials": [
+        {
+          "label": "ArtStation",
+          "url": "https://www.artstation.com/joshuacairnsenvironmentartist"
+        }
+      ],
+      "metaDescription": "Josh Cairns - 3D Artist at Shiverbug Studios. A stylised environment artist working in Blender, ZBrush, Substance Painter and Unreal.",
+      "photo": "josh-cairns.webp",
+      "crop": [0.298, 0.198, 0.444]
+    },
+    {
+      "id": "aaron",
+      "slug": "aaron",
+      "name": "Aaron",
+      "role": "Junior Game Designer"
+    },
+    {
+      "id": "toby",
+      "slug": "toby",
+      "name": "Toby"
+    }
+  ],
+  "talent": [
     {
       "id": "megan",
       "slug": "megan-nicol",
@@ -182,8 +249,103 @@
         "Creature Design",
         "2D Art"
       ],
+      "metaDescription": "Megan Nicol - Character Concept Artist in the Shiverbug Studios talent pool. A 2D artist who specialises in character and creature design.",
       "photo": "megan-nicol.webp",
-      "crop": [0, 0.062, 1]
+      "crop": [0, 0.062, 1],
+      "intern": true,
+      "status": "active"
+    },
+    {
+      "id": "ruby",
+      "slug": "ruby",
+      "name": "Ruby",
+      "role": "Concept Artist",
+      "pronouns": "she/her",
+      "status": "active"
+    },
+    {
+      "id": "harry",
+      "slug": "harry",
+      "name": "Harry",
+      "role": "3D Character Artist",
+      "pronouns": "he/him",
+      "tagline": "bang bang character art man",
+      "about": [
+        "I'm a 3D Character Artist who loves making these cute little creatures and the super cool big guys. I sculpt in ZBrush, retopologize (and hard-surface) in Blender and texture in Substance Painter. I'm out there and lovin' every minute of it!",
+        "Working with concept artists is my favourite part of being a 3D Artist, course I enjoy makin' my own stuff but the feeling of making a grand idea come to life, seeing it move around in a 3D space is unreal. In my free time I like sculpting my own characters part of a dark fantasy book I'm writing for fun. I get my inspirations from fantasy series' like Game of Thrones and anime like Attack on Titan, then in games it's gotta be the Legend of Zelda series. Making characters has to be one of the most fun things in existence but I could be biased."
+      ],
+      "favourite": "turtle",
+      "socials": [
+        {
+          "label": "ArtStation",
+          "url": "https://www.artstation.com/icarianarts"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/harrypoobala/"
+        },
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/harrypoobala/"
+        }
+      ],
+      "metaDescription": "Harry - 3D Character Artist in the Shiverbug Studios talent pool. Sculpts in ZBrush, retopologises in Blender and textures in Substance Painter.",
+      "photo": "harry.webp",
+      "crop": [0.097, 0, 0.8],
+      "intern": true,
+      "status": "active"
+    },
+    {
+      "id": "avery",
+      "slug": "avery",
+      "name": "Avery",
+      "role": "3D Character Artist",
+      "pronouns": "he/they",
+      "tagline": "too little time, too many hobbies",
+      "about": [
+        "Video games and art have always been a relaxing, comforting space for me, and I have always been interested in how things work behind the scenes and the ways people come together to create an experience. From my experience so far, being part of a team and seeing something you had a hand in come together is incredibly rewarding.",
+        "I think the most memorable gaming moment for me was playing Sinistar as a kid, from one of the Midway arcade collections. The simplicity of the game, but the oppressive tension of the gameplay and Sinistar's eldritch-like nature, made me experience the first game where I was scared to pick up a controller (though as an adult it's remarkably funny to look back on).",
+        "Currently I'm playing Warframe and learning to play Deadlock (as someone interested in character designs, it's got some of the best modern interpretations of certain character archetypes, and that caught me like a moth to a flame), and praying my team lets me make some silly mistakes."
+      ],
+      "favourite": "turtle",
+      "socials": [
+        {
+          "label": "ArtStation",
+          "url": "https://www.artstation.com/grenoino"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/avery-elias-cook-44a38a231"
+        }
+      ],
+      "metaDescription": "Avery - 3D Character Artist in the Shiverbug Studios talent pool. Likes being part of a team and seeing something they had a hand in come together.",
+      "photo": "avery.jpg",
+      "lean": 0.06,
+      "crop": [0.133, 0.04, 0.867],
+      "intern": true,
+      "status": "active"
+    },
+    {
+      "id": "elliot",
+      "slug": "elliot",
+      "name": "Elliot",
+      "pronouns": "he/him",
+      "tagline": "Turning cubes into environments worth exploring",
+      "favourite": "seagull",
+      "socials": [
+        {
+          "label": "ArtStation",
+          "url": "https://www.artstation.com/ellliothunter"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/ellliothunter/"
+        }
+      ],
+      "photo": "elliot.jpg",
+      "crop": [0, 0.062, 1],
+      "intern": true,
+      "status": "active"
     },
     {
       "id": "patrick",
@@ -216,8 +378,44 @@
           "url": "https://www.instagram.com/pats_toons/"
         }
       ],
+      "metaDescription": "Patrick Agwuh - 3D Animator in the Shiverbug Studios talent pool. A First-Class 3D Animation graduate from Teesside University.",
       "photo": "patrick-agwuh.webp",
-      "crop": [0.105, 0, 0.8]
+      "crop": [0.105, 0, 0.8],
+      "intern": true,
+      "status": "active"
+    },
+    {
+      "id": "alana",
+      "slug": "alana",
+      "name": "Alana",
+      "role": "3D Animator",
+      "pronouns": "she/her",
+      "tagline": "passionate about character animation and stylised worlds.",
+      "favourite": "crab",
+      "about": [
+        "I’m a 3D Animation student at Teesside University with a background in Environmental Design. I’m especially interested in character animation, stylised visuals and visual storytelling, and I enjoy bringing personality and emotion into characters through movement.",
+        "I mainly work with Maya and Blender, and I like exploring different workflows and styles to develop new ideas. My design background has also given me a strong interest in composition, atmosphere and world-building, which I enjoy combining with animation to create expressive characters and engaging worlds."
+      ],
+      "socials": [
+        {
+          "label": "Portfolio",
+          "url": "https://pan.baidu.com/s/18gItAUK3hh0yvl4KNal27A?pwd=25v2"
+        }
+      ],
+      "metaDescription": "Alana - 3D Animator in the Shiverbug Studios talent pool. A 3D Animation student at Teesside University with a background in Environmental Design.",
+      "photo": "alana.jpg",
+      "crop": [0.14, 0.125, 0.7],
+      "intern": true,
+      "status": "active"
+    },
+    {
+      "id": "haku",
+      "slug": "haku",
+      "name": "Haku",
+      "role": "3D Animator",
+      "pronouns": "she/her",
+      "favourite": "crab",
+      "status": "active"
     },
     {
       "id": "aidan",
@@ -245,147 +443,56 @@
           "url": "https://x.com/honeydewdsound"
         }
       ],
-      "metaDescription": "Aidan Hendry - Sound Designer at Shiverbug Studios. A sound designer with a First Class BA in Digital Music and an MA in Sound Design.",
+      "metaDescription": "Aidan Hendry - Sound Designer in the Shiverbug Studios talent pool. A sound designer with a First Class BA in Digital Music and an MA in Sound Design.",
       "photo": "aidan-hendry.webp",
       "crop": [0.086, 0.039, 0.725],
-      "joinedVia": "Outside the Teesside scheme"
+      "status": "active"
     },
     {
-      "id": "harry",
-      "slug": "harry",
-      "name": "Harry",
-      "role": "3D Character Artist",
+      "id": "charlie-p",
+      "slug": "charlie-pelling",
+      "name": "Charlie Pelling",
+      "role": "Narrative Designer",
       "pronouns": "he/him",
-      "tagline": "bang bang character art man",
+      "tagline": "It's bread",
       "about": [
-        "I'm a 3D Character Artist who loves making these cute little creatures and the super cool big guys. I sculpt in ZBrush, retopologize (and hard-surface) in Blender and texture in Substance Painter. I'm out there and lovin' every minute of it!",
-        "Working with concept artists is my favourite part of being a 3D Artist, course I enjoy makin' my own stuff but the feeling of making a grand idea come to life, seeing it move around in a 3D space is unreal. In my free time I like sculpting my own characters part of a dark fantasy book I'm writing for fun. I get my inspirations from fantasy series' like Game of Thrones and anime like Attack on Titan, then in games it's gotta be the Legend of Zelda series. Making characters has to be one of the most fun things in existence but I could be biased."
+        "I'm an aspiring Narrative Designer with a passion for creating immersive storytelling and loveable characters for people to enjoy. I've always loved playing through games and being left with a bittersweet feeling. That's how you know a game is great.",
+        "My love for narrative began when I first played The Walking Dead Telltale series and realised how much one decision could spin a story and impact the future of your journey.",
+        "At Shiverbug I write the voice lines for our characters, move the narrative forward and make the journey worth experiencing.",
+        "Some of my all time favourite games are Silent Hill 2/3, Red Dead Redemption 1/2 and Cyberpunk 2077."
       ],
       "favourite": "turtle",
-      "socials": [
-        {
-          "label": "ArtStation",
-          "url": "https://www.artstation.com/icarianarts"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://www.linkedin.com/in/harrypoobala/"
-        },
-        {
-          "label": "Instagram",
-          "url": "https://www.instagram.com/harrypoobala/"
-        }
-      ],
-      "photo": "harry.webp",
-      "crop": [0.097, 0, 0.8]
+      "status": "active",
+      "metaDescription": "Charlie Pelling - Narrative Designer in the Shiverbug Studios talent pool. Narrative designer focused on immersive storytelling and characters players remember.",
+      "photo": "charlie-pelling.jpg"
     },
     {
-      "id": "elliot",
-      "slug": "elliot",
-      "name": "Elliot",
+      "id": "charlie-a",
+      "slug": "charlie-ashall",
+      "name": "Charlie Ashall",
+      "role": "Level Designer",
       "pronouns": "he/him",
-      "tagline": "Turning cubes into environments worth exploring",
-      "favourite": "seagull",
-      "socials": [
-        {
-          "label": "ArtStation",
-          "url": "https://www.artstation.com/ellliothunter"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://www.linkedin.com/in/ellliothunter/"
-        }
-      ],
-      "photo": "elliot.jpg",
-      "crop": [0, 0.062, 1]
-    },
-    {
-      "id": "avery",
-      "slug": "avery",
-      "name": "Avery",
-      "role": "3D Character Artist",
-      "pronouns": "he/they",
-      "tagline": "too little time, too many hobbies",
+      "tagline": "Neurospicy, with lots of flavor",
       "about": [
-        "Video games and art have always been a relaxing, comforting space for me, and I have always been interested in how things work behind the scenes and the ways people come together to create an experience. From my experience so far, being part of a team and seeing something you had a hand in come together is incredibly rewarding.",
-        "I think the most memorable gaming moment for me was playing Sinistar as a kid, from one of the Midway arcade collections. The simplicity of the game, but the oppressive tension of the gameplay and Sinistar's eldritch-like nature, made me experience the first game where I was scared to pick up a controller (though as an adult it's remarkably funny to look back on).",
-        "Currently I'm playing Warframe and learning to play Deadlock (as someone interested in character designs, it's got some of the best modern interpretations of certain character archetypes, and that caught me like a moth to a flame), and praying my team lets me make some silly mistakes."
+        "I'm a level designer that works in Unreal and Unity. I graduated from Teesside University in July 2025 with First Class Honours in Game Design, and am currently studying a masters in Game Design. I joined Shiverbug in May of 2026 as a level designer.",
+        "Some of my favourite games are Sonic X Shadow Generations, Resident Evil and Hades 1/2. My favourite part of games is the level design and creating different worlds and levels for players to explore and be guided through.",
+        "Outside of games, I also like to take part in the One Piece TCG (a revolutionary Army player) and explore different pieces of media."
       ],
       "favourite": "turtle",
-      "socials": [
-        {
-          "label": "ArtStation",
-          "url": "https://www.artstation.com/grenoino"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://www.linkedin.com/in/avery-elias-cook-44a38a231"
-        }
-      ],
-      "photo": "avery.jpg",
-      "crop": [0.133, 0.04, 0.867]
-    },
-    {
-      "id": "alana",
-      "slug": "alana",
-      "name": "Alana",
-      "role": "3D Animator",
-      "pronouns": "she/her",
-      "tagline": "passionate about character animation and stylised worlds.",
-      "favourite": "crab",
-      "about": [
-        "I’m a 3D Animation student at Teesside University with a background in Environmental Design. I’m especially interested in character animation, stylised visuals and visual storytelling, and I enjoy bringing personality and emotion into characters through movement.",
-        "I mainly work with Maya and Blender, and I like exploring different workflows and styles to develop new ideas. My design background has also given me a strong interest in composition, atmosphere and world-building, which I enjoy combining with animation to create expressive characters and engaging worlds."
-      ],
       "socials": [
         {
           "label": "Portfolio",
-          "url": "https://pan.baidu.com/s/18gItAUK3hh0yvl4KNal27A?pwd=25v2"
-        }
-      ],
-      "photo": "alana.jpg",
-      "crop": [0.14, 0.125, 0.7]
-    },
-    {
-      "id": "ruby",
-      "slug": "ruby",
-      "name": "Ruby",
-      "role": "Concept Artist",
-      "pronouns": "she/her"
-    },
-    {
-      "id": "haku",
-      "slug": "haku",
-      "name": "Haku",
-      "role": "3D Animator",
-      "pronouns": "she/her",
-      "favourite": "crab"
-    }
-  ],
-  "talent": [
-    {
-      "id": "josh",
-      "slug": "josh-cairns",
-      "name": "Josh Cairns",
-      "role": "3D Artist",
-      "pronouns": "he/him",
-      "tagline": "Maybe a little autistic about Dinosaurs",
-      "about": [
-        "I'm Josh, a stylised 3D Environment Artist specialising in Blender, ZBrush, Substance Painter, Unreal Engine, and with a limited knowledge of Unity. I've been passionate about games for as long as I can remember; games like Crash Bandicoot, Ratchet and Clank and Shadow of the Colossus were some of my favourite games growing up, all of them with absolutely breath-taking environments that I always look to for inspiration.",
-        "One of my favourite things about being a 3D Artist is the entire development process. I find it incredibly satisfying going from a simple blockout to a complete 3D model within a game engine. It provides a sense of pride and accomplishment (I am not quoting EA, don't dig into it) seeing how far a model can come along, and for me that goes for everything I model. I go into each development with the same passion and drive: no matter how big or small the asset is, I'll make sure it's PERFECT.",
-        "Outside of games I'm a massive nerd for practically everything, particularly Dinosaurs, DC and Star Wars, and I happen to be an avid football enjoyer (I use avid lightly, RAWA)."
-      ],
-      "favourite": "turtle",
-      "socials": [
+          "url": "https://charlieashall7.wixsite.com/rephrase-and-suggest"
+        },
         {
-          "label": "ArtStation",
-          "url": "https://www.artstation.com/joshuacairnsenvironmentartist"
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/charlie-ashall-designer/"
         }
       ],
       "status": "active",
-      "metaDescription": "Josh Cairns - 3D Artist in the Shiverbug Studios talent pool. A stylised environment artist working in Blender, ZBrush, Substance Painter and Unreal.",
-      "photo": "josh-cairns.webp",
-      "crop": [0.298, 0.198, 0.444]
+      "metaDescription": "Charlie Ashall - Level Designer in the Shiverbug Studios talent pool. Works in Unreal and Unity, with a First in Game Design from Teesside University.",
+      "photo": "charlie-ashall.webp",
+      "crop": [0.254, 0.02, 0.656]
     },
     {
       "id": "madi",
@@ -414,54 +521,9 @@
         }
       ],
       "status": "active",
+      "metaDescription": "Madi Freck - Social Media in the Shiverbug Studios talent pool. A 2D animation and stop-motion artist from Teesside University.",
       "photo": "madi-freck.webp",
       "crop": [0.247, 0.058, 0.727]
-    },
-    {
-      "id": "charlie-p",
-      "slug": "charlie-pelling",
-      "name": "Charlie Pelling",
-      "role": "Narrative Designer",
-      "pronouns": "he/him",
-      "tagline": "It's bread",
-      "about": [
-        "I'm an aspiring Narrative Designer with a passion for creating immersive storytelling and loveable characters for people to enjoy. I've always loved playing through games and being left with a bittersweet feeling. That's how you know a game is great.",
-        "My love for narrative began when I first played The Walking Dead Telltale series and realised how much one decision could spin a story and impact the future of your journey.",
-        "At Shiverbug I write the voice lines for our characters, move the narrative forward and make the journey worth experiencing.",
-        "Some of my all time favourite games are Silent Hill 2/3, Red Dead Redemption 1/2 and Cyberpunk 2077."
-      ],
-      "favourite": "turtle",
-      "status": "active",
-      "metaDescription": "Charlie Pelling - Narrative Designer in the Shiverbug Studios talent pool. Narrative designer focused on immersive storytelling and characters players remember.",
-      "photo": "charlie-pelling.jpg",
-      "joinedVia": "Trailblazer"
-    },
-    {
-      "id": "charlie-a",
-      "slug": "charlie-ashall",
-      "name": "Charlie Ashall",
-      "role": "Level Designer",
-      "pronouns": "he/him",
-      "tagline": "Neurospicy, with lots of flavor",
-      "about": [
-        "I'm a level designer that works in Unreal and Unity. I graduated from Teesside University in July 2025 with First Class Honours in Game Design, and am currently studying a masters in Game Design. I joined Shiverbug in May of 2026 as a level designer.",
-        "Some of my favourite games are Sonic X Shadow Generations, Resident Evil and Hades 1/2. My favourite part of games is the level design and creating different worlds and levels for players to explore and be guided through.",
-        "Outside of games, I also like to take part in the One Piece TCG (a revolutionary Army player) and explore different pieces of media."
-      ],
-      "favourite": "turtle",
-      "socials": [
-        {
-          "label": "Portfolio",
-          "url": "https://charlieashall7.wixsite.com/rephrase-and-suggest"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://www.linkedin.com/in/charlie-ashall-designer/"
-        }
-      ],
-      "status": "active",
-      "photo": "charlie-ashall.webp",
-      "crop": [0.254, 0.02, 0.656]
     },
     {
       "id": "garrett",
@@ -555,33 +617,6 @@
       "metaDescription": "Max Breeze - former Character Artist at Shiverbug Studios. A character artist who has been building game worlds since Oddworld at age five.",
       "photo": "max-breeze.webp",
       "crop": [0.054, 0.121, 0.478]
-    },
-    {
-      "id": "evan",
-      "slug": "evan-atherton-elphick",
-      "name": "Evan Atherton-Elphick",
-      "role": "Character Artist",
-      "pronouns": "he/him",
-      "tagline": "I always stay curious!",
-      "about": [
-        "Recent graduate from Teesside University with First Class Honours, I have a passion for 3D art and creating fun, interesting, and expressive stuff! I'm always trying to improve my skills and display my ideas in the most comprehensive ways possible.",
-        "Also a big fan of cinema and games as an artform, I always stay curious!"
-      ],
-      "favourite": "seagull",
-      "socials": [
-        {
-          "label": "ArtStation",
-          "url": "https://www.artstation.com/atherton-elphick"
-        },
-        {
-          "label": "LinkedIn",
-          "url": "https://www.linkedin.com/in/evan-atherton-elphick-74759a2a2/"
-        }
-      ],
-      "status": "former",
-      "metaDescription": "Evan Atherton-Elphick - Character Artist in the Shiverbug Studios talent pool. A Teesside graduate making fun, expressive characters in 3D.",
-      "photo": "evan-atherton-elphick.jpg",
-      "crop": [0, 0.026, 1]
     }
   ]
 }

@@ -1,58 +1,47 @@
----
 title: Careers
-description: How people join Shiverbug Studios: mostly through Teesside University's placements and internships, and now and then by writing to us.
-path: /careers
-file: careers.html
-nav: careers
----
-<main id="main">
+description: How to join Shiverbug Studios in Middlesbrough: internships through Teesside University, the Youth Guarantee for 18 to 21 year olds in Tees Valley, and everyone else.
+card: team
 
-<section class="page-hero page-hero--sand" aria-labelledby="careers-title">
-  <div class="wrap mark-hero">
-    <div>
-      <h1 id="careers-title">Joining Shiverbug</h1>
-      <p class="lede">Nearly everyone here came in through Teesside University's placements and internships, and that's still the main way in. This page explains how it works, and what to do if you're not at Teesside.</p>
-    </div>
-    <img class="mark-hero__mark" src="/assets/brand/moth-ink.svg" alt="" width="376" height="365">
+<section class="opener big sun">
+  <div class="opener-words wide">
+    <h1>How to join us</h1>
+    <p class="lead">Internships through Teesside University have been the main way in. None are running at the moment.</p>
+    <ul class="jump down"><li><a href="#teesside">Teesside students and graduates</a></li><li><a href="#tees-valley">18 to 21 year olds in Tees Valley</a></li><li><a href="#everyone">Everyone else</a></li></ul>
+  </div>
+  <div class="opener-look">{{ pic("photos/gamayo-team-2026", "(max-width:44.9375em) 100vw, (max-width:56.1875em) 115vw, 62vw", at="50% 8%", first=True) }}</div>
+  <p class="tag opener-tag opener-tag-right">Game Republic Awards, November 2026</p>
+</section>
+
+<section class="part wide" aria-label="The three ways in">
+  <div class="routes">
+    <div><h2 id="teesside">Teesside students and graduates</h2>
+      <p>When we have a role, we tell the university what we're after. Its Student Futures team advertises it to students on the right courses and sends us the CVs, and we interview from those.</p>
+      <p><b>Please apply there, not to us.</b> A CV sent straight to us can't be counted.</p>
+      <p>{{ go(SITE["studentFutures"], "Student Futures", "", 'rel="noopener"') }}</p></div>
+    <div><h2 id="tees-valley">18 to 21 year olds in Tees Valley</h2>
+      <p>If you're not in work, education or training, the Youth Guarantee Trailblazer gives you a key worker and help finding a job, training or a paid placement. This year's runs until <time datetime="2027-03-31" data-until>31 March 2027</time>, so ask what's still open.</p>
+      <p>You register with the Combined Authority, not with us, and placements are matched to your interests. It's how {{ person_link("charlie-pelling") }}, a narrative designer in our talent pool, came to us.</p>
+      <p>{{ go(SITE["trailblazer"], "Youth Guarantee", "", 'rel="noopener"') }}</p></div>
+    <div><h2 id="everyone">Everyone else, wherever you are</h2>
+      <p>There's no scheme to point you at, but we'd rather hear from you than not. Send a link to your work, not a file.</p>
+      <p>We're small and can't always take people on, however good the work is. Think of it as a hello, not an application.</p>
+      <p>{{ go("/contact?about=jobs#write", "Say hello") }}</p></div>
   </div>
 </section>
 
-<section class="band" aria-labelledby="route-title">
-  <div class="wrap split split--top">
-    <div class="prose">
-      <h2 id="route-title">The Teesside route</h2>
-      <p>The process runs through the university rather than through us. When we have a role, we tell Teesside what we're after. Their Student Futures team advertises it to students on the relevant courses and passes us the CVs and cover letters, and we shortlist and interview from those.</p>
-      <p>So the useful thing to do is keep an eye on Student Futures and apply there when a Shiverbug role appears. A CV sent straight to us sits outside the process it needs to be inside, which is the only reason we ask you not to.</p>
-      <p><a class="btn" href="{{ SITE['studentFutures'] }}">Student Futures opportunities</a></p>
-    </div>
-    <div>
-      <h2 class="small-heading">Who came in this way</h2>
-      <p class="muted mt-m">Everyone here joined the studio as a Teesside intern.</p>
-      <div class="mt-m">{{ faces(group="interns", big=True) }}</div>
-    </div>
-  </div>
-</section>
-
-<section class="band band--sand" aria-labelledby="work-title">
-  <div class="wrap split split--top">
-    <div class="prose">
-      <h2 id="work-title">What you'd be doing</h2>
-      <p>Real work on what we're actually making, credited to you by name. That means Out of Water, and co-development work for other studios when we have it. Interns work in the same project and sit in the same reviews as everyone else.</p>
-    </div>
-    <div class="prose">
-      <h2 class="small-heading">The honest bit</h2>
-      <p>A studio this size has no separate intern track, no rotation programme and no mentor whose only job is you. You get given real tasks early, because there's nobody else to give them to.</p>
-      <p>Some people love that. Some would rather have the structure of a studio with two hundred people in it, and that's a perfectly reasonable thing to want.</p>
+<section class="sea" aria-labelledby="do">
+  <div class="part wide grid">
+    <h2 class="both-title" id="do">What you'd be doing</h2>
+    <div class="both-text">
+      <p class="lead">When there's a place, it's real work on what we're making, with your name on it.</p>
+      <p>That means Out of Water, and jobs for other studios when we have them. Our interns have worked in the same project and sat in the same reviews as everyone else.</p>
+      <p>You'd get real tasks early, because there's nobody else to give them to. There's no separate intern track and no mentor whose only job is you. Some people love that. Others would rather have the structure of a big studio, and that's a fair thing to want.</p>
     </div>
   </div>
 </section>
 
-<section class="band" aria-labelledby="else-title">
-  <div class="wrap wrap--narrow prose">
-    <h2 id="else-title">Not at Teesside?</h2>
-    <p>Then there's no scheme to point you at, but we'd still rather hear from you than not. Use the <a href="/contact?about=join">contact form</a> and send a link to your portfolio, reel or website rather than an attachment.</p>
-    <p>One thing worth knowing before you spend an evening on it: we're small, and we aren't always in a position to take anyone on, however good the work. A message like that is a hello and a bookmark, not an application to a vacancy.</p>
-  </div>
+<section class="part" aria-labelledby="came">
+  <div class="wide us-head"><div><h2 id="came">They started here as interns</h2>
+  <p class="lead">{{ interns_now() }} When we won the Inclusivity Award in November 2026, the judge praised our <q cite="{{ SITE['citation']['url'] }}">welcoming internship programme</q>.</p></div></div>
+  {{ panels("interns") }}
 </section>
-
-</main>

@@ -3,6 +3,11 @@ const DEPTH = 9; // metres from the eye to the stage: long, so nothing bends at 
 const ABOVE = 0.16; // how far the eye looks down on them, in radians
 const RINGS = 6; // the most rings on the water at once
 const DOT = 6; // numbers for each drop
+const SHADE = 1024; // how fine the shadows are
+const BOTH = ['koopa', 'kiko'];
+const TOGETHER = [BOTH];
+const APART = [['koopa'], ['kiko']];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = `
 uniform vec2 uPivot; uniform vec4 uLine; uniform sampler2D uWave;
 float below(vec2 p, out float slope) {
@@ -111,24 +116,50 @@ float a = vA * (1. - smoothstep(r - .7, r + .7, length(vP - vec2(k * vL, 0.))));
 }`;
 function program(gl, vs, fs) {
 const p = gl.createProgram();
-for (const [type, src] of [
+const parts = [
 [gl.VERTEX_SHADER, vs],
 [gl.FRAGMENT_SHADER, fs]
-]) {
+].map(([type, src]) => {
 const s = gl.createShader(type);
 gl.shaderSource(s, src);
 gl.compileShader(s);
 gl.attachShader(p, s);
-if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
-}
+return s;
+});
 gl.linkProgram(p);
-const at = {};
+return { p, parts, at: {} };
+}
+function finish(gl, prog) {
+const { p, parts, at } = prog;
+if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(parts.map((s) => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p));
 const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
 for (let i = 0; i < n; i++) {
 const u = gl.getActiveUniform(p, i).name.replace('[0]', '');
 at[u] = gl.getUniformLocation(p, u);
 }
-return { p, at };
+return prog;
+}
+export function prepare(canvas) {
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
+if (!gl) return Promise.reject(new Error('no webgl2'));
+const later = gl.getExtension('KHR_parallel_shader_compile');
+const progs = [
+[SEA_VS, SEA_FS],
+[HERO_VS, HERO_FS],
+[DOT_VS, DOT_FS]
+].map(([vs, fs]) => program(gl, vs, fs));
+return new Promise((done, wrong) => {
+const check = () => {
+if (gl.isContextLost()) return wrong(new Error('webgl lost'));
+if (later && !progs.every(({ p }) => gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR))) return setTimeout(check, 8);
+try {
+done({ gl, progs: progs.map((prog) => finish(gl, prog)) });
+} catch (e) {
+wrong(e);
+}
+};
+check();
+});
 }
 const SUN = (() => {
 const v = [-0.42, 0.78, -0.62];
@@ -154,16 +185,13 @@ m[15] = 1;
 return m;
 }
 export class Painter {
-constructor(canvas, rigs, sheet, wave, colours) {
+constructor(ready, rigs, sheet, wave, colours) {
 this.colours = colours;
-const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
-if (!gl) throw new Error('no webgl2');
+const { gl } = ready;
 this.gl = gl;
 this.dotData = new Float32Array(DOT * 160);
 this.rings = new Float32Array(4 * RINGS);
-this.pSea = program(gl, SEA_VS, SEA_FS);
-this.pHero = program(gl, HERO_VS, HERO_FS);
-this.pDot = program(gl, DOT_VS, DOT_FS);
+[this.pSea, this.pHero, this.pDot] = ready.progs;
 const buffer = (data, loc, n, type, norm, use) => {
 const b = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -174,7 +202,7 @@ else gl.vertexAttribPointer(loc, n, type, !!norm, 0, 0);
 return b;
 };
 this.mesh = {};
-for (const who of ['koopa', 'kiko']) {
+for (const who of BOTH) {
 const r = rigs[who];
 const vao = gl.createVertexArray();
 gl.bindVertexArray(vao);
@@ -219,8 +247,9 @@ for (const [k, v] of [
 [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
 ]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 });
-const shade = tex(2, gl.TEXTURE_2D, () => {
-gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, 1024, 1024);
+this.shade = [2, 3].map((unit) => {
+const t = tex(unit, gl.TEXTURE_2D, () => {
+gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, SHADE, SHADE);
 for (const [k, v] of [
 [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
 [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
@@ -229,35 +258,37 @@ for (const [k, v] of [
 [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]
 ]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 });
-this.shadeBuf = gl.createFramebuffer();
-gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeBuf);
-gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shade, 0);
+const into = gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
+return { unit, into };
+});
 gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 gl.frontFace(gl.CW);
 gl.enable(gl.CULL_FACE);
 gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+for (const { p, at } of [this.pSea, this.pHero]) {
+gl.useProgram(p);
+gl.uniform1i(at.uWave, 1);
+gl.uniform3fv(at.uSky, colours[0]);
+gl.uniform3fv(at.uSea, colours[1]);
+}
+gl.uniform1i(this.pHero.at.uMap, 0);
+gl.uniform3fv(this.pHero.at.uSun, SUN);
 }
 draw(stage) {
 const { gl } = this;
 const { W, H, U, dpr, angle } = stage;
 const a = (angle * Math.PI) / 180;
-const water = (p) => {
-gl.uniform2f(p.at.uPivot, stage.mid, stage.line);
-gl.uniform4f(p.at.uLine, Math.cos(a), Math.sin(a), stage.span, stage.level);
-gl.uniform1i(p.at.uWave, 1);
-gl.uniform3f(p.at.uRes, W, H, dpr);
-gl.uniform3fv(p.at.uSky, this.colours[0]);
-gl.uniform3fv(p.at.uSea, this.colours[1]);
+const water = ({ p, at }) => {
+gl.useProgram(p);
+gl.uniform2f(at.uPivot, stage.mid, stage.line);
+gl.uniform4f(at.uLine, Math.cos(a), Math.sin(a), stage.span, stage.level);
+gl.uniform3f(at.uRes, W, H, dpr);
 };
 gl.activeTexture(gl.TEXTURE1);
 gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, COLS, 1, gl.RED, gl.FLOAT, stage.water.out);
-const cast = stage.riding || stage.pushing || stage.kiko.state === 'hop' ? [
-['koopa', 'kiko']
-] : [
-['koopa'],
-['kiko']
-];
-for (const who of ['koopa', 'kiko']) {
+for (const who of BOTH) {
 const act = stage[who].a;
 if (act.dirty) {
 gl.bindBuffer(gl.ARRAY_BUFFER, this.mesh[who].pos);
@@ -265,49 +296,80 @@ gl.bufferSubData(gl.ARRAY_BUFFER, 0, act.shaped);
 act.dirty = false;
 }
 }
-const dotsAcross = Math.round(W * dpr);
-const dotsDown = Math.round(H * dpr);
-gl.viewport(0, 0, dotsAcross, dotsDown);
+const h = this.pHero;
+water(h);
+gl.uniform3f(h.at.uView, (2 * U) / W, (2 * U) / H, DEPTH);
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.viewport(0, 0, SHADE, SHADE);
+gl.uniform1i(h.at.uCast, 1);
+const groups = (stage.riding || stage.pushing || stage.kiko.state === 'hop' ? TOGETHER : APART).map((group, i) => {
+const lead = stage[group[0]].a;
+const pair = group.length > 1;
+const centre = [lead.x, lead.y + (pair ? 0.85 : group[0] === 'kiko' ? 0.8 : 0.2), lead.z];
+const from = { group, centre, sun: light(SUN, centre, pair ? 1.75 : 1.35), shade: this.shade[i] };
+this.aim(stage, from);
+gl.uniform1i(h.at.uShade, this.shade[1 - i].unit); // never the one that is being drawn into
+gl.bindFramebuffer(gl.FRAMEBUFFER, from.shade.into);
+gl.clear(gl.DEPTH_BUFFER_BIT);
+for (const who of group) this.hero(stage, who);
+return from;
+});
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+gl.viewport(0, 0, Math.round(W * dpr), Math.round(H * dpr));
+this.sea(stage, water);
+this.drops(stage, true);
+gl.useProgram(h.p);
+gl.uniform1i(h.at.uCast, 0);
+for (const from of groups) {
+this.aim(stage, from);
+gl.uniform1i(h.at.uShade, from.shade.unit);
+for (const who of from.group) this.hero(stage, who);
+}
+this.drops(stage, false);
+}
+aim({ H, U, line }, { centre, sun }) {
+const { at } = this.pHero;
+this.gl.uniformMatrix4fv(at.uLight, false, sun);
+this.gl.uniform4f(at.uTilt, centre[0], (H / 2 - line) / U, 0, ABOVE);
+}
+sea(stage, water) {
+const { gl } = this;
+const { H, dpr, line } = stage;
 gl.disable(gl.DEPTH_TEST);
 gl.disable(gl.BLEND);
 gl.disable(gl.CULL_FACE);
-gl.useProgram(this.pSea.p);
-water(this.pSea);
+gl.clearColor(...this.colours[0], 1);
+gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 this.rings.fill(0);
-stage.rings.forEach((r, i) => i < RINGS && this.rings.set([r.x, r.wide, r.strong, r.thick], i * 4));
+let deep = 7; // the white on a steep wave is up to 5 pixels thick
+stage.rings.forEach((r, i) => {
+if (i >= RINGS) return;
+this.rings.set([r.x, r.wide, r.strong, r.thick], i * 4);
+deep = Math.max(deep, r.wide * 0.3 + 2);
+});
+if (stage.level === 1) {
+let high = -Infinity;
+let low = Infinity;
+for (const y of stage.water.out) {
+if (y > high) high = y;
+if (y < low) low = y;
+}
+const all = Math.round(H * dpr);
+const top = clamp(Math.ceil((H - line + high + 2) * dpr), 0, all);
+const foot = clamp(Math.floor((H - line + low - deep) * dpr), 0, all);
+const wide = Math.round(stage.W * dpr);
+gl.enable(gl.SCISSOR_TEST);
+gl.scissor(0, 0, wide + 2, Math.max(foot, Math.round((H - line) * dpr)));
+gl.clearColor(...this.colours[1], 1);
+gl.clear(gl.COLOR_BUFFER_BIT);
+gl.scissor(0, foot, wide, top - foot);
+}
+water(this.pSea);
 gl.uniform4fv(this.pSea.at.uRing, this.rings);
 gl.bindVertexArray(this.empty);
 gl.drawArrays(gl.TRIANGLES, 0, 3);
-gl.clear(gl.DEPTH_BUFFER_BIT);
-this.drops(stage, true);
-const p = this.pHero;
-gl.useProgram(p.p);
-water(p);
-gl.uniform1i(p.at.uMap, 0);
-gl.uniform1i(p.at.uShade, 2);
-gl.uniform3f(p.at.uView, (2 * U) / W, (2 * U) / H, DEPTH);
-const sun = SUN;
-gl.uniform3fv(p.at.uSun, sun);
-for (const group of cast) {
-const lead = stage[group[0]].a;
-const centre = [lead.x, lead.y + (group.length > 1 ? 0.85 : group[0] === 'kiko' ? 0.8 : 0.2), lead.z];
-gl.uniformMatrix4fv(p.at.uLight, false, light(sun, centre, group.length > 1 ? 1.75 : 1.35));
-gl.uniform4f(p.at.uTilt, centre[0], (H / 2 - stage.line) / U, 0, ABOVE);
-gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeBuf);
-gl.viewport(0, 0, 1024, 1024);
-gl.clear(gl.DEPTH_BUFFER_BIT);
-gl.uniform1i(p.at.uCast, 1);
-gl.activeTexture(gl.TEXTURE2);
-const shade = gl.getParameter(gl.TEXTURE_BINDING_2D);
-gl.bindTexture(gl.TEXTURE_2D, null);
-for (const who of group) this.hero(stage, who);
-gl.bindTexture(gl.TEXTURE_2D, shade);
-gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-gl.viewport(0, 0, dotsAcross, dotsDown);
-gl.uniform1i(p.at.uCast, 0);
-for (const who of group) this.hero(stage, who);
-}
-this.drops(stage, false);
+gl.disable(gl.SCISSOR_TEST);
 }
 drops({ dots, W, H, dpr }, back) {
 const { gl } = this;

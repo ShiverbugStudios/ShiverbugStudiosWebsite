@@ -1,10 +1,20 @@
 /* The heroes of Out of Water, drawn live: the game's own meshes, joints and animation takes. No library. */
 
 const Q = 8191;
+const ROUND = new Set(['dance', 'sleep', 'plunge']); // takes that go round and round here, though they weren't made to
+
+/* A file, which early.js may have asked for already. */
+export async function get(url) {
+  const asked = window.early?.[url];
+  if (asked) delete window.early[url]; // it can only be read once
+  let res = await asked?.catch(() => null);
+  if (!res?.ok) res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} ${res.status}`);
+  return res;
+}
 
 async function inflate(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
+  const res = await get(url);
   const out = res.body.pipeThrough(new DecompressionStream('deflate-raw'));
   return new Response(out).arrayBuffer();
 }
@@ -76,8 +86,12 @@ function decode(h, bytes, buf, base) {
     }
     return { at, by, name: s.name };
   });
+  /* A take is unpacked the first time it is asked for. */
   const takes = {};
-  for (const [name, k] of Object.entries(h.takes)) takes[name] = decodeTake(h, k, bytes, base);
+  for (const [name, k] of Object.entries(h.takes)) {
+    let take;
+    Object.defineProperty(takes, name, { enumerable: true, get: () => (take ??= decodeTake(h, k, bytes, base, ROUND.has(name))) });
+  }
   return {
     n: h.n,
     parent: h.parent,
@@ -97,16 +111,24 @@ function decode(h, bytes, buf, base) {
   };
 }
 
-/* A take: per joint, a rotation and a position that either rest, hold one value, or move every frame. */
-function decodeTake(h, k, bytes, base) {
+/* A take: per joint, a rotation and a position that either rest, hold one value, or move every frame. Most of them never move, so
+   those are kept once (q0, p0), and only the joints that do move (turns, goes) have their frames, one frame after another. */
+function decodeTake(h, k, bytes, base, round) {
   const F = k.f;
-  const rot = new Array(h.n);
-  const pos = new Array(h.n);
+  const q0 = new Float32Array(h.n * 4);
+  const p0 = new Float32Array(h.n * 3);
+  const turns = [];
+  const goes = [];
+  const codes = Array.from(k.k, Number);
+  const moving = (test) => codes.reduce((n, code) => n + (test(code) === 2), 0);
+  const rots = moving((code) => code % 3);
+  const ways = moving((code) => (code / 3) | 0);
+  const rot = new Float32Array(F * rots * 4);
+  const pos = new Float32Array(F * ways * 3);
   let ra = base + k.rot;
   let pa = base + k.pos;
-  const track = (at, frames, channels, scale) => {
+  const track = (at, frames, channels, scale, out, from, stride) => {
     const raw = read16(bytes, at, frames * channels, true);
-    const out = new Float32Array(frames * channels);
     for (let c = 0; c < channels; c++) {
       let v = 0;
       let step = 0;
@@ -120,25 +142,30 @@ function decodeTake(h, k, bytes, base) {
           step += r;
           v += step;
         }
-        out[f * channels + c] = v * scale;
+        out[from + f * stride + c] = v * scale;
       }
     }
-    return out;
   };
   for (let j = 0; j < h.n; j++) {
-    const code = +k.k[j];
+    const code = codes[j];
     const kr = code % 3;
     const kp = (code / 3) | 0;
-    if (kr) {
-      const f = kr === 1 ? 1 : F;
-      rot[j] = track(ra, f, 4, 1 / Q);
-      ra += f * 8;
-    } else rot[j] = Float32Array.from(h.rest[j].slice(3, 7));
-    if (kp) {
-      const f = kp === 1 ? 1 : F;
-      pos[j] = track(pa, f, 3, k.ps / 16383);
-      pa += f * 6;
-    } else pos[j] = Float32Array.from(h.rest[j].slice(0, 3));
+    if (kr === 2) {
+      track(ra, F, 4, 1 / Q, rot, turns.length * 4, rots * 4);
+      turns.push(j);
+      ra += F * 8;
+    } else if (kr) {
+      track(ra, 1, 4, 1 / Q, q0, j * 4, 0);
+      ra += 8;
+    } else q0.set(h.rest[j].slice(3, 7), j * 4);
+    if (kp === 2) {
+      track(pa, F, 3, k.ps / 16383, pos, goes.length * 3, ways * 3);
+      goes.push(j);
+      pa += F * 6;
+    } else if (kp) {
+      track(pa, 1, 3, k.ps / 16383, p0, j * 3, 0);
+      pa += 6;
+    } else p0.set(h.rest[j].slice(0, 3), j * 3);
   }
   const ns = h.shapes.length;
   const w = new Float32Array(F * ns);
@@ -147,7 +174,7 @@ function decodeTake(h, k, bytes, base) {
       v = (v + bytes[base + k.w + s * F + f]) & 255;
       w[f * ns + s] = (v / 255) * 1.1;
     }
-  return { frames: F, length: k.s, loop: !!k.loop, rot, pos, w };
+  return { frames: F, length: k.s, loop: round || !!k.loop, q0, p0, turns, goes, rot, pos, w };
 }
 
 /* Lets the browser answer a tap or a scroll between two heavy jobs. */
@@ -162,6 +189,17 @@ export async function loadHeroes(url) {
   const koopa = decode(head.koopa, bytes, buf, base);
   await breathe();
   return { koopa, kiko: decode(head.kiko, bytes, buf, base) };
+}
+
+/* Unpacks the takes nobody has asked for yet, one at a time and only while the browser has nothing better to do, so that none of
+   them has to be unpacked in the middle of a move. */
+export async function warm(rigs) {
+  const idle = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go) : setTimeout(go, 60)));
+  for (const { takes } of Object.values(rigs))
+    for (const name of Object.keys(takes)) {
+      await idle();
+      takes[name]; // asking is enough
+    }
 }
 
 /* Which way the model's side, its up and its front are, seen from one of its joints. */
@@ -311,16 +349,10 @@ export class Actor {
     const a = Math.min(F - 1, ft | 0);
     const b = Math.min(F - 1, a + 1);
     const m = ft - a;
-    for (let j = 0; j < this.rig.n; j++) {
-      const R = take.rot[j];
-      const P = take.pos[j];
-      const ra = R.length > 4 ? a * 4 : 0;
-      const rb = R.length > 4 ? b * 4 : 0;
-      const pa = P.length > 3 ? a * 3 : 0;
-      const pb = P.length > 3 ? b * 3 : 0;
-      for (let c = 0; c < 4; c++) q[j * 4 + c] = R[ra + c] + (R[rb + c] - R[ra + c]) * m;
-      for (let c = 0; c < 3; c++) p[j * 3 + c] = P[pa + c] + (P[pb + c] - P[pa + c]) * m;
-    }
+    q.set(take.q0);
+    p.set(take.p0);
+    tween(take.rot, take.turns, 4, a, b, m, q);
+    tween(take.pos, take.goes, 3, a, b, m, p);
     const ns = w.length;
     for (let s = 0; s < ns; s++) w[s] = take.w[a * ns + s] + (take.w[b * ns + s] - take.w[a * ns + s]) * m;
   }
@@ -536,6 +568,16 @@ export class Actor {
   joint(i) {
     const o = i * 12;
     return [this.world[o + 3], this.world[o + 7], this.world[o + 11]];
+  }
+}
+
+/* The joints that move, part of the way `m` from frame a to frame b. */
+function tween(frames, joints, size, a, b, m, out) {
+  let i = a * joints.length * size;
+  let k = b * joints.length * size;
+  for (const j of joints) {
+    const o = j * size;
+    for (let c = 0; c < size; c++, i++, k++) out[o + c] = frames[i] + (frames[k] - frames[i]) * m;
   }
 }
 

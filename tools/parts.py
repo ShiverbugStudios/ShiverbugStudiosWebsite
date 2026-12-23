@@ -77,10 +77,12 @@ def when(test, text):
 
 @lru_cache(None)
 def asset(path):
-    """The address of a file, with a mark that changes when the file does."""
+    """The address of a file, with a mark that changes when the file does. Browsers keep the files marked v for the next visit
+    (src/js/sw.js), and leave those too big for that alone."""
     if not (ROOT / "assets" / path).is_file():
         raise SystemExit(f"assets/{path} isn't there")
-    return f"/assets/{path}?v={hashlib.sha256((ROOT / 'assets' / path).read_bytes()).hexdigest()[:8]}"
+    data = (ROOT / "assets" / path).read_bytes()
+    return f"/assets/{path}?{'v' if len(data) < 6e6 else 'big'}={hashlib.sha256(data).hexdigest()[:8]}"
 
 
 # ---------------------------------------------------------------------------------------------------- people
@@ -155,7 +157,7 @@ def media(name):
 
 
 def every_width(name):
-    return ", ".join(f"/assets/pics/{name}-{w}.avif {w}w" for w in sorted(set(media(name)["widths"])))
+    return ", ".join(f'{asset(f"pics/{name}-{w}.avif")} {w}w' for w in sorted(set(media(name)["widths"])))
 
 
 def pic(name, sizes="100vw", alt=None, cls="", at="", first=False, style="", phone=""):
@@ -173,7 +175,7 @@ def pic(name, sizes="100vw", alt=None, cls="", at="", first=False, style="", pho
     small = f'<source media="(max-width:45em)" type="image/avif" srcset="{every_width(phone)}" sizes="{sizes}">' if phone else ""
     return (f'<picture class="{f"pic {cls}".strip()}" style="{css}">{small}'
             f'<source type="image/avif" srcset="{srcset}" sizes="{sizes}">'
-            f'<img src="/assets/pics/{name}-{m["webp"]}.webp" width="{m["w"]}" height="{m["h"]}" alt="{e(alt)}" {load_}>'
+            f'<img src="{asset(f"pics/{name}-{m["webp"]}.webp")}" width="{m["w"]}" height="{m["h"]}" alt="{e(alt)}" {load_}>'
             f'</picture>')
 
 
@@ -212,7 +214,7 @@ def film(name, sizes="100vw", alt=None, cls="", at="", first=False):
 def watch(kind=""):
     """The button to the minute of play, which nobody fetches until they ask for it. The still stands there while it loads.
     kind: "open" for one drawn as an outline."""
-    whole, still = asset("press/film/out-of-water-minute-of-play.mp4"), f"/assets/pics/film/halves-{media('film/halves')['webp']}.webp"
+    whole, still = asset("press/film/out-of-water-minute-of-play.mp4"), asset(f"pics/film/halves-{media('film/halves')['webp']}.webp")
     return (f'<a class="{f"go watch {kind}".strip()}" href="{whole}" data-view="film" data-clip="{whole}" data-light="{asset("film/key.av1.mp4")}" '
             f'data-small="{asset("film/key-small.mp4")}" data-still="{still}" data-title="Finding the key to the cage" '
             f'data-by="Unbroken play, recorded on 18 December 2026. There\'s no sound." data-alt="{e(ALT["film/key"])}">'
@@ -239,14 +241,14 @@ def hero_stills():
     out, sizes = [], "(max-width:45em) 52vw, 34vw"
     for name in ("koopa", "kiko", "pair"):
         h, m = HEROES[name], MEDIA[f"heroes/{name}"]
-        srcset = ", ".join(f"/assets/pics/heroes/{name}-{w}.avif {w}w" for w in sorted(set(m["widths"])))
+        srcset = every_width(f"heroes/{name}")
         load_ = 'fetchpriority="high"'
         if name == "pair":  # the first thing seen by anyone who asked for less movement, and by nobody else until later
             load_ = 'loading="lazy"'
             out.append(f'<link rel="preload" as="image" type="image/avif" imagesrcset="{srcset}" imagesizes="{sizes}" '
                        f'media="(prefers-reduced-motion:reduce)">')
         out.append(f'<picture><source type="image/avif" srcset="{srcset}" sizes="{sizes}">'
-                   f'<img class="meet-{name}" src="/assets/pics/heroes/{name}-{m["webp"]}.webp" width="{m["w"]}" height="{m["h"]}" '
+                   f'<img class="meet-{name}" src="{asset(f"pics/heroes/{name}-{m["webp"]}.webp")}" width="{m["w"]}" height="{m["h"]}" '
                    f'alt="{e(ALT[f"heroes/{name}"])}" {load_} style="--w:{h["w"]};--l:{h["l"]};--t:{h["t"]}"></picture>')
     return "\n  ".join(out)
 
@@ -317,7 +319,8 @@ def foot(meta):
     slug = meta["slug"]
     whole = slug in WHOLE_INVITATION
     h = HEROES["asleep"]
-    pair = pic("heroes/asleep", "(max-width:56.1875em) 60vw, 34vw" if whole else "(max-width:56.1875em) 40vw, 22vw",
+    # Never smaller than the first of these nor larger than the last (src/css/6-open.css).
+    pair = pic("heroes/asleep", "clamp(208px,28vw,606px)" if whole else "clamp(127px,11vw,250px)" if slug in NO_INVITATION else "clamp(147px,17.1vw,382px)",
                cls="foot-pair", style=f"--w:{h['w']};--l:{h['l']};--t:{h['t']}")
     lead = when(whole, '\n<p class="lead">We\'ll email you when it does, and when there\'s news about the game.</p>')
     if slug in NO_INVITATION:
@@ -377,11 +380,13 @@ def panels(name, words=False, faces=False):
     people = [p["slug"] for p in group(name) if p.get("photo") or not faces]
     waiting = [e(p["name"]) for p in group(name) if faces and not p.get("photo")]
     also = f'<p class="wide crew-also">Also on the team: {and_list(waiting)}.</p>' if waiting else ""
-    sizes = "(max-width:44.9375em) 44vw, (max-width:68.6875em) 45vw, 36vw" if words else "(max-width:68.6875em) 45vw, 33vw"
+    # How much of the window a photo takes up: on a phone, on a small screen and on a big one. One that leans is drawn wider (.one-face).
+    room = (44, 40, 31) if words else (39, 39, 19.2) if faces else (32, 32, 29.5)
     cells = []
     for slug, (w, w1, w9), (s, s1, s9) in zip(people, spots(len(people), 7 if faces else 5), spots(len(people), 4)):
         ends = "".join(f" {mark}" for mark, on in (("w1", w1), ("w9", w9), ("s1", s1), ("s9", s9)) if on)
-        cells.append(one(slug, sizes, words, ends, f"--wide:{w};--small:{s}"))
+        phone, small, big = (f"{share * (1 + 2 * PEOPLE[slug].get('lean', 0)):.4g}vw" for share in room)
+        cells.append(one(slug, f"(max-width:44.9375em) {phone}, (max-width:68.6875em) {small}, {big}", words, ends, f"--wide:{w};--small:{s}"))
     kind = " crew-big" if words else " crew-faces" if faces else ""
     return f'<ul class="crew lean{kind}">{"".join(cells)}</ul>{also}'
 
@@ -402,6 +407,12 @@ def the_piece(name):
     return PIECES[name]
 
 
+def half(name):
+    """How much of the window a piece takes up when two stand side by side. The frame is 16 by 9, so a wider picture is drawn wider than that."""
+    m = media(name if "/" in name else f"work/{name}")
+    return f"{45.2 * max(1, m['w'] / m['h'] * 9 / 16):.3g}vw"
+
+
 def opens(name, group):
     """What a link needs so that a piece opens large."""
     p = the_piece(name)
@@ -410,7 +421,7 @@ def opens(name, group):
     key = name if "/" in name else f"work/{name}"
     m = media(key)
     clip = f' data-clip="{asset("film/" + p["video"])}"' if p.get("video") else ""
-    return (f'href="/assets/pics/{key}-{max(m["widths"])}.avif" data-plain="/assets/pics/{key}-{m["webp"]}.webp" data-view="{e(group)}" '
+    return (f'href="{asset(f"pics/{key}-{max(m["widths"])}.avif")}" data-plain="{asset(f"pics/{key}-{m["webp"]}.webp")}" data-view="{e(group)}" '
             f'data-title="{e(p["title"])}" data-by="{made(p)}" data-alt="{e(p["videoAlt"] if clip else p["alt"])}"{clip}')
 
 
@@ -433,7 +444,7 @@ def opening_piece(name, group, at):
 
 def pieces(names, group):
     """More of the same, smaller."""
-    return "".join(piece(n, "(max-width:44.9375em) 46vw, 23vw", group, "piece-small") for n in names)
+    return "".join(piece(n, "(max-width:44.9375em) 45vw, 21.7vw", group, "piece-small") for n in names)
 
 
 def people_row(slugs, roles=None):
@@ -450,7 +461,7 @@ def people_row(slugs, roles=None):
         return when(url, f'<a class="faces-more" href="{e(url)}" rel="noopener" aria-label="Portfolio, {e(p["name"])}">Portfolio</a>')
 
     def row(some):
-        cells = "".join(f'<li>{face(p["slug"], "110px", "face")}<div><b>{person_link(p["slug"])}</b>'
+        cells = "".join(f'<li>{face(p["slug"], "(max-width:45em) 54px, clamp(72px,3.7vw,108px)", "face")}<div><b>{person_link(p["slug"])}</b>'
                         f'<span>{e((roles or {}).get(p["slug"], p["job"]))}</span>{portfolio(p)}</div></li>' for p in some)
         return f'<ul class="faces">{cells}</ul>'
 
@@ -472,7 +483,7 @@ def history():
         return text
 
     def look(name, words, at):
-        return (f'<li>{pic(name, "(max-width:44.9375em) 100vw, 55vw", at=at)}'
+        return (f'<li>{pic(name, "(max-width:44.9375em) 100vw, 66vw", at=at)}'
                 f'<p class="lean-name"><span class="tag">{e(words)}</span></p></li>')
 
     said = []
@@ -515,7 +526,7 @@ def tagged(post):
 def news_latest(n=3, but=()):
     """The newest posts with something to look at: a photo, or the one person they're about. but: posts the page already tells."""
     out_ = []
-    sizes = "(max-width:44.9375em) 100vw, 33vw"
+    sizes = "(max-width:44.9375em) 100vw, 34.8vw"
     for p in POSTS:
         who = tagged(p)
         alone = who[0] if len(who) == 1 and PEOPLE[who[0]].get("photo") else None
@@ -602,7 +613,7 @@ def logo(name, colour, svg, png):
 
 
 def get_pictures(names):
-    return "".join(get(f"pictures/out-of-water-{n}.jpg", pic(f"play/{n}", "(max-width:44.9375em) 46vw, 30vw", alt=""), words) for n, words in names)
+    return "".join(get(f"pictures/out-of-water-{n}.jpg", pic(f"play/{n}", "(max-width:44.9375em) 45vw, 29.4vw", alt=""), words) for n, words in names)
 
 
 # ---------------------------------------------------------------------------------------------------- forms
@@ -677,7 +688,7 @@ def person_meta(p):
 def person_look(p):
     """The photo at the top of someone's own page. It stands as wide as its shape asks for. On a phone, someone who was close to
     the camera is shown in their portrait instead."""
-    sizes, alt = "(max-width:56.1875em) 100vw, 46vw", f'{p["name"]}.'
+    sizes, alt = "(max-width:56.1875em) 100vw, 60vw", f'{p["name"]}.'
     m = MEDIA.get(roomy(p["slug"])) if p.get("photo") else None
     if not m:
         return f'<div class="opener-look">{face(p["slug"], sizes, "", alt=alt)}</div>'
@@ -711,7 +722,7 @@ def person_work(p):
         return ""
     lead = mine[:len(mine) % 2]  # with an odd number, the first has a row to itself
     cells = "".join([piece(w["image"], "(max-width:44.9375em) 100vw, 90vw", p["slug"], cls="piece-lead", own=True) for w in lead]
-                    + [piece(w["image"], "(max-width:44.9375em) 100vw, 46vw", p["slug"], own=True) for w in mine[len(lead):]])
+                    + [piece(w["image"], half(w["image"]), p["slug"], own=True) for w in mine[len(lead):]])
     return f'<section class="part wide" aria-labelledby="made"><h2 id="made">Made by {e(p["name"].split()[0])}</h2><div class="hung">{cells}</div></section>'
 
 

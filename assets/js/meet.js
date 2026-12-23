@@ -1,4 +1,4 @@
-import { live } from './live.js?v=e94d73df';
+import { live } from './live.js?v=b370e33e';
 export function start(scene, { still, thrifty }) {
 let words;
 const met = () => scene.classList.contains('met');
@@ -6,7 +6,7 @@ const describe = (canvas) => canvas.setAttribute('aria-label', [...scene.querySe
 const pair = live(scene, {
 still,
 async make(canvas) {
-const [{ openStage }, { Words }] = await Promise.all([import('./stage.js?v=cd9d809f'), import('./words.js?v=6288e9a3')]);
+const [{ openStage }, { Words }] = await Promise.all([import('./stage.js?v=51cff094'), import('./words.js?v=6288e9a3')]);
 const stage = await openStage(canvas, {
 onstate(now) {
 scene.dataset.now = now;

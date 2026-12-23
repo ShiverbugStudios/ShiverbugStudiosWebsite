@@ -33,6 +33,49 @@ def squeeze_css(css):
     return css.replace(";}", "}").strip()
 
 
+def rules(css):
+    """The rules of a squeezed stylesheet, one by one: (what stands before the brace, what is inside it)."""
+    at = 0
+    while at < len(css):
+        end = css.index("{", at)
+        deep, to = 1, end + 1
+        while deep:
+            deep += {"{": 1, "}": -1}.get(css[to], 0)
+            to += 1
+        yield css[at:end], css[end + 1:to - 1]
+        at = to
+
+
+def only_used(css, words):
+    """The stylesheet without the rules that can't touch this page: those that need a class or an id that is nowhere in the page
+    or the scripts. words: everything that is in either. A rule that might be needed is always kept."""
+    out = []
+    for head, inside in rules(css):
+        if head.startswith(("@media", "@supports")):
+            inside = only_used(inside, words)
+            if inside:
+                out.append(f"{head}{{{inside}}}")
+        elif head.startswith("@"):
+            out.append(f"{head}{{{inside}}}")
+        else:
+            some = [s for s in split_selectors(head) if set(re.findall(r"[.#]([\w-]+)", outside_brackets(s))) <= words]
+            if some:
+                out.append(f"{','.join(some)}{{{inside}}}")
+    return "".join(out)
+
+
+def split_selectors(head):
+    """a,b:is(c,d) is two selectors, not three."""
+    return re.split(r",(?![^(]*\))", head) if not re.search(r"\([^()]*\(", head) else [head]
+
+
+def outside_brackets(selector):
+    """What :is(), :not() and the like hold is left out, because none of it has to be there."""
+    while (new := re.sub(r"\([^()]*\)", "", selector)) != selector:
+        selector = new
+    return re.sub(r"\[[^\]]*\]", "", selector)
+
+
 def stylesheet():
     return squeeze_css("\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "src/css").glob("*.css"))))
 
@@ -47,7 +90,7 @@ def squeeze_js(js):
 def scripts():
     """src/js to assets/js. A script that loads another names it with its mark, so an old copy is never used by mistake."""
     done = {}
-    waiting = {p.name: squeeze_js(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "src/js").glob("*.js")) if p.name != "early.js"}
+    waiting = {p.name: squeeze_js(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "src/js").glob("*.js")) if p.name not in ("early.js", "sw.js")}
     (ROOT / "assets/js").mkdir(parents=True, exist_ok=True)
     while waiting:
         for name, js in sorted(waiting.items()):
@@ -68,9 +111,30 @@ def scripts():
             path.unlink()
 
 
+# The scripts that only some pages load, and what a page has when it loads them (src/js/site.js).
+ONLY_WITH = {"viewer": "data-view=", "forms": "data-write", "meet": 'class="meet"', "words": 'class="meet"'}
+SCRIPTED = {p.stem: set(re.findall(r"[\w-]+", " ".join(re.findall(r"'[^'\n]*'|\"[^\"\n]*\"|`[^`]*`", squeeze_js(p.read_text(encoding="utf-8"))))))
+            for p in sorted((ROOT / "src/js").glob("*.js"))}
+
+
+def names_in(page):
+    """Every class and id a page can have: those written in it, and every word its scripts have in quotes."""
+    names = set()
+    for words in re.findall(r"""\b(?:class|id)=(?:"([^"]*)"|([\w-]+))""", page):
+        names.update(" ".join(words).split())
+    for script, words in SCRIPTED.items():
+        if ONLY_WITH.get(script, "") in page:
+            names |= words
+    return names
+
+
 EARLY = squeeze_js((ROOT / "src/js/early.js").read_text(encoding="utf-8")).strip()
-# A page is fetched when someone is about to press a link to it.
-AHEAD = '{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}'
+# Every script the live pair on a first screen loads, in the order they are asked for.
+SCENE = ("meet", "live", "stage", "words", "acts", "rig", "paint", "water")
+# When someone is about to press a link, the page behind it is fetched and drawn out of sight, so that it is there at once.
+# src/js/site.js holds back whatever should wait until it is seen.
+OURS = '{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]}'
+AHEAD = f'{{"prerender":[{{"where":{OURS},"eagerness":"moderate"}}],"prefetch":[{{"where":{OURS},"eagerness":"moderate"}}]}}'
 # The only two scripts written into the pages, named by what they contain so that no other can run.
 MARKS = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in (EARLY, AHEAD))
 
@@ -117,8 +181,13 @@ def wrap(meta, body, css):
     d = html.escape(meta["description"], quote=True)
     # What only this page needs, fetched beside site.js instead of after it.
     more = "".join(f'<link rel="modulepreload" href="{parts.asset(f"js/{name}.js")}">\n' for name, mark in (("viewer", "data-view="), ("forms", "data-write")) if mark in body)
-    return f"""<!doctype html>
-<html lang="en-GB" class="{meta.get('class', '')}" data-rigs="{parts.asset('heroes/heroes.bin')}" data-sheet="{parts.asset('heroes/heroes.webp')}">
+    rigs, sheet = parts.asset("heroes/heroes.bin"), parts.asset("heroes/heroes.webp")
+    # A page that opens on the live pair names the scripts it will need, for early.js to fetch at once (unless movement is off).
+    scene = ""
+    if 'class="meet"' in body:
+        scene = f' data-scene="{" ".join(parts.asset(f"js/{n}.js") for n in SCENE)}"'
+    page = f"""<!doctype html>
+<html lang="en-GB" class="{meta.get('class', '')}" data-rigs="{rigs}" data-sheet="{sheet}"{scene}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -144,10 +213,8 @@ def wrap(meta, body, css):
 <link rel="preload" href="{parts.asset('fonts/anybody.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{parts.asset('fonts/atkinson.woff2')}" as="font" type="font/woff2" crossorigin>
 <script>{EARLY}</script>
-<style>{css}</style>
+<style></style>
 {more}<script type="module" src="{parts.asset('js/site.js')}"></script>
-<script type="speculationrules">{AHEAD}</script>
-{parts.structured(meta, address)}
 </head>
 <body class="{meta.get('colour', 'white')}">
 <a class="skip" href="#main">Skip to the page</a>
@@ -156,9 +223,12 @@ def wrap(meta, body, css):
 {body}
 </main>
 {parts.foot(meta)}
+<script type="speculationrules">{AHEAD}</script>
+{parts.structured(meta, address)}
 </body>
 </html>
 """
+    return page.replace("<style></style>", f"<style>{only_used(css, names_in(page))}</style>", 1)
 
 
 def moved(to, title):
@@ -208,6 +278,7 @@ def build():
         f"  <url><loc>{URL}/{slug}</loc></url>\n" for slug in sorted(listed)) + "</urlset>\n"
     out["robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n"
     out["llms.txt"] = parts.llms()
+    out["sw.js"] = squeeze_js((ROOT / "src/js/sw.js").read_text(encoding="utf-8"))
     out["site.webmanifest"] = json.dumps({
         "name": SITE["name"], "short_name": "Shiverbug", "start_url": "/", "display": "browser",
         "background_color": "#ffd02f", "theme_color": "#05cdf2",
@@ -226,7 +297,7 @@ def build():
         if path.relative_to(ROOT).as_posix() not in out:
             path.unlink()
             changed += 1
-    print(f"{len(out)} files, {changed} changed, {len(css) / 1024:.1f} KB of CSS in each page")
+    print(f"{len(out)} files, {changed} changed, {len(css) / 1024:.1f} KB of CSS, of which each page gets what it uses")
 
 
 def server(port):

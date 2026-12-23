@@ -13,6 +13,7 @@ let loading;
 const load = () => {
 if (settling) renew();
 loading ??= make(canvas).then((made) => {
+if (lost) return; // the graphics card let go while the pair were still on their way
 stage = made;
 stage.frame(0.001);
 if (still()) return;

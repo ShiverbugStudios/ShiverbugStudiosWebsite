@@ -6,6 +6,10 @@ const loaded = new Promise((go) => {
 if (document.readyState === 'complete') go();
 else addEventListener('load', go, { once: true });
 });
+const shown = new Promise((go) => {
+if (document.prerendering) document.addEventListener('prerenderingchange', go, { once: true });
+else go();
+});
 const thrifty = navigator.connection?.saveData;
 root.dataset.ready = '';
 const head = one('[data-top]');
@@ -60,6 +64,7 @@ if (on !== still()) quiet(on);
 addEventListener('pageshow', (e) => { if (e.persisted) recall(); });
 addEventListener('storage', (e) => { if (e.key === 'still') recall(); });
 calm.addEventListener('change', recall);
+if (document.prerendering) shown.then(() => quiet(still())); // early.js has just looked again at what was chosen
 function reel(box, src, onready) {
 let video; let seen = false;
 const update = () => {
@@ -118,15 +123,22 @@ c.width = Math.round(box.clientWidth * k);
 c.height = Math.round(box.clientHeight * k);
 }
 };
+const slides = box.classList.contains('twin-slide');
 const draw = () => {
 const w = video.videoWidth;
 const h = video.videoHeight / 2;
 if (!w) return;
+const cut = cutOf(box);
+const lean = Math.abs(LEAN) * box.clientHeight / 2 / box.clientWidth;
 screens.forEach(({ c, g }, i) => {
 const k = Math.max(c.width / w, c.height / h);
-g.drawImage(video, 0, i * h, w, h, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k);
+const slid = slides ? (i ? cut : cut - 1) / 2 : 0;
+const from = Math.max(0, Math.floor(((i ? cut - lean : 0) - slid) * c.width) - 4);
+const to = Math.min(c.width, Math.ceil(((i ? 1 : cut + lean) - slid) * c.width) + 4);
+if (to > from) g.drawImage(video, (from - (c.width - w * k) / 2) / k, i * h, (to - from) / k, h, from, (c.height - h * k) / 2, to - from, h * k);
 });
 };
+box.addEventListener('cut', draw);
 let due = 0;
 const next = video.requestVideoFrameCallback
 ? () => video.requestVideoFrameCallback(tick)
@@ -140,14 +152,16 @@ new ResizeObserver(() => { fit(); draw(); }).observe(box);
 fit(); next();
 }
 const LEAN = parseFloat(getComputedStyle(root).getPropertyValue('--slope')); // how far the line drifts sideways for each pixel down
+const cutOf = (box) => parseFloat(box.style.getPropertyValue('--cut') || 0.5); // where it is, from 0 to 1
 for (const box of all('.twin')) {
 const grip = one('.twin-grip', box);
 const { a, b } = box.dataset;
-const now = () => parseFloat(box.style.getPropertyValue('--cut') || 0.5);
+const now = () => cutOf(box);
 const set = (to) => {
 const cut = Math.min(0.88, Math.max(0.12, to));
 const n = Math.round(cut * 100);
 box.style.setProperty('--cut', cut.toFixed(4));
+box.dispatchEvent(new Event('cut'));
 grip.setAttribute('aria-valuenow', n);
 grip.setAttribute('aria-valuetext', n === 50 ? 'Half and half' : `Mostly ${n > 50 ? a : b}`);
 };
@@ -195,13 +209,13 @@ import('./viewer.js?v=10ea918d').then((m) => m.start(pieces, { still })).catch((
 const forms = all('[data-write]');
 if (forms.length) import('./forms.js?v=57d458d8').then((m) => m.start(forms)).catch(() => {});
 const scene = one('.meet');
-if (scene) import('./meet.js?v=2449bae4').then((m) => m.start(scene, { still, thrifty })).catch(() => scene.classList.add('met'));
+if (scene) shown.then(() => import('./meet.js?v=9c85926c')).then((m) => m.start(scene, { still, thrifty })).catch(() => scene.classList.add('met'));
 const foot = one('.foot');
 if (!thrifty) {
 const soon = new IntersectionObserver((list) => {
 if (!list.some((l) => l.isIntersecting)) return;
 soon.disconnect();
-loaded.then(() => import('./foot.js?v=28972dcc')).then((m) => m.start(foot, { still })).catch(() => {});
+Promise.all([loaded, shown]).then(() => import('./foot.js?v=53285e65')).then((m) => m.start(foot, { still })).catch(() => {});
 }, { rootMargin: '0px 0px 60% 0px' });
 soon.observe(foot);
 }
@@ -213,5 +227,25 @@ r: document.referrer,
 s: `${screen.width},${screen.height},${devicePixelRatio || 1}`,
 rnd: Math.random().toString(36).slice(2, 7),
 });
-loaded.then(() => setTimeout(() => navigator.sendBeacon?.(`https://oliverneal04.goatcounter.com/count?${visit}`), 500));
+Promise.all([loaded, shown]).then(() => setTimeout(() => navigator.sendBeacon?.(`https://oliverneal04.goatcounter.com/count?${visit}`), 500));
+}
+if (navigator.serviceWorker && location.hostname !== 'localhost') {
+Promise.all([loaded, shown]).then(async () => {
+const first = !navigator.serviceWorker.controller;
+await navigator.serviceWorker.register('/sw.js');
+if (!first) return;
+const { active } = await navigator.serviceWorker.ready;
+setTimeout(() => active.postMessage({ had: performance.getEntriesByType('resource').map((r) => r.name).filter((name) => /\?v=/.test(name) && !/\.mp4/.test(name)) }), 4000);
+}).catch(() => {});
+}
+if (!thrifty && !HTMLScriptElement.supports?.('speculationrules')) {
+const had = new Set([location.pathname]);
+const ahead = (e) => {
+const link = e.target.closest?.('a[href]');
+if (!link || link.origin !== location.origin || link.pathname.startsWith('/assets/') || had.has(link.pathname)) return;
+had.add(link.pathname);
+fetch(link.pathname, { priority: 'low' }).catch(() => {});
+};
+document.addEventListener('pointerover', ahead, { passive: true });
+document.addEventListener('focusin', ahead);
 }

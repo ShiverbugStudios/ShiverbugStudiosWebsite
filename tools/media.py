@@ -18,7 +18,7 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE, OUT = ROOT / "source", ROOT / "assets/pics"
-WIDTHS = (320, 480, 800, 1200, 1600, 2400)
+WIDTHS = (320, 480, 640, 800, 1000, 1200, 1600, 2000, 2400)
 FOLDERS = {"work": "work", "stickers": "stickers", "photos": "photos", "film": "film", "play": "play", "heroes": "heroes", "game": "game", "news": "news"}
 
 
@@ -47,9 +47,9 @@ def sources():
 
 def widths_for(name, w):
     if name.startswith("people/"):
-        return [x for x in (240, 480, 800) if x < w * 0.8] + ([1200] if w > 1500 else []) + [min(w, 1800)]
+        return [x for x in (240, 480, 640, 800, 1000) if x < w * 0.8] + ([1200] if w > 1500 else []) + [min(w, 1800)]
     if name.startswith("stickers/"):
-        return [x for x in (240, 480, 800) if x < w] + ([w] if w <= 800 else [])
+        return [x for x in (240, 480, 640, 800) if x < w] + ([w] if w <= 800 else [])
     if name.startswith("heroes/"):
         return [x for x in (360, 560, 840, 1200) if x < w] + [w]
     out = [x for x in WIDTHS if x < w * 0.9]
@@ -57,7 +57,8 @@ def widths_for(name, w):
 
 
 def make(job):
-    name, path, mark = job
+    """old: what there is already of this picture, if its source hasn't changed. Then only the widths it lacks are made."""
+    name, path, mark, old = job
     im = Image.open(path)
     if name in CROPS:
         im = ImageOps.exif_transpose(im)
@@ -74,19 +75,29 @@ def make(job):
     widths = widths_for(name, w)
     base = OUT / name
     base.parent.mkdir(parents=True, exist_ok=True)
-    for old in base.parent.glob(f"{base.name}-*.*"):
-        if old.stem.rsplit("-", 1)[0] == base.name and old.stem.rsplit("-", 1)[1].isdigit():
-            old.unlink()
+    fall = min(widths, key=lambda x: abs(x - (640 if alpha else 1200)))
+    keep = {f"{base.name}-{x}.avif" for x in widths} | {f"{base.name}-{fall}.webp"} if old else set()
+    for file in base.parent.glob(f"{base.name}-*.*"):
+        if file.stem.rsplit("-", 1)[0] == base.name and file.stem.rsplit("-", 1)[1].isdigit() and file.name not in keep:
+            file.unlink()
     for x in widths:
+        if Path(f"{base}-{x}.avif").exists():
+            continue
         small = im if x == w else im.resize((x, max(1, round(h * x / w))), Image.LANCZOS)
         small.save(f"{base}-{x}.avif", quality=66 if alpha else (58 if x > 1200 else 62), speed=4)
-    fall = min(widths, key=lambda x: abs(x - (640 if alpha else 1200)))
-    (im if fall == w else im.resize((fall, round(h * fall / w)), Image.LANCZOS)).save(f"{base}-{fall}.webp", quality=80, method=6)
+    if not Path(f"{base}-{fall}.webp").exists():
+        (im if fall == w else im.resize((fall, round(h * fall / w)), Image.LANCZOS)).save(f"{base}-{fall}.webp", quality=80, method=6)
+    # A copy that weighs as much as a larger one is no use to anybody.
+    weighs = {x: Path(f"{base}-{x}.avif").stat().st_size for x in widths}
+    heavy = [x for x in widths if any(weighs[y] <= weighs[x] for y in widths if y > x)]
+    for x in heavy:
+        Path(f"{base}-{x}.avif").unlink()
     hold = "none"
     if not alpha:
         r, g, b = im.resize((1, 1), Image.BOX).getpixel((0, 0))
         hold = f"#{r:02x}{g:02x}{b:02x}"
-    return name, {"w": w, "h": h, "widths": widths, "webp": fall, "hold": hold, "from": mark}
+    entry = {"w": w, "h": h, "widths": [x for x in widths if x not in heavy], "webp": fall, "hold": hold, "from": mark}
+    return name, entry | ({"heavy": heavy} if heavy else {})
 
 
 def main():
@@ -95,11 +106,12 @@ def main():
     jobs, new = [], {}
     for name, path in sources():
         mark = hashlib.sha256(path.read_bytes() + str(CROPS.get(name, PARTS.get(name, ""))).encode()).hexdigest()[:12]
-        if "--all" not in sys.argv and old.get(name, {}).get("from") == mark and all((OUT / f"{name}-{x}.avif").exists() for x in old[name]["widths"]):
-            new[name] = old[name]
+        had = old.get(name) if "--all" not in sys.argv and old.get(name, {}).get("from") == mark else None
+        if had and set(had["widths"]) | set(had.get("heavy", [])) == set(widths_for(name, had["w"])) and all((OUT / f"{name}-{x}.avif").exists() for x in had["widths"]):
+            new[name] = had
         else:
-            jobs.append((name, path, mark))
-    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+            jobs.append((name, path, mark, had))
+    with concurrent.futures.ProcessPoolExecutor(5) as pool:
         for name, entry in pool.map(make, jobs):
             new[name] = entry
             print(name, entry["w"], "x", entry["h"], flush=True)

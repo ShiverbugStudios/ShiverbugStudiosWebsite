@@ -62,6 +62,15 @@ Everything that moves is silent, stops with one button at the top of the page, a
 
 Koopa and Kiko act by themselves, and there is nothing to press to make them. On the first page they meet, then leap, dive behind the headline, fly, skim and dance in turn. They look where the visitor points, she flies to a pointer in the sky and he swims to one in the sea, and the words of the headline give way as they pass. He floats about as deep as he does in the game, and she carries him the way she does there. At the foot of every page they are asleep until someone gets there. They are the game's own models, and every move they make is a clip its animators made by hand: the page only carries them about, turns their heads and aims their eyes. Nothing on them shines, as in the game. In the code, `src/js/acts.js` decides what they do, `stage.js` moves them, `rig.js` poses them, `paint.js` draws them on the sea in `water.js`, `words.js` moves the headline and `live.js` runs it all only while it can be seen, with no library. Their models and moves are in `assets/heroes/heroes.bin`; the script that packs that file from the game isn't in this repository, so ask Oliver for it if either changes.
 
+## How it stays fast
+
+- **First visit.** Each page carries only the styles it uses: `build.py` takes out every rule that needs a class or an id found neither in the page nor in its scripts. On Home, `early.js` asks for the live pair's scripts and models at once, and their shaders compile while those arrive.
+- **Next page.** Chrome and Edge fetch and draw a page out of sight when someone points at its link. Anything that costs something, such as the visit counter, film and 3D, waits for `shown` in `site.js`. Other browsers fetch the page on pointing.
+- **Next visit.** `src/js/sw.js` keeps what has been fetched. Every file is asked for with a mark made from its contents (`asset()` in `tools/parts.py`), so a kept copy can't be out of date. Always use `asset()` for a new kind of file. Pages come from the network, and a kept copy of one shows only if there's no connection. The file's first lines say how to take it all away again. When a picture is replaced, delete the old copies in a later push, not the same one: for ten minutes some browsers still hold a page that asks for them.
+- **Each frame.** `paint.js` works out the sea only in the strip where there are waves, and `rig.js` unpacks each move when it's first needed.
+
+Don't use a `preload` link for the models: on a slow connection it made Edge drop them in a third of visits.
+
 ## Addresses
 
 Pages serves `studio.html` at `/studio`, which is how every link is written. Old addresses (`games.html`, `co-dev.html`, `join.html`, `team/` and `team-member.html?p=…`) still work and send people on.

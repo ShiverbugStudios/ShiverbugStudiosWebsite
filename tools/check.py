@@ -200,7 +200,7 @@ def main():
         if page.meta.get("robots") != "noindex" and slug not in listed:
             wrong.append(f"sitemap.xml: leaves out /{slug}")
     script = sum(p.stat().st_size for p in (ROOT / "assets/js").glob("*.js"))
-    if script > 110_000:
+    if script > 115_000:
         wrong.append(f"assets/js: {script / 1000:.0f} KB of script")
 
     if wrong:

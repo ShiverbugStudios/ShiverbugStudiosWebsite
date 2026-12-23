@@ -14,8 +14,8 @@
    Whatever they are in the middle of, once nobody asks anything more of them she flies back to him and he swims back to
    where they met. So an act can be cut short anywhere. */
 import { Acts, Dozing } from './acts.js';
-import { loadHeroes, breathe, Actor } from './rig.js';
-import { Painter } from './paint.js';
+import { loadHeroes, breathe, get, warm, Actor } from './rig.js';
+import { Painter, prepare } from './paint.js';
 import { Water } from './water.js';
 
 const ALONE = 0.2; // how deep he floats by himself, from the water down to his feet, in metres
@@ -62,7 +62,7 @@ function through(stops, k) {
 
 export class Stage {
   /* at: where along the water they belong, in pixels, if the stylesheet doesn't say. foot: they start asleep, and stay about there. */
-  constructor(canvas, rigs, sheet, { onstate = () => {}, at = null, foot = false } = {}) {
+  constructor(canvas, rigs, sheet, { onstate = () => {}, at = null, foot = false, ready } = {}) {
     this.canvas = canvas;
     this.onstate = onstate;
     this.at = at;
@@ -103,13 +103,10 @@ export class Stage {
     this.pause = 3; // until one of them looks about
     this.look = null;
     this.scale = 1;
-    for (const who of ['koopa', 'kiko'])
-      for (const take of ['dance', 'sleep', 'plunge'])
-        if (rigs[who].takes[take]) rigs[who].takes[take].loop = true;
     this.acts = foot ? new Dozing(this) : new Acts(this);
     const css = getComputedStyle(canvas);
     const colour = (name) => [1, 3, 5].map((i) => parseInt(css.getPropertyValue(name).trim().slice(i, i + 2), 16) / 255 || 0);
-    this.paint = new Painter(canvas, rigs, sheet, this.water.out, [colour('--sky'), colour('--sea')]);
+    this.paint = new Painter(ready, rigs, sheet, this.water.out, [colour('--sky'), colour('--sea')]);
     this.size();
     this.koopa.a.play('swim', { fade: 0 });
     this.kiko.a.play('glide', { fade: 0 });
@@ -1095,9 +1092,7 @@ export class Stage {
 
 /* Their colours, unpacked away from the page's own thread. */
 async function colours(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
-  return createImageBitmap(await res.blob());
+  return createImageBitmap(await (await get(url)).blob());
 }
 
 let kept; // the heroes, once fetched, for when the scene starts again in a window of another size
@@ -1105,9 +1100,13 @@ let kept; // the heroes, once fetched, for when the scene starts again in a wind
 export async function openStage(canvas, options) {
   const { rigs: rigsAt, sheet: sheetAt } = document.documentElement.dataset;
   kept ??= Promise.all([loadHeroes(rigsAt), colours(sheetAt)]);
-  const [rigs, sheet] = await kept;
+  kept.catch(() => { kept = null; }); // a fetch that failed is tried again next time
+  /* The programs compile while the heroes are on their way. */
+  const [[rigs, sheet], ready] = await Promise.all([kept, prepare(canvas)]);
   await breathe();
-  const stage = new Stage(canvas, rigs, sheet, options);
+  if (ready.gl.isContextLost()) throw new Error('webgl lost');
+  const stage = new Stage(canvas, rigs, sheet, { ...options, ready });
   await breathe();
+  warm(rigs);
   return stage;
 }

@@ -1,6 +1,6 @@
 import { Acts, Dozing } from './acts.js?v=77e92f25';
-import { loadHeroes, breathe, Actor } from './rig.js?v=b8e72f0a';
-import { Painter } from './paint.js?v=b6051c6e';
+import { loadHeroes, breathe, get, warm, Actor } from './rig.js?v=2fd8cd55';
+import { Painter, prepare } from './paint.js?v=fa64315e';
 import { Water } from './water.js?v=eff36183';
 const ALONE = 0.2; // how deep he floats by himself, from the water down to his feet, in metres
 const DUO = 0.15; // and with her on his back: about where the game has it
@@ -37,7 +37,7 @@ return b + 0.5 * t * (d - a + t * (2 * a - 5 * b + 4 * d - e + t * (3 * (b - d) 
 });
 }
 export class Stage {
-constructor(canvas, rigs, sheet, { onstate = () => {}, at = null, foot = false } = {}) {
+constructor(canvas, rigs, sheet, { onstate = () => {}, at = null, foot = false, ready } = {}) {
 this.canvas = canvas;
 this.onstate = onstate;
 this.at = at;
@@ -78,13 +78,10 @@ this.quiet = 0;
 this.pause = 3; // until one of them looks about
 this.look = null;
 this.scale = 1;
-for (const who of ['koopa', 'kiko'])
-for (const take of ['dance', 'sleep', 'plunge'])
-if (rigs[who].takes[take]) rigs[who].takes[take].loop = true;
 this.acts = foot ? new Dozing(this) : new Acts(this);
 const css = getComputedStyle(canvas);
 const colour = (name) => [1, 3, 5].map((i) => parseInt(css.getPropertyValue(name).trim().slice(i, i + 2), 16) / 255 || 0);
-this.paint = new Painter(canvas, rigs, sheet, this.water.out, [colour('--sky'), colour('--sea')]);
+this.paint = new Painter(ready, rigs, sheet, this.water.out, [colour('--sky'), colour('--sea')]);
 this.size();
 this.koopa.a.play('swim', { fade: 0 });
 this.kiko.a.play('glide', { fade: 0 });
@@ -940,17 +937,18 @@ this.paint.draw(this);
 }
 }
 async function colours(url) {
-const res = await fetch(url);
-if (!res.ok) throw new Error(`${url} ${res.status}`);
-return createImageBitmap(await res.blob());
+return createImageBitmap(await (await get(url)).blob());
 }
 let kept; // the heroes, once fetched, for when the scene starts again in a window of another size
 export async function openStage(canvas, options) {
 const { rigs: rigsAt, sheet: sheetAt } = document.documentElement.dataset;
 kept ??= Promise.all([loadHeroes(rigsAt), colours(sheetAt)]);
-const [rigs, sheet] = await kept;
+kept.catch(() => { kept = null; }); // a fetch that failed is tried again next time
+const [[rigs, sheet], ready] = await Promise.all([kept, prepare(canvas)]);
 await breathe();
-const stage = new Stage(canvas, rigs, sheet, options);
+if (ready.gl.isContextLost()) throw new Error('webgl lost');
+const stage = new Stage(canvas, rigs, sheet, { ...options, ready });
 await breathe();
+warm(rigs);
 return stage;
 }

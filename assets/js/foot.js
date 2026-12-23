@@ -1,4 +1,4 @@
-import { live } from './live.js?v=e94d73df';
+import { live } from './live.js?v=b370e33e';
 export function start(foot, { still }) {
 const picture = foot.querySelector('.foot-pair');
 const box = document.createElement('div');
@@ -8,7 +8,7 @@ picture.before(box);
 const pair = live(box, {
 still,
 async make(canvas) {
-const { openStage } = await import('./stage.js?v=cd9d809f');
+const { openStage } = await import('./stage.js?v=51cff094');
 return openStage(canvas, {
 foot: true,
 at: () => picture.getBoundingClientRect().left - box.getBoundingClientRect().left,
